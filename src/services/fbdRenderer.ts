@@ -31,7 +31,11 @@ export type FbdDirection =
   | 'up-left'
   | 'up-right'
   | 'down-left'
-  | 'down-right';
+  | 'down-right'
+  | 'slope-up'
+  | 'slope-down'
+  | 'normal-out'
+  | 'normal-in';
 
 export interface FbdForceSpec {
   /** Symbol in simple math notation, e.g. "F_f'", "N_1", "m_1 g", "a_C", "a_{AC}^\\tau" */
@@ -102,6 +106,9 @@ const DEFS = `<defs>
   <marker id="fbd-arr-e" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#DC2626"/></marker>
   <marker id="fbd-arr-i" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#E11D48"/></marker>
   <marker id="fbd-arr-m" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#0891B2"/></marker>
+  <pattern id="fbd-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="8" stroke="#94A3B8" stroke-width="1.2"/>
+  </pattern>
 </defs>`;
 
 function escapeXml(str: string): string {
@@ -219,6 +226,10 @@ function dirToAngleRad(dir: FbdDirection, angleDeg?: number): number {
     'up-left': -135,
     up: -90,
     'up-right': -45,
+    'slope-up': -25.6,
+    'slope-down': 154.4,
+    'normal-out': -115.6,
+    'normal-in': 64.4,
   };
   return ((map[dir] ?? 0) * Math.PI) / 180;
 }
@@ -623,6 +634,10 @@ export function parseAndRenderFbdSpec(raw: unknown): string | undefined {
     'up-right',
     'down-left',
     'down-right',
+    'slope-up',
+    'slope-down',
+    'normal-out',
+    'normal-in',
   ];
   const validKinds: ForceColorKind[] = [
     'gravity',

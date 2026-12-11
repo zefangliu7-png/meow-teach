@@ -16,6 +16,7 @@ import {
   buildDetailedSolutionUserPrompt,
 } from './deepseekGuide';
 import { parseAndRenderFbdSpec } from './fbdRenderer';
+import { parseAndRenderSceneDiagram } from './sceneDiagramRenderer';
 
 function normalizeText(text: string): string {
   return text
@@ -824,9 +825,19 @@ ${existingTitles ? `【题库中已有的题目（请务必避开原题，做同
 1. **严格举一反三、禁止照搬已有原题**：保留核心考点和方法，但更换具体情境、参数、结构或设问角度！
 2. 必须是**具体的综合计算/推导/案例分析大题**（含清晰已知条件与 2~3 个小问），推导与最终答案必须 100% 严谨正确。
 3. **公式排版规范（杜绝乱码！）**：所有数学公式和物理/专业符号必须用标准 LaTeX \`$...$\` 包裹（例如 \`$m_1$\`、\`$\\frac{1}{2}mR^2$\`、\`$\\ddot{\\theta}$\`），绝不要使用容易乱码的 Unicode 组合字符。注意在 JSON 字符串中反斜杠必须双写（如 \`\\\\frac{1}{2}\`、\`\\\\theta\`）。
-4. **附带清晰简洁的矢量示意图（\`diagramSvg\`）**：
-   - 输出合法自包含的 \`<svg viewBox="0 0 260 140" width="260" height="140" xmlns="http://www.w3.org/2000/svg">...</svg>\`；
-   - 画出题中的核心示意图（如力学结构、电路/信号框图、几何图形、数据流/状态图等），配色清爽（深蓝 #1e3a8a、红 #dc2626、青 #0f766e、灰 #334155），不要有文字遮挡。
+4. **使用结构化参数图描述（\`diagramSpec\`），严禁手写原始 SVG 坐标！**：
+   - 前端内置了教材级参数化力学绘图引擎，会根据你输出的 \`diagramSpec\` 用精确三角函数自动绘制出无重叠、带真正数学下标（\`<tspan>\`）、斜线地面和标准弹簧的出版级示意图！
+   - 从以下 9 种场景中选最匹配题干的一种：
+     - \`"wedge_roller"\`：斜面楔块 $M$ + 斜面上纯滚动圆柱/滑块 $m$（支持 \`bodyShape: "cylinder" | "block"\`, \`angleLabel\`, \`motionLabel\`, \`baseMotionLabel\`, \`baseMotionDir: "left" | "right"\`, \`forceLabel\`）
+     - \`"cart_roller"\`：平板车 $M$ + 车面滚轮/滑块 $m$ + 水平恒力 $F$
+     - \`"pulley_roller_block"\`：滚轮 $m_1$ + 定滑轮 $m_2$ + 悬挂重物 $m_3$（支持 \`surface: "horizontal" | "incline"\`, \`ropeAttach: "top" | "center" | "inner-top"\`, \`steppedHub: true\`, \`angleLabel\`）
+     - \`"rod_spring_rope"\`：均质细杆 $AB$ + 弹簧/细绳/铰链（支持 \`leftSupport\`, \`rightSupport: "spring" | "rope" | "hinge" | "cut-rope"\`, \`springLabel\`, \`lengthLabel\`）
+     - \`"pendulum_spring"\`：单摆 / 弹簧摆（支持 \`springLabel\`, \`lengthLabel\`, \`angleLabel\`）
+     - \`"disk_impact"\`：边缘铰接圆盘 $m_1$ + 水平撞击小球 $m_2$（支持 \`motionLabel: "v_0"\`）
+     - \`"concave_roller"\`：固定凹圆弧槽 + 槽内纯滚动圆柱（支持 \`angleLabel: "\\\\theta"\`）
+     - \`"scissor_jack"\`：对称菱形剪叉机构 + 压力 $P$ + 水平拉力 $F$
+     - \`"spring_mass_damper"\`：单/两自由度弹簧-质量-阻尼振动系统（支持 \`hasDamper\`, \`twoMasses\`, \`springLabel: "k_1"\`, \`secondarySpringLabel: "k_2"\`, \`forceLabel\`）
+   - \`diagramSpec\` 中所有符号标签（如 \`"m_1"\`、\`"a_r"\`、\`"\\\\alpha"\`、\`"\\\\theta"\`）严禁写多余的 ↑↓→← 箭头！
 5. \`keyPoints\` 按解题顺序拆成 **3~4 个关键步骤**，\`modelAnswer\` 给出**完整、具体、清晰的逐步骤标准解答**，方便用户结束讲解或放弃后彻底看懂！
 
 严格输出单个 JSON 对象（不要输出 JSON 以外的多余文字）：
@@ -835,7 +846,20 @@ ${existingTitles ? `【题库中已有的题目（请务必避开原题，做同
   "prompt": "完整的综合大题题干（含已知条件与 2~3 个小问，公式用 $...$）+ 引导学习者按步骤口述的一句话",
   "difficulty": "${difficulty}",
   "tags": ["综合计算", "举一反三", "AI现出大题", "${chapter.label.split(' ')[0]}"],
-  "diagramSvg": "<svg viewBox=\\"0 0 260 140\\" width=\\"260\\" height=\\"140\\" xmlns=\\"http://www.w3.org/2000/svg\\">...</svg>",
+  "diagramSpec": {
+    "scene": "wedge_roller | cart_roller | pulley_roller_block | rod_spring_rope | pendulum_spring | disk_impact | concave_roller | scissor_jack | spring_mass_damper",
+    "primaryLabel": "主物体符号如 M 或 m_1",
+    "secondaryLabel": "次物体符号如 m 或 m_2",
+    "tertiaryLabel": "第三物体符号如 m_3（选填）",
+    "bodyShape": "cylinder | block（选填）",
+    "angleLabel": "\\\\alpha 或 \\\\theta（选填）",
+    "motionLabel": "如 a_r 或 v_0（选填）",
+    "baseMotionLabel": "如 a 或 a_M（选填）",
+    "baseMotionDir": "left | right（选填）",
+    "forceLabel": "如 F 或 P（选填）",
+    "ropeAttach": "top | center（选填）",
+    "surface": "horizontal | incline（选填）"
+  },
   "hint": "卡壳时的破题提示（指出该选什么定理/方法、注意什么关键条件）",
   "keyPoints": [
     {
@@ -873,7 +897,7 @@ ${existingTitles ? `【题库中已有的题目（请务必避开原题，做同
     tags: Array.isArray(parsed.tags)
       ? parsed.tags.filter((t): t is string => typeof t === 'string')
       : ['综合计算', '举一反三', 'AI现出大题'],
-    diagramSvg: sanitizeSvg(parsed.diagramSvg),
+    diagramSvg: parseAndRenderSceneDiagram(parsed.diagramSpec) ?? sanitizeSvg(parsed.diagramSvg),
     hint: typeof parsed.hint === 'string' ? parsed.hint : undefined,
     keyPoints:
       keyPoints.length > 0

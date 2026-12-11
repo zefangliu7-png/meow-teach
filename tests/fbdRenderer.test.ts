@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatMathTspans, parseAndRenderFbdSpec, renderFbdSpecToSvg } from '../src/services/fbdRenderer';
+import { parseAndRenderSceneDiagram } from '../src/services/sceneDiagramRenderer';
 
 describe('fbdRenderer deterministic SVG compiler', () => {
   it('renders true SVG <tspan> subscripts and superscripts and strips redundant arrows', () => {
@@ -47,5 +48,48 @@ describe('fbdRenderer deterministic SVG compiler', () => {
     });
     expect(svg).toContain('<svg ');
     expect(svg).toContain('α');
+  });
+});
+
+describe('sceneDiagramRenderer parametric textbook engine', () => {
+  it('renders wedge_roller with exact trigonometry, true subscripts, and hatched ground', () => {
+    const svg = parseAndRenderSceneDiagram({
+      scene: 'wedge_roller',
+      primaryLabel: 'M',
+      secondaryLabel: 'm',
+      bodyShape: 'cylinder',
+      angleLabel: '\\alpha',
+      motionLabel: 'a_r',
+      baseMotionLabel: 'a',
+      baseMotionDir: 'left',
+    });
+    expect(svg).toBeTruthy();
+    expect(svg).toContain('url(#sc-hatch)');
+    expect(svg).toContain('dy="3.8"'); // true subscript for a_r
+    expect(svg).toContain('α');
+    expect(svg).not.toContain('a_r'); // zero raw underscore!
+  });
+
+  it('renders stepped-hub pulley_roller_block and 2-DOF spring_mass_damper with smooth coils & DOF arrows', () => {
+    const pulleySvg = parseAndRenderSceneDiagram({
+      scene: 'pulley_roller_block',
+      primaryLabel: 'm_1',
+      secondaryLabel: 'm_2',
+      tertiaryLabel: 'm_3',
+      steppedHub: true,
+      ropeAttach: 'inner-top',
+    });
+    expect(pulleySvg).toContain('stroke-dasharray="3 2"'); // concentric inner hub
+
+    const vibSvg = parseAndRenderSceneDiagram({
+      scene: 'spring_mass_damper',
+      primaryLabel: 'm_1',
+      secondaryLabel: 'm_2',
+      springLabel: 'k_1, k_2',
+      twoMasses: true,
+    });
+    expect(vibSvg).toContain('Q '); // smooth Bezier coil spring
+    expect(vibSvg).toContain('>x<'); // DOF coordinate arrow label x_1 / x_2
+    expect(vibSvg).not.toContain('k_1, k_2'); // cleanly split into k_1 and k_2
   });
 });
