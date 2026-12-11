@@ -1,0 +1,1152 @@
+{
+  "id": "deck-mechanics-dynamics-calc",
+  "title": "理论力学·动力学举一反三大题库（第9–17章）",
+  "description": "全新举一反三变式题（不与复习指南 PDF 重复！），每题配有矢量力学示意图 + KaTeX 清晰公式 + 结束后完整分步标准解答。",
+  "category": "理论力学 · 举一反三",
+  "icon": "Atom",
+  "color": "rose",
+  "isBuiltIn": true,
+  "createdAt": 1733950000000,
+  "questions": [
+    {
+      "id": "dyn-v2-14-1",
+      "title": "【第14章·剪断瞬时变式】左端弹簧 + 右端细绳悬吊均质杆，剪断瞬时求加速度",
+      "prompt": "质量为 $m$、长为 $L$ 的均质细杆 $AB$ 水平静止悬吊：左端 $A$ 接竖直弹簧，右端 $B$ 接竖直细绳。某瞬时突然剪断右端细绳 $B$，求剪断瞬时：(1) 弹簧弹力 $F_s$；(2) 杆质心加速度 $a_C$ 与角加速度 $\\alpha$；(3) 左端 $A$ 点的瞬时加速度 $a_A$（说明方向！）。\n请按“弹簧瞬时突变特性 → 动静法/动力学方程 → 运动学合成求 $a_A$”讲给猫猫听！",
+      "difficulty": "medium",
+      "tags": [
+        "综合计算",
+        "举一反三",
+        "达朗贝尔原理",
+        "剪断瞬时",
+        "第14章"
+      ],
+      "diagramSvg": "<svg viewBox=\"0 0 260 138\" width=\"260\" height=\"138\" xmlns=\"http://www.w3.org/2000/svg\">\n  <defs>\n    <marker id=\"sr-r\" markerWidth=\"6\" markerHeight=\"6\" refX=\"5\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L6,3 L0,6 Z\" fill=\"#dc2626\"/></marker>\n    <marker id=\"sr-b\" markerWidth=\"6\" markerHeight=\"6\" refX=\"5\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L6,3 L0,6 Z\" fill=\"#1e3a5f\"/></marker>\n  </defs>\n  <!-- Ceiling -->\n  <line x1=\"25\" y1=\"16\" x2=\"235\" y2=\"16\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <path d=\"M35,16 L29,9 M55,16 L49,9 M75,16 L69,9 M95,16 L89,9 M115,16 L109,9 M135,16 L129,9 M155,16 L149,9 M175,16 L169,9 M195,16 L189,9 M215,16 L209,9\" stroke=\"#94a3b8\" stroke-width=\"1\"/>\n  <!-- Left Spring at A -->\n  <polyline points=\"58,16 58,28 51,33 65,40 51,47 65,54 51,61 65,68 58,73 58,84\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"1.8\"/>\n  <text x=\"22\" y=\"52\" font-size=\"11\" fill=\"#0f766e\" font-weight=\"bold\">弹簧</text>\n  <!-- Right Rope at B (cut!) -->\n  <line x1=\"202\" y1=\"16\" x2=\"202\" y2=\"84\" stroke=\"#64748b\" stroke-width=\"1.5\" stroke-dasharray=\"4,3\"/>\n  <line x1=\"194\" y1=\"44\" x2=\"210\" y2=\"54\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <line x1=\"194\" y1=\"54\" x2=\"210\" y2=\"44\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"214\" y=\"53\" font-size=\"10.5\" fill=\"#dc2626\" font-weight=\"bold\">剪断</text>\n  <!-- Uniform Rod AB -->\n  <rect x=\"52\" y=\"84\" width=\"156\" height=\"9\" fill=\"#93c5fd\" stroke=\"#1e3a8a\" stroke-width=\"1.5\" rx=\"3\"/>\n  <circle cx=\"58\" cy=\"88.5\" r=\"2.8\" fill=\"#1e3a8a\"/>\n  <circle cx=\"130\" cy=\"88.5\" r=\"3\" fill=\"#facc15\" stroke=\"#1e3a8a\" stroke-width=\"1\"/>\n  <circle cx=\"202\" cy=\"88.5\" r=\"2.8\" fill=\"#1e3a8a\"/>\n  <text x=\"41\" y=\"93\" font-size=\"11\" font-weight=\"bold\" fill=\"#1e293b\">A</text>\n  <text x=\"119\" y=\"79\" font-size=\"10.5\" font-style=\"italic\" fill=\"#1e293b\">C</text>\n  <text x=\"212\" y=\"93\" font-size=\"11\" font-weight=\"bold\" fill=\"#1e293b\">B</text>\n  <!-- Gravity mg -->\n  <line x1=\"130\" y1=\"93\" x2=\"130\" y2=\"124\" stroke=\"#1e3a5f\" stroke-width=\"1.6\" marker-end=\"url(#sr-b)\"/>\n  <text x=\"135\" y=\"122\" font-size=\"11\" font-style=\"italic\" fill=\"#1e3a5f\">mg</text>\n  <text x=\"148\" y=\"108\" font-size=\"10\" fill=\"#475569\">均质细杆 m, L</text>\n</svg>",
+      "hint": "核心陷阱：剪断细绳瞬时，弹簧变形量来不及改变，弹力保持静平衡时的 $\\frac{1}{2}mg$ 不变！再列质心运动和绕质心转动方程，最后用 $a_A = a_C - \\alpha\\frac{L}{2}$ 算 $A$ 点加速度（方向很反直觉哦）！",
+      "keyPoints": [
+        {
+          "id": "dyn-v2-14-1-kp1",
+          "label": "弹簧弹力瞬时不能突变（保持静平衡值）",
+          "explanation": "剪断前杆对称水平静止，由静平衡得 $F_{s0} = F_{B0} = \\frac{1}{2}mg$。剪断右端细绳的瞬时，弹簧伸长量来不及改变，故弹簧弹力保持 $F_s = \\frac{1}{2}mg$（竖直向上）不变。",
+          "keywords": [
+            "不能突变",
+            "不变",
+            "二分之一",
+            "1/2",
+            "弹簧",
+            "静平衡"
+          ],
+          "pitfall": "头号大坑：千万不要把弹簧当成细绳！绳拉力可瞬时突变，弹簧弹力瞬时必须保持剪断前的原值。"
+        },
+        {
+          "id": "dyn-v2-14-1-kp2",
+          "label": "由动静法/平面运动方程求 $a_C$ 与 $\\alpha$",
+          "explanation": "竖直方向：$m a_C = mg - F_s = \\frac{1}{2}mg \\implies a_C = \\frac{1}{2}g$（竖直向下）。对质心 $C$ 取矩：$J_C\\alpha = F_s \\cdot \\frac{L}{2} \\implies \\frac{1}{12}mL^2\\alpha = \\frac{1}{4}mgL \\implies \\alpha = \\frac{3g}{L}$（顺时针）。",
+          "keywords": [
+            "a_C",
+            "1/2 g",
+            "1/12",
+            "对质心取矩",
+            "3g/L",
+            "顺时针"
+          ],
+          "pitfall": "细杆绕质心的转动惯量是 $J_C = \\frac{1}{12}mL^2$，不要误写成端点转动惯量 $\\frac{1}{3}mL^2$！"
+        },
+        {
+          "id": "dyn-v2-14-1-kp3",
+          "label": "求左端 $A$ 点的瞬时加速度（反直觉向上！）",
+          "explanation": "以质心 $C$ 为基点，$\\vec{a}_A = \\vec{a}_C + \\vec{a}_{AC}$。因 $\\alpha$ 为顺时针，$A$ 相对 $C$ 的切向加速度 $a_{AC} = \\alpha\\frac{L}{2} = \\frac{3}{2}g$ 竖直向上；与向下的 $a_C = \\frac{1}{2}g$ 合成，得 $a_A = \\frac{3}{2}g - \\frac{1}{2}g = g$（竖直向上！）。",
+          "keywords": [
+            "a_A",
+            "向上",
+            "g",
+            "基点",
+            "3/2",
+            "反直觉"
+          ],
+          "pitfall": "很多人凭直觉以为杆整体往下掉所以 $A$ 点也向下，其实右端失重猛转导致左端 $A$ 在剪断瞬间以 $g$ 的加速度向上弹起！"
+        }
+      ],
+      "modelAnswer": "第一步：剪断前对称平衡，弹簧静拉力 $F_{s0} = \\frac{1}{2}mg$。剪断右端细绳瞬时，弹簧变形来不及改变，故 $F_s = \\frac{1}{2}mg$（向上）不变。\n第二步：列质心运动与绕质心转动方程（或动静法）：$m a_C = mg - F_s = \\frac{1}{2}mg \\implies a_C = \\frac{1}{2}g$（向下）；$\\frac{1}{12}mL^2\\alpha = F_s\\frac{L}{2} = \\frac{1}{4}mgL \\implies \\alpha = \\frac{3g}{L}$（顺时针）。\n第三步：求 $A$ 点瞬时加速度，$a_A = \\alpha\\frac{L}{2} - a_C = \\frac{3}{2}g - \\frac{1}{2}g = g$，方向竖直向上！",
+      "analogy": "就像跷跷板右边突然抽掉支撑，右边以 $2g$ 猛砸下去，左边不仅没往下掉，反而在剪断瞬间被弹簧顶着以 $g$ 向上弹起！",
+      "solutionSteps": [
+        {
+          "id": "dyn-14-1-s1",
+          "title": "剪断前静平衡分析：先求弹簧初始弹力 $F_{s0}$",
+          "scope": "system",
+          "targetObject": "剪断前 · 均质杆 AB 整体",
+          "intuition": "剪断细绳 B 的瞬间，为什么先算剪断前的静平衡？因为弹簧弹力 $F_s = k\\Delta x$ 取决于伸长量 $\\Delta x$，瞬时位移来不及突变，所以**剪断瞬时弹簧弹力保持不变**；而不可伸长细绳的拉力 $T_B$ 会瞬间降为 0！",
+          "derivation": "1. 剪断前，均质细杆 $AB$ 处于水平静止状态，受三个竖直力：左端弹簧向上拉力 $F_{s0}$、右端细绳向上拉力 $T_{B0}$、中点 $C$ 竖直向下的重力 $mg$。\n2. 由静力平衡方程（对称性或对 $B$ 点取矩）：\n   对 $B$ 点取矩：$\\sum M_B = 0 \\implies F_{s0} \\cdot L - mg \\cdot \\frac{L}{2} = 0$\n   解得：$F_{s0} = \\frac{1}{2}mg$（方向竖直向上）。\n3. 剪断右端细绳 $B$ 的瞬时：\n   - 右端细绳约束解除：$T_B = 0$；\n   - 左端弹簧形变量在 $\\Delta t \\to 0$ 内不能突变，故瞬时弹力 $F_s = F_{s0} = \\frac{1}{2}mg$（竖直向上）。",
+          "keyEquations": [
+            "$$F_{s0} = \\frac{1}{2}mg$$",
+            "$$\\text{剪断瞬时：}F_s = F_{s0} = \\frac{1}{2}mg\\;(\\uparrow),\\quad T_B = 0$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$F_{s0}$",
+              "meaning": "剪断前左端弹簧向上弹力，大小 $\\frac{1}{2}mg$",
+              "color": "tension"
+            },
+            {
+              "symbol": "$T_{B0}$",
+              "meaning": "剪断前右端细绳向上拉力（剪断瞬时突变为 0）",
+              "color": "normal"
+            },
+            {
+              "symbol": "$mg$",
+              "meaning": "均质杆重力，作用于几何中点 $C$",
+              "color": "gravity"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 320 215\" width=\"320\" height=\"215\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-n\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-t\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-f\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-e\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-i\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#E11D48\"/></marker>\n  <marker id=\"arr-m\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#0891B2\"/></marker>\n</defs>\n    <rect x=\"26\" y=\"16\" width=\"268\" height=\"184\" rx=\"10\" fill=\"none\" stroke=\"#94A3B8\" stroke-width=\"1.2\" stroke-dasharray=\"5 4\"/>\n    <text x=\"38\" y=\"33\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"600\" fill=\"#475569\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">剪断前 · 静平衡受力分析</text>\n    <rect x=\"76\" y=\"106\" width=\"168\" height=\"10\" rx=\"5\" fill=\"#E2E8F0\" stroke=\"#334155\" stroke-width=\"2\"/>\n    <circle cx=\"82\" cy=\"111\" r=\"3.2\" fill=\"#334155\"/><text x=\"66\" y=\"127\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>A</tspan></text>\n    <circle cx=\"160\" cy=\"111\" r=\"3.5\" fill=\"#1E293B\"/><text x=\"168\" y=\"100\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>C</tspan></text>\n    <circle cx=\"238\" cy=\"111\" r=\"3.2\" fill=\"#334155\"/><text x=\"246\" y=\"127\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>B</tspan></text>\n    <line x1=\"82\" y1=\"105\" x2=\"82\" y2=\"48\" stroke=\"#D97706\" stroke-width=\"2.5\" stroke-linecap=\"round\" marker-end=\"url(#arr-t)\"/>\n    <text x=\"91\" y=\"64\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">F</tspan><tspan dy=\"3.8\" font-size=\"9.2\">s0</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <line x1=\"238\" y1=\"105\" x2=\"238\" y2=\"48\" stroke=\"#059669\" stroke-width=\"2.5\" stroke-linecap=\"round\" marker-end=\"url(#arr-n)\"/>\n    <text x=\"228\" y=\"64\" text-anchor=\"end\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">T</tspan><tspan dy=\"3.8\" font-size=\"9.2\">B0</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <line x1=\"160\" y1=\"116\" x2=\"160\" y2=\"178\" stroke=\"#2563EB\" stroke-width=\"2.5\" stroke-linecap=\"round\" marker-end=\"url(#arr-g)\"/>\n    <text x=\"170\" y=\"168\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">mg</tspan></text>\n    <line x1=\"82\" y1=\"138\" x2=\"238\" y2=\"138\" stroke=\"#CBD5E1\" stroke-width=\"1\"/>\n    <line x1=\"82\" y1=\"134\" x2=\"82\" y2=\"142\" stroke=\"#CBD5E1\" stroke-width=\"1\"/>\n    <line x1=\"160\" y1=\"134\" x2=\"160\" y2=\"142\" stroke=\"#CBD5E1\" stroke-width=\"1\"/>\n    <line x1=\"238\" y1=\"134\" x2=\"238\" y2=\"142\" stroke=\"#CBD5E1\" stroke-width=\"1\"/>\n    <text x=\"121\" y=\"134\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11\" font-weight=\"600\" fill=\"#64748B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">L</tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"8.6\" font-weight=\"500\">/2</tspan></text>\n    <text x=\"199\" y=\"134\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11\" font-weight=\"600\" fill=\"#64748B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">L</tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"8.6\" font-weight=\"500\">/2</tspan></text>\n  </svg>",
+          "pitfall": "切记不要把“弹簧”当成“刚性细绳”！细绳拉力会瞬时突变，但弹簧弹力在剪断瞬时一定保持原值不变。"
+        },
+        {
+          "id": "dyn-14-1-s2",
+          "title": "剪断瞬时隔离均质杆 AB：列质心运动与转动方程",
+          "scope": "isolated",
+          "targetObject": "隔离体：剪断瞬时的均质杆 AB",
+          "intuition": "现在右端绳子已剪断，杆在平面内既有质心竖直平动加速度 $a_C$，又有绕质心的角加速度 $\\alpha$。直接只画均质杆 $AB$ 这一根隔离体，把真实外力（$mg$、$F_s$）与加速度（或虚加惯性力 $F_I$、惯性力偶 $M_I$）标清，列两个方程就全解出来了！",
+          "derivation": "1. 设剪断瞬时质心加速度 $a_C$ 竖直向下，杆的角加速度 $\\alpha$ 为顺时针方向。\n2. **竖直方向质心运动微分方程**（向下为正）：\n   $$m a_C = mg - F_s = mg - \\frac{1}{2}mg = \\frac{1}{2}mg$$\n   两边消去 $m$，解得：$a_C = \\frac{1}{2}g$（正号说明确实竖直向下）。\n3. **绕质心 $C$ 的转动微分方程**（顺时针为正）：\n   均质细杆绕质心的转动惯量 $J_C = \\frac{1}{12}mL^2$。\n   重力 $mg$ 过质心 $C$，力矩为 $0$；弹簧力 $F_s$ 在左端 $A$ 向上推，相对 $C$ 产生**顺时针力矩**，力臂为 $\\frac{L}{2}$：\n   $$J_C \\alpha = F_s \\cdot \\frac{L}{2} \\implies \\frac{1}{12}mL^2 \\alpha = \\left(\\frac{1}{2}mg\\right)\\left(\\frac{L}{2}\\right) = \\frac{1}{4}mgL$$\n   解得：$\\alpha = \\frac{12}{4}\\cdot\\frac{g}{L} = \\frac{3g}{L}$（顺时针）。",
+          "keyEquations": [
+            "$$m a_C = mg - F_s \\implies a_C = \\frac{1}{2}g\\;(\\downarrow)$$",
+            "$$\\frac{1}{12}mL^2\\alpha = F_s\\frac{L}{2} \\implies \\alpha = \\frac{3g}{L}\\;(\\text{顺时针})$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$F_s$",
+              "meaning": "左端弹簧瞬时向上弹力，$F_s = \\frac{1}{2}mg$",
+              "color": "tension"
+            },
+            {
+              "symbol": "$mg$",
+              "meaning": "中点 $C$ 向下重力",
+              "color": "gravity"
+            },
+            {
+              "symbol": "$a_C, \\alpha$",
+              "meaning": "质心向下加速度与顺时针角加速度（洋红虚线）",
+              "color": "inertia"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 320 215\" width=\"320\" height=\"215\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-n\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-t\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-f\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-e\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-i\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#E11D48\"/></marker>\n  <marker id=\"arr-m\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#0891B2\"/></marker>\n</defs>\n    <text x=\"18\" y=\"22\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"600\" fill=\"#B45309\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">隔离体 · 剪断瞬时的均质杆 AB（右绳已断）</text>\n    <rect x=\"68\" y=\"108\" width=\"168\" height=\"10\" rx=\"5\" fill=\"#FEF3C7\" stroke=\"#78350F\" stroke-width=\"2\"/>\n    <circle cx=\"74\" cy=\"113\" r=\"3.2\" fill=\"#78350F\"/><text x=\"58\" y=\"128\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>A</tspan></text>\n    <circle cx=\"152\" cy=\"113\" r=\"3.5\" fill=\"#1E293B\"/><text x=\"136\" y=\"102\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>C</tspan></text>\n    <circle cx=\"230\" cy=\"113\" r=\"3.2\" fill=\"#78350F\"/><text x=\"238\" y=\"128\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>B</tspan></text>\n    <line x1=\"230\" y1=\"100\" x2=\"230\" y2=\"56\" stroke=\"#CBD5E1\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\"/>\n    <text x=\"238\" y=\"72\" text-anchor=\"start\" font-size=\"12\" font-weight=\"500\" fill=\"#94A3B8\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">✂</text>\n    <text x=\"252\" y=\"72\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11.5\" font-weight=\"600\" fill=\"#94A3B8\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">T</tspan><tspan dy=\"3.8\" font-size=\"7.8\" font-style=\"italic\">B</tspan><tspan dy=\"-3.8\"></tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"9.0\" font-weight=\"500\"> = 0</tspan></text>\n    <line x1=\"74\" y1=\"107\" x2=\"74\" y2=\"46\" stroke=\"#D97706\" stroke-width=\"2.6\" stroke-linecap=\"round\" marker-end=\"url(#arr-t)\"/>\n    <text x=\"83\" y=\"60\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">F</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">s</tspan><tspan dy=\"-3.8\"></tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"10.5\" font-weight=\"500\"> = ½mg</tspan></text>\n    <line x1=\"152\" y1=\"118\" x2=\"152\" y2=\"184\" stroke=\"#2563EB\" stroke-width=\"2.6\" stroke-linecap=\"round\" marker-end=\"url(#arr-g)\"/>\n    <text x=\"142\" y=\"174\" text-anchor=\"end\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">mg</tspan></text>\n    <line x1=\"172\" y1=\"122\" x2=\"172\" y2=\"168\" stroke=\"#E11D48\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-dasharray=\"4.5 3\" marker-end=\"url(#arr-i)\"/>\n    <text x=\"180\" y=\"156\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#E11D48\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">a</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">C</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <path d=\"M 152 76 A 28 28 0 0 1 180 100\" fill=\"none\" stroke=\"#E11D48\" stroke-width=\"2.1\" stroke-dasharray=\"4 2.5\" marker-end=\"url(#arr-i)\"/>\n    <text x=\"164\" y=\"67\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#E11D48\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">α</tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"10.5\" font-weight=\"500\">（顺时针）</tspan></text>\n  </svg>",
+          "pitfall": "绕质心 $C$ 取矩时，杆的转动惯量是 $\\frac{1}{12}mL^2$，千万别误写成绕端点的 $\\frac{1}{3}mL^2$！而且左端 $A$ 并不是固定铰链，不能直接对 $A$ 点用定轴转动方程。"
+        },
+        {
+          "id": "dyn-14-1-s3",
+          "title": "运动学加速度合成：为什么左端 $A$ 点反而向上加速？",
+          "scope": "kinematics",
+          "targetObject": "运动学矢量合成 · 质心 C → 端点 A",
+          "intuition": "很多同学直觉觉得杆掉下去了，所以 $A$ 点也向下加速——错了！用刚体平面运动基点法，以 $C$ 为基点把 $A$ 点加速度拆成“随 $C$ 平动 + 绕 $C$ 转动”，画完箭头立刻秒懂！",
+          "derivation": "1. 剪断瞬时杆从静止释放，初始角速度 $\\omega = 0$，因此 $A$ 点绕 $C$ 点的法向（向心）加速度 $a_{AC}^n = \\omega^2 \\frac{L}{2} = 0$。\n2. $A$ 点的绝对加速度等于基点 $C$ 的加速度与绕 $C$ 的切向加速度之矢量和：\n   $$\\mathbf{a}_A = \\mathbf{a}_C + \\mathbf{a}_{AC}^\\tau$$\n   - 牵连平动分量 $a_C = \\frac{1}{2}g$，方向**竖直向下**；\n   - 因为杆绕 $C$ **顺时针**加速转动，左端 $A$ 相对 $C$ 的切向加速度 $a_{AC}^\\tau = \\alpha \\cdot \\frac{L}{2} = \\frac{3g}{L} \\cdot \\frac{L}{2} = \\frac{3}{2}g$，方向**竖直向上**！\n3. 竖直向上为正进行代数合成：\n   $$a_A = a_{AC}^\\tau - a_C = \\frac{3}{2}g - \\frac{1}{2}g = g \\quad (\\text{方向竖直向上！})$$\n   （附：顺便看右端 $B$ 点，$a_B = a_C + \\alpha\\frac{L}{2} = \\frac{1}{2}g + \\frac{3}{2}g = 2g$ 向下，比自由落体还快！）",
+          "keyEquations": [
+            "$$a_A = \\alpha\\frac{L}{2} - a_C = \\frac{3}{2}g - \\frac{1}{2}g = g\\;(\\uparrow)$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$a_C$",
+              "meaning": "基点 $C$ 牵连加速度，$\\frac{1}{2}g$ 向下",
+              "color": "inertia"
+            },
+            {
+              "symbol": "$a_{AC}^\\tau$",
+              "meaning": "$A$ 绕 $C$ 顺时针转动的切向加速度，$\\frac{3}{2}g$ 向上",
+              "color": "motion"
+            },
+            {
+              "symbol": "$a_A$",
+              "meaning": "合加速度 $= g$，方向竖直向上！",
+              "color": "external"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 320 215\" width=\"320\" height=\"215\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-n\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-t\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-f\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-e\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-i\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#E11D48\"/></marker>\n  <marker id=\"arr-m\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#0891B2\"/></marker>\n</defs>\n    <text x=\"18\" y=\"22\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"600\" fill=\"#0891B2\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">运动学基点法 · 以 C 为基点合成 A 点加速度</text>\n    <rect x=\"84\" y=\"114\" width=\"168\" height=\"8\" rx=\"4\" fill=\"#F1F5F9\" stroke=\"#334155\" stroke-width=\"1.8\"/>\n    <circle cx=\"90\" cy=\"118\" r=\"3.6\" fill=\"#DC2626\"/><text x=\"74\" y=\"134\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>A</tspan></text>\n    <circle cx=\"168\" cy=\"118\" r=\"3.5\" fill=\"#1E293B\"/><text x=\"176\" y=\"108\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>C</tspan></text>\n    <circle cx=\"246\" cy=\"118\" r=\"3\" fill=\"#334155\"/><text x=\"254\" y=\"134\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>B</tspan></text>\n    <line x1=\"168\" y1=\"123\" x2=\"168\" y2=\"162\" stroke=\"#E11D48\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-dasharray=\"4.5 3\" marker-end=\"url(#arr-i)\"/>\n    <text x=\"177\" y=\"152\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#E11D48\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">a</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">C</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <line x1=\"90\" y1=\"123\" x2=\"90\" y2=\"162\" stroke=\"#E11D48\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-dasharray=\"4.5 3\" marker-end=\"url(#arr-i)\"/>\n    <text x=\"98\" y=\"158\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#E11D48\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">a</tspan><tspan dy=\"3.8\" font-size=\"8.5\" font-style=\"italic\">C</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <line x1=\"90\" y1=\"113\" x2=\"90\" y2=\"40\" stroke=\"#0891B2\" stroke-width=\"2.5\" stroke-linecap=\"round\" marker-end=\"url(#arr-m)\"/>\n    <text x=\"99\" y=\"54\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#0891B2\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">a</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">AC</tspan><tspan dy=\"-3.8\"></tspan><tspan dy=\"-5.2\" font-size=\"8.9\">τ</tspan><tspan dy=\"5.2\"></tspan></text>\n    <line x1=\"46\" y1=\"118\" x2=\"46\" y2=\"62\" stroke=\"#DC2626\" stroke-width=\"2.8\" stroke-linecap=\"round\" marker-end=\"url(#arr-e)\"/>\n    <text x=\"38\" y=\"86\" text-anchor=\"end\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">a</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">A</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <text x=\"18\" y=\"188\" text-anchor=\"start\" font-size=\"10\" font-weight=\"500\" fill=\"#64748B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">ω = 0 故法向分量为 0，合加速度 aA 竖直向上</text>\n  </svg>",
+          "pitfall": "千万不要凭感觉以为 $A$ 点向下加速！顺时针转动让左端翘起的速度增量（$\\frac{3}{2}g$ 向上）大于质心下坠（$\\frac{1}{2}g$ 向下），所以左端瞬时向上弹起。"
+        }
+      ]
+    },
+    {
+      "id": "dyn-v2-14-2",
+      "title": "【第14章·两自由度动静法变式】恒力 $F$ 拉动平板车，车上均质圆柱纯滚动",
+      "prompt": "光滑水平面上有一质量为 $M$ 的平板车，受水平向右的恒力 $F$ 拉动。车面上放一质量为 $m$、半径为 $r$ 的均质圆柱（$J_C = \\frac{1}{2}mr^2$），圆柱相对车面做纯滚动。求：(1) 平板车加速度 $a_M$；(2) 圆柱角加速度 $\\alpha$；(3) 圆柱所受静摩擦力 $F_f$。",
+      "difficulty": "hard",
+      "tags": [
+        "综合计算",
+        "举一反三",
+        "达朗贝尔原理",
+        "两自由度",
+        "纯滚动",
+        "第14章"
+      ],
+      "diagramSvg": "<svg viewBox=\"0 0 260 132\" width=\"260\" height=\"132\" xmlns=\"http://www.w3.org/2000/svg\">\n  <defs>\n    <marker id=\"cc-r\" markerWidth=\"6\" markerHeight=\"6\" refX=\"5\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L6,3 L0,6 Z\" fill=\"#dc2626\"/></marker>\n    <marker id=\"cc-b\" markerWidth=\"6\" markerHeight=\"6\" refX=\"5\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L6,3 L0,6 Z\" fill=\"#1e3a5f\"/></marker>\n  </defs>\n  <!-- Smooth ground -->\n  <line x1=\"12\" y1=\"112\" x2=\"248\" y2=\"112\" stroke=\"#334155\" stroke-width=\"1.8\"/>\n  <!-- Flatbed Cart M -->\n  <rect x=\"34\" y=\"76\" width=\"150\" height=\"24\" fill=\"#cbd5e1\" stroke=\"#334155\" stroke-width=\"1.5\" rx=\"4\"/>\n  <circle cx=\"58\" cy=\"105\" r=\"6\" fill=\"#475569\"/>\n  <circle cx=\"160\" cy=\"105\" r=\"6\" fill=\"#475569\"/>\n  <text x=\"45\" y=\"92\" font-size=\"11\" font-weight=\"bold\" fill=\"#1e293b\">平板车 M</text>\n  <!-- Force F -->\n  <line x1=\"184\" y1=\"88\" x2=\"234\" y2=\"88\" stroke=\"#dc2626\" stroke-width=\"2\" marker-end=\"url(#cc-r)\"/>\n  <text x=\"237\" y=\"92\" font-size=\"12\" font-weight=\"bold\" font-style=\"italic\" fill=\"#dc2626\">F</text>\n  <!-- Uniform Cylinder m, r -->\n  <circle cx=\"110\" cy=\"51\" r=\"24\" fill=\"#dbeafe\" stroke=\"#1e3a8a\" stroke-width=\"1.8\"/>\n  <circle cx=\"110\" cy=\"51\" r=\"2.8\" fill=\"#1e3a8a\"/>\n  <line x1=\"110\" y1=\"51\" x2=\"127\" y2=\"35\" stroke=\"#1e3a8a\" stroke-width=\"1.2\"/>\n  <text x=\"122\" y=\"48\" font-size=\"10\" font-style=\"italic\" fill=\"#1e3a8a\">r</text>\n  <text x=\"95\" y=\"21\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#1e3a8a\">纯滚圆柱 m</text>\n  <!-- CCW alpha -->\n  <path d=\"M 96 34 A 20 20 0 0 0 92 58\" fill=\"none\" stroke=\"#1e3a5f\" stroke-width=\"1.5\" marker-end=\"url(#cc-b)\"/>\n  <text x=\"77\" y=\"47\" font-size=\"11\" font-style=\"italic\" fill=\"#1e3a5f\">α</text>\n  <!-- Friction F_f -->\n  <line x1=\"110\" y1=\"75\" x2=\"146\" y2=\"75\" stroke=\"#0f766e\" stroke-width=\"1.8\" marker-end=\"url(#cc-b)\"/>\n  <text x=\"148\" y=\"72\" font-size=\"10\" fill=\"#0f766e\" font-weight=\"bold\">F_f</text>\n</svg>",
+      "hint": "两自由度（$a_M$ 向右、$\\alpha$ 逆时针）。圆柱绝对质心加速度 $a_C = a_M - \\alpha r$（向右）；对圆柱列水平与绕质心矩方程，再对整体列水平方程！",
+      "keyPoints": [
+        {
+          "id": "dyn-v2-14-2-kp1",
+          "label": "建立两自由度绝对加速度合成关系",
+          "explanation": "平板车向右加速 $a_M$，圆柱相对车面逆时针纯滚动（相对加速度 $a_r = \\alpha r$ 向左），故圆柱质心对地的绝对加速度向右为 $a_C = a_M - \\alpha r$。",
+          "keywords": [
+            "两自由度",
+            "a_M - αr",
+            "逆时针",
+            "相对加速度",
+            "绝对加速度"
+          ],
+          "pitfall": "千万不要写成 $a_C = \\alpha r$！平板车在动，$\\alpha r$ 只是圆柱相对车面的加速度，必须加上牵连加速度 $a_M$。"
+        },
+        {
+          "id": "dyn-v2-14-2-kp2",
+          "label": "隔离圆柱列平面运动方程找 $a_C$ 与 $a_M$ 的比例",
+          "explanation": "圆柱受向右的静摩擦力 $F_f$：水平方向 $m(a_M - \\alpha r) = F_f$；对质心 $C$ 取矩 $\\frac{1}{2}mr^2\\alpha = F_f r \\implies F_f = \\frac{1}{2}mr\\alpha$。联立两式得 $a_M - \\alpha r = \\frac{1}{2}\\alpha r \\implies \\alpha r = \\frac{2}{3}a_M$，进而 $a_C = \\frac{1}{3}a_M$，$F_f = \\frac{1}{3}ma_M$。",
+          "keywords": [
+            "F_f",
+            "1/2 mrα",
+            "2/3",
+            "1/3",
+            "对质心取矩"
+          ],
+          "pitfall": "摩擦力方向向右：既驱动圆柱质心向右加速，又对质心产生逆时针力矩让它相对车向左滚！"
+        },
+        {
+          "id": "dyn-v2-14-2-kp3",
+          "label": "整体水平方向列动静法/质心运动方程求解",
+          "explanation": "对“车 + 圆柱”整体沿水平方向：$M a_M + m a_C = F$。代入 $a_C = \\frac{1}{3}a_M$，得 $(M + \\frac{1}{3}m)a_M = F$，解得 $a_M = \\frac{3F}{3M+m}$，$\\alpha = \\frac{2F}{(3M+m)r}$，$F_f = \\frac{mF}{3M+m}$。",
+          "keywords": [
+            "整体",
+            "3F/(3M+m)",
+            "2F/(3M+m)r",
+            "mF/(3M+m)",
+            "质心运动定理"
+          ],
+          "pitfall": "极限验算：令 $m \\to 0$ 得 $a_M \\to F/M$，量纲和物理极限完全吻合！"
+        }
+      ],
+      "modelAnswer": "第一步：设车向右加速度 $a_M$，圆柱逆时针角加速度 $\\alpha$，则圆柱质心向右的绝对加速度为 $a_C = a_M - \\alpha r$。\n第二步：隔离圆柱，静摩擦力 $F_f$ 向右，列方程 $m(a_M - \\alpha r) = F_f$ 与 $\\frac{1}{2}mr^2\\alpha = F_f r$，解得 $\\alpha r = \\frac{2}{3}a_M$，$a_C = \\frac{1}{3}a_M$，$F_f = \\frac{1}{3}m a_M$。\n第三步：对整体列水平方向质心运动定理（或动静法）：$M a_M + m a_C = F \\implies (M + \\frac{1}{3}m)a_M = F$。最终解得 $a_M = \\frac{3F}{3M+m}$，$\\alpha = \\frac{2F}{(3M+m)r}$，$F_f = \\frac{mF}{3M+m}$。",
+      "analogy": "就像在车厢地板上放一个饮料瓶，猛踩油门时瓶子一边被地板摩擦着往前带（$a_C = \\frac{1}{3}a_M$），一边相对车厢往后滚。",
+      "solutionSteps": [
+        {
+          "id": "dyn-14-2-s1",
+          "title": "运动学约束：圆柱质心绝对加速度 $a_C$ 与车速 $a_M$ 的关系",
+          "scope": "kinematics",
+          "targetObject": "运动学合成 · 平板车（牵连）+ 圆柱（相对纯滚动）",
+          "intuition": "这是两自由度问题里最容易写反符号的一步！平板车向右加速猛冲时，车上的圆柱由于惯性会**相对车面向左滚**（逆时针滚），但站在地面上看，圆柱其实是被静摩擦力带着**绝对向右**加速的。把牵连和相对分开画就绝对不会错！",
+          "derivation": "1. 选地面为绝对参考系（向右为正），平板车为动参考系：\n   - 平板车向右的绝对加速度为 $a_M$（即圆柱的牵连加速度 $a_e = a_M$，向右）；\n2. 设圆柱相对平板车做**逆时针**纯滚动，角加速度为 $\\alpha$（逆时针）：\n   - 因为相对车面无滑动，圆柱质心相对车面的相对加速度大小为 $a_r = \\alpha r$，方向**水平向左**；\n3. 根据点的加速度合成定理（牵连运动为平动，无科氏加速度）：\n   $$a_C = a_e - a_r = a_M - \\alpha r \\quad (\\text{方向水平向右})$$",
+          "keyEquations": [
+            "$$a_C = a_M - \\alpha r \\quad (\\text{向右为正，}\\alpha\\text{ 为逆时针})$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$a_M$",
+              "meaning": "平板车向右的牵连加速度",
+              "color": "external"
+            },
+            {
+              "symbol": "$a_r = \\alpha r$",
+              "meaning": "圆柱相对车面向左滚动的相对加速度",
+              "color": "motion"
+            },
+            {
+              "symbol": "$a_C$",
+              "meaning": "圆柱质心对地面的绝对加速度 $a_M - \\alpha r$",
+              "color": "inertia"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 320 215\" width=\"320\" height=\"215\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-n\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-t\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-f\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-e\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-i\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#E11D48\"/></marker>\n  <marker id=\"arr-m\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#0891B2\"/></marker>\n</defs>\n    <text x=\"18\" y=\"20\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"600\" fill=\"#0891B2\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">运动学合成 · 牵连平动 + 相对纯滚动</text>\n    <line x1=\"24\" y1=\"184\" x2=\"296\" y2=\"184\" stroke=\"#94A3B8\" stroke-width=\"1.5\"/>\n    <rect x=\"64\" y=\"148\" width=\"176\" height=\"28\" rx=\"5\" fill=\"#F1F5F9\" stroke=\"#334155\" stroke-width=\"2\"/>\n    <circle cx=\"92\" cy=\"180\" r=\"4\" fill=\"#64748B\"/><circle cx=\"212\" cy=\"180\" r=\"4\" fill=\"#64748B\"/>\n    <text x=\"152\" y=\"167\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">M</tspan></text>\n    <circle cx=\"152\" cy=\"108\" r=\"38\" fill=\"#FEF3C7\" stroke=\"#78350F\" stroke-width=\"2.2\"/>\n    <circle cx=\"152\" cy=\"108\" r=\"3.4\" fill=\"#1E293B\"/><text x=\"140\" y=\"102\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>C</tspan></text>\n    <line x1=\"242\" y1=\"162\" x2=\"294\" y2=\"162\" stroke=\"#DC2626\" stroke-width=\"2.5\" stroke-linecap=\"round\" marker-end=\"url(#arr-e)\"/>\n    <text x=\"268\" y=\"152\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">a</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">M</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <line x1=\"149\" y1=\"108\" x2=\"92\" y2=\"108\" stroke=\"#0891B2\" stroke-width=\"2.4\" stroke-linecap=\"round\" marker-end=\"url(#arr-m)\"/>\n    <text x=\"84\" y=\"104\" text-anchor=\"end\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#0891B2\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">a</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">r</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <path d=\"M 168 80 A 28 28 0 0 0 132 80\" fill=\"none\" stroke=\"#0891B2\" stroke-width=\"2.1\" marker-end=\"url(#arr-m)\"/>\n    <text x=\"150\" y=\"62\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#0891B2\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">α</tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"10.5\" font-weight=\"500\">（逆时针）</tspan></text>\n    <line x1=\"156\" y1=\"120\" x2=\"220\" y2=\"120\" stroke=\"#E11D48\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-dasharray=\"4.5 3\" marker-end=\"url(#arr-i)\"/>\n    <text x=\"228\" y=\"124\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#E11D48\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">a</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">C</tspan><tspan dy=\"-3.8\"></tspan></text>\n  </svg>",
+          "pitfall": "千万不要写成 $a_C = \\alpha r$！那是地面静止时的纯滚动公式；车面本身在动，必须用相对运动合成 $a_C = a_M - \\alpha r$！"
+        },
+        {
+          "id": "dyn-14-2-s2",
+          "title": "单独隔离均质圆柱 $m$：画受力图，先解出 $F_f$ 与 $a_C$",
+          "scope": "isolated",
+          "targetObject": "隔离体：仅看均质圆柱 m",
+          "intuition": "为什么先隔离圆柱 $m$？因为把圆柱单独拿出来后，它水平方向**只受一个力**——车面给它的静摩擦力 $F_f$！用水平质心方程和绕质心转动方程两个式子，直接就能把 $a_C$、$\\alpha$ 和 $F_f$ 全部用 $a_M$ 表示出来！",
+          "derivation": "1. **只看圆柱 $m$ 的受力**：竖直方向有重力 $mg$（向下）和车面支持力 $N_1$（向上）；水平方向因为车向右猛拉，圆柱底部有相对车面向左滑的趋势，所以车面给圆柱的静摩擦力 $F_f$ 方向**水平向右**。\n2. **圆柱水平质心运动微分方程**（向右为正）：\n   $$m a_C = F_f \\quad \\Longrightarrow \\quad m(a_M - \\alpha r) = F_f \\qquad (1)$$\n3. **圆柱绕质心 $C$ 的转动微分方程**（逆时针为正）：\n   重力 $mg$ 与支持力 $N_1$ 都过质心 $C$，力矩为 $0$；底部向右的静摩擦力 $F_f$ 绕质心 $C$ 产生**逆时针力矩** $F_f r$：\n   $$J_C \\alpha = F_f r \\quad \\Longrightarrow \\quad \\frac{1}{2}mr^2 \\alpha = F_f r \\quad \\Longrightarrow \\quad F_f = \\frac{1}{2}m\\alpha r \\qquad (2)$$\n4. **联立 (1) 和 (2) 消去 $F_f$**：\n   $$m(a_M - \\alpha r) = \\frac{1}{2}m\\alpha r \\implies a_M = \\frac{3}{2}\\alpha r \\implies \\alpha r = \\frac{2}{3}a_M$$\n   回代立刻得到两个极其漂亮的中间结论：\n   $$a_C = a_M - \\frac{2}{3}a_M = \\frac{1}{3}a_M, \\qquad F_f = \\frac{1}{3}m a_M$$",
+          "keyEquations": [
+            "$$m(a_M - \\alpha r) = F_f, \\qquad \\frac{1}{2}mr^2\\alpha = F_f r$$",
+            "$$\\Longrightarrow \\quad \\alpha r = \\frac{2}{3}a_M,\\quad a_C = \\frac{1}{3}a_M,\\quad F_f = \\frac{1}{3}m a_M$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$mg$",
+              "meaning": "圆柱重力，作用于质心 $C$ 向下",
+              "color": "gravity"
+            },
+            {
+              "symbol": "$N_1$",
+              "meaning": "车面给圆柱的支持力，向上过质心 $C$",
+              "color": "normal"
+            },
+            {
+              "symbol": "$F_f$",
+              "meaning": "车面给圆柱的静摩擦力，水平向右（同时提供向右平动和逆时针转动！）",
+              "color": "friction"
+            },
+            {
+              "symbol": "$a_C, \\alpha$",
+              "meaning": "质心向右绝对加速度与逆时针角加速度",
+              "color": "inertia"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 320 215\" width=\"320\" height=\"215\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-n\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-t\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-f\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-e\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-i\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#E11D48\"/></marker>\n  <marker id=\"arr-m\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#0891B2\"/></marker>\n</defs>\n    <text x=\"18\" y=\"20\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"600\" fill=\"#B45309\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">隔离体 · 仅看均质圆柱 m（切离平板车）</text>\n    <circle cx=\"154\" cy=\"106\" r=\"44\" fill=\"#FEF3C7\" stroke=\"#78350F\" stroke-width=\"2.4\"/>\n    <circle cx=\"154\" cy=\"106\" r=\"3.5\" fill=\"#1E293B\"/><text x=\"140\" y=\"100\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>C</tspan></text>\n    <circle cx=\"154\" cy=\"150\" r=\"3\" fill=\"#7C3AED\"/>\n    <line x1=\"154\" y1=\"109\" x2=\"154\" y2=\"186\" stroke=\"#2563EB\" stroke-width=\"2.5\" stroke-linecap=\"round\" marker-end=\"url(#arr-g)\"/>\n    <text x=\"142\" y=\"178\" text-anchor=\"end\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">mg</tspan></text>\n    <line x1=\"168\" y1=\"150\" x2=\"168\" y2=\"42\" stroke=\"#059669\" stroke-width=\"2.4\" stroke-linecap=\"round\" marker-end=\"url(#arr-n)\"/>\n    <text x=\"178\" y=\"56\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">N</tspan><tspan dy=\"3.8\" font-size=\"9.2\">1</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <line x1=\"154\" y1=\"154\" x2=\"232\" y2=\"154\" stroke=\"#7C3AED\" stroke-width=\"2.7\" stroke-linecap=\"round\" marker-end=\"url(#arr-f)\"/>\n    <text x=\"238\" y=\"158\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#7C3AED\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">F</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">f</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <line x1=\"206\" y1=\"106\" x2=\"260\" y2=\"106\" stroke=\"#E11D48\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-dasharray=\"4.5 3\" marker-end=\"url(#arr-i)\"/>\n    <text x=\"266\" y=\"110\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#E11D48\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">a</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">C</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <path d=\"M 128 76 A 36 36 0 0 0 116 112\" fill=\"none\" stroke=\"#E11D48\" stroke-width=\"2.1\" stroke-dasharray=\"4 2.5\" marker-end=\"url(#arr-i)\"/>\n    <text x=\"98\" y=\"76\" text-anchor=\"end\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#E11D48\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">α</tspan></text>\n  </svg>",
+          "pitfall": "很多同学会猜静摩擦力 $F_f$ 向左——想想看：如果 $F_f$ 向左，那圆柱质心就会向左加速，且力矩是顺时针，跟车向右拉的物理事实完全相反！"
+        },
+        {
+          "id": "dyn-14-2-s3",
+          "title": "整体系统分析（车 + 圆柱）：消去内力 $F_f$，一步解出 $a_M$",
+          "scope": "system",
+          "targetObject": "整体系统：平板车 M + 均质圆柱 m",
+          "intuition": "现在把平板车和圆柱用虚线框包成一个**整体**！车和圆柱之间的静摩擦力 $F_f$ 与压力 $N_1$ 全部变成**系统内力**成对抵消，水平方向唯一的外力就是拉力 $F$！",
+          "derivation": "1. 对“平板车 $M$ + 均质圆柱 $m$”整体，画外力受力图：\n   - 水平外力：仅有向右的恒力 $F$（地面光滑无摩擦，车与圆柱间的 $F_f$ 是内力不计入）；\n   - 竖直外力：总重力 $(M+m)g$ 与地面总支持力 $N_0$ 平衡。\n2. **整体水平方向质心运动定理**（各部分质量乘以各自水平绝对加速度之和 = 水平合外力）：\n   $$M a_M + m a_C = F$$\n3. 将第 2 步求出的 $a_C = \\frac{1}{3}a_M$ 直接代入：\n   $$M a_M + m\\left(\\frac{1}{3}a_M\\right) = F \\implies \\left(M + \\frac{1}{3}m\\right)a_M = F \\implies a_M = \\frac{3F}{3M + m}$$\n4. 最后回代求出另外两个未知量：\n   $$\\alpha = \\frac{2a_M}{3r} = \\frac{2F}{(3M+m)r}, \\qquad F_f = \\frac{1}{3}m a_M = \\frac{mF}{3M+m}$$",
+          "keyEquations": [
+            "$$M a_M + m a_C = F \\implies \\left(M + \\frac{1}{3}m\\right)a_M = F$$",
+            "$$a_M = \\frac{3F}{3M+m},\\quad \\alpha = \\frac{2F}{(3M+m)r},\\quad F_f = \\frac{mF}{3M+m}$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$F$",
+              "meaning": "唯一水平外力，向右拉动整体",
+              "color": "external"
+            },
+            {
+              "symbol": "$(M+m)g$",
+              "meaning": "系统总重力向下",
+              "color": "gravity"
+            },
+            {
+              "symbol": "$N_0$",
+              "meaning": "光滑水平地面向上的总支持力",
+              "color": "normal"
+            },
+            {
+              "symbol": "内力抵消",
+              "meaning": "虚线框内部的 $F_f$ 和 $N_1$ 为作用力与反作用力，不画在整体外力图中",
+              "color": "friction"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 320 215\" width=\"320\" height=\"215\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-n\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-t\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-f\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-e\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-i\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#E11D48\"/></marker>\n  <marker id=\"arr-m\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#0891B2\"/></marker>\n</defs>\n    <rect x=\"34\" y=\"24\" width=\"194\" height=\"140\" rx=\"12\" fill=\"#F8FAFC\" stroke=\"#2563EB\" stroke-width=\"1.6\" stroke-dasharray=\"6 4\"/>\n    <text x=\"44\" y=\"42\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">整体系统包络框（Ff、N1 抵消）</text>\n    <circle cx=\"130\" cy=\"86\" r=\"24\" fill=\"#FEF3C7\" stroke=\"#78350F\" stroke-width=\"1.9\"/>\n    <text x=\"130\" y=\"91\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">m</tspan></text>\n    <rect x=\"68\" y=\"110\" width=\"126\" height=\"28\" rx=\"4\" fill=\"#E2E8F0\" stroke=\"#334155\" stroke-width=\"2\"/>\n    <text x=\"130\" y=\"129\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">M</tspan></text>\n    <line x1=\"194\" y1=\"124\" x2=\"280\" y2=\"124\" stroke=\"#DC2626\" stroke-width=\"2.8\" stroke-linecap=\"round\" marker-end=\"url(#arr-e)\"/>\n    <text x=\"286\" y=\"128\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">F</tspan></text>\n    <line x1=\"142\" y1=\"138\" x2=\"142\" y2=\"198\" stroke=\"#2563EB\" stroke-width=\"2.5\" stroke-linecap=\"round\" marker-end=\"url(#arr-g)\"/>\n    <text x=\"152\" y=\"192\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>(</tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"9.8\" font-weight=\"500\">M+m)g</tspan></text>\n    <line x1=\"108\" y1=\"190\" x2=\"108\" y2=\"141\" stroke=\"#059669\" stroke-width=\"2.5\" stroke-linecap=\"round\" marker-end=\"url(#arr-n)\"/>\n    <text x=\"98\" y=\"182\" text-anchor=\"end\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">N</tspan><tspan dy=\"3.8\" font-size=\"9.2\">0</tspan><tspan dy=\"-3.8\"></tspan></text>\n  </svg>",
+          "pitfall": "用整体质心运动定理时，千万别把两物体加速度都写成 $a_M$（错写成 $(M+m)a_M = F$）！圆柱的绝对加速度是 $a_C$，不是 $a_M$！"
+        },
+        {
+          "id": "dyn-14-2-s4",
+          "title": "【验算对照】单独隔离平板车 $M$ 的受力分析图",
+          "scope": "isolated",
+          "targetObject": "隔离体：仅看平板车 M",
+          "intuition": "如果你习惯隔离平板车而不是用整体法，也可以！把平板车单独画出来，注意圆柱给车面的是**向左的反作用静摩擦力 $F_f'$**，算出来的方程和整体法完全等价！",
+          "derivation": "1. 隔离平板车 $M$：受向右恒力 $F$、圆柱给车的向左静摩擦力 $F_f' = F_f$、圆柱向下的压力 $N_1'$、自身重力 $Mg$、地面支持力 $N_0$。\n2. 对平板车列水平牛顿第二定律：\n   $$M a_M = F - F_f' = F - \\frac{1}{3}m a_M$$\n3. 移项立刻得到：$(M + \\frac{1}{3}m)a_M = F \\implies a_M = \\frac{3F}{3M+m}$，与整体法分毫不差！",
+          "keyEquations": [
+            "$$M a_M = F - F_f' \\quad (F_f' = F_f = \\frac{1}{3}m a_M) \\implies a_M = \\frac{3F}{3M+m}$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$F$",
+              "meaning": "外部向右恒拉力",
+              "color": "external"
+            },
+            {
+              "symbol": "$F_f'$",
+              "meaning": "圆柱给车面的反作用静摩擦力，水平向左",
+              "color": "friction"
+            },
+            {
+              "symbol": "$Mg, N_1'$",
+              "meaning": "车自重与圆柱向下压力",
+              "color": "gravity"
+            },
+            {
+              "symbol": "$N_0$",
+              "meaning": "光滑地面支持力",
+              "color": "normal"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 320 215\" width=\"320\" height=\"215\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-n\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-t\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-f\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-e\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-i\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#E11D48\"/></marker>\n  <marker id=\"arr-m\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#0891B2\"/></marker>\n</defs>\n    <text x=\"18\" y=\"22\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"600\" fill=\"#B45309\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">隔离体 · 仅看平板车 M（交叉验证）</text>\n    <rect x=\"88\" y=\"96\" width=\"136\" height=\"36\" rx=\"6\" fill=\"#E2E8F0\" stroke=\"#334155\" stroke-width=\"2.2\"/>\n    <text x=\"156\" y=\"119\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"14\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">M</tspan></text>\n    <circle cx=\"156\" cy=\"96\" r=\"3\" fill=\"#7C3AED\"/>\n    <line x1=\"224\" y1=\"114\" x2=\"290\" y2=\"114\" stroke=\"#DC2626\" stroke-width=\"2.8\" stroke-linecap=\"round\" marker-end=\"url(#arr-e)\"/>\n    <text x=\"295\" y=\"118\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">F</tspan></text>\n    <line x1=\"156\" y1=\"91\" x2=\"78\" y2=\"91\" stroke=\"#7C3AED\" stroke-width=\"2.6\" stroke-linecap=\"round\" marker-end=\"url(#arr-f)\"/>\n    <text x=\"72\" y=\"87\" text-anchor=\"end\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#7C3AED\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">F</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">f</tspan><tspan dy=\"-3.8\"></tspan><tspan dy=\"-5.2\" font-size=\"8.9\">′</tspan><tspan dy=\"5.2\"></tspan></text>\n    <line x1=\"156\" y1=\"38\" x2=\"156\" y2=\"92\" stroke=\"#2563EB\" stroke-width=\"2.3\" stroke-linecap=\"round\" marker-end=\"url(#arr-g)\"/>\n    <text x=\"166\" y=\"56\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">N</tspan><tspan dy=\"3.8\" font-size=\"9.2\">1</tspan><tspan dy=\"-3.8\"></tspan><tspan dy=\"-5.2\" font-size=\"8.9\">′</tspan><tspan dy=\"5.2\"></tspan></text>\n    <line x1=\"168\" y1=\"132\" x2=\"168\" y2=\"192\" stroke=\"#2563EB\" stroke-width=\"2.4\" stroke-linecap=\"round\" marker-end=\"url(#arr-g)\"/>\n    <text x=\"178\" y=\"182\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">Mg</tspan></text>\n    <line x1=\"136\" y1=\"188\" x2=\"136\" y2=\"135\" stroke=\"#059669\" stroke-width=\"2.5\" stroke-linecap=\"round\" marker-end=\"url(#arr-n)\"/>\n    <text x=\"126\" y=\"180\" text-anchor=\"end\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">N</tspan><tspan dy=\"3.8\" font-size=\"9.2\">0</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <line x1=\"224\" y1=\"72\" x2=\"272\" y2=\"72\" stroke=\"#E11D48\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-dasharray=\"4.5 3\" marker-end=\"url(#arr-i)\"/>\n    <text x=\"278\" y=\"76\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#E11D48\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">a</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">M</tspan><tspan dy=\"-3.8\"></tspan></text>\n  </svg>",
+          "pitfall": "画平板车隔离体时，圆柱对车的摩擦力 $F_f'$ 一定与车对圆柱的摩擦力 $F_f$ 方向相反（水平向左）！"
+        }
+      ]
+    },
+    {
+      "id": "dyn-v2-12-1",
+      "title": "【第12章·三大定理综合变式】细绳绕在圆柱最高点外缘 + 定滑轮 + 重物",
+      "prompt": "质量为 $m_1$、半径为 $R$ 的均质圆柱置于粗糙水平面上做纯滚动，细绳绕在圆柱**最高点外缘**水平向右引出，经均质定滑轮（质量 $m_2$，半径 $r$）悬挂质量为 $m_3$ 的重物。由静止释放，求：(1) 重物下降 $h$ 时的速度 $v$；(2) 重物加速度 $a$；(3) 圆柱所受地面静摩擦力 $F_f$ 的大小与方向！",
+      "difficulty": "hard",
+      "tags": [
+        "综合计算",
+        "举一反三",
+        "动能定理",
+        "功率方程",
+        "纯滚动",
+        "第12章"
+      ],
+      "diagramSvg": "<svg viewBox=\"0 0 260 140\" width=\"260\" height=\"140\" xmlns=\"http://www.w3.org/2000/svg\">\n  <defs>\n    <marker id=\"tr-r\" markerWidth=\"6\" markerHeight=\"6\" refX=\"5\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L6,3 L0,6 Z\" fill=\"#dc2626\"/></marker>\n    <marker id=\"tr-b\" markerWidth=\"6\" markerHeight=\"6\" refX=\"5\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L6,3 L0,6 Z\" fill=\"#1e3a5f\"/></marker>\n  </defs>\n  <!-- Table / Ground -->\n  <rect x=\"14\" y=\"88\" width=\"176\" height=\"44\" fill=\"#e2e8f0\" stroke=\"#334155\" stroke-width=\"1.5\"/>\n  <!-- Cylinder m1 -->\n  <circle cx=\"84\" cy=\"61\" r=\"26\" fill=\"#dbeafe\" stroke=\"#1e3a8a\" stroke-width=\"1.8\"/>\n  <circle cx=\"84\" cy=\"61\" r=\"2.8\" fill=\"#1e3a8a\"/>\n  <text x=\"64\" y=\"27\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#1e3a8a\">圆柱 m₁, R</text>\n  <!-- Top rim rope to pulley -->\n  <line x1=\"84\" y1=\"35\" x2=\"198\" y2=\"35\" stroke=\"#334155\" stroke-width=\"1.6\"/>\n  <!-- Pulley m2 -->\n  <circle cx=\"198\" cy=\"48\" r=\"13\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"1.6\"/>\n  <circle cx=\"198\" cy=\"48\" r=\"2.5\" fill=\"#b45309\"/>\n  <line x1=\"190\" y1=\"88\" x2=\"198\" y2=\"48\" stroke=\"#475569\" stroke-width=\"2\"/>\n  <text x=\"182\" y=\"25\" font-size=\"10\" font-weight=\"bold\" fill=\"#b45309\">滑轮 m₂</text>\n  <!-- Hanging block m3 -->\n  <line x1=\"211\" y1=\"48\" x2=\"211\" y2=\"88\" stroke=\"#334155\" stroke-width=\"1.6\"/>\n  <rect x=\"199\" y=\"88\" width=\"24\" height=\"22\" fill=\"#fecaca\" stroke=\"#991b1b\" stroke-width=\"1.5\" rx=\"3\"/>\n  <text x=\"203\" y=\"103\" font-size=\"10\" font-weight=\"bold\" fill=\"#991b1b\">m₃</text>\n  <line x1=\"230\" y1=\"88\" x2=\"230\" y2=\"115\" stroke=\"#1e3a5f\" stroke-width=\"1.5\" marker-end=\"url(#tr-b)\"/>\n  <text x=\"234\" y=\"106\" font-size=\"10.5\" font-style=\"italic\" fill=\"#1e3a5f\">v, a</text>\n  <!-- Friction F_f -->\n  <line x1=\"84\" y1=\"88\" x2=\"122\" y2=\"88\" stroke=\"#dc2626\" stroke-width=\"1.8\" marker-end=\"url(#tr-r)\"/>\n  <text x=\"108\" y=\"104\" font-size=\"10\" font-weight=\"bold\" fill=\"#dc2626\">F_f (?)</text>\n</svg>",
+      "hint": "注意与复习指南例 12.1 的关键区别：绳子绕在最高点外缘，所以绳速 $v = 2v_C$（质心速度只有重物的一半！）而且这次摩擦力方向是水平向右的！",
+      "keyPoints": [
+        {
+          "id": "dyn-v2-12-1-kp1",
+          "label": "最高点外缘绕绳的运动学关系：$v_C = v/2$",
+          "explanation": "纯滚动圆柱最高点的瞬时速度是质心速度的 2 倍，故绳速与重物速度 $v = 2v_C \\implies v_C = \\frac{v}{2}$，$\\omega_1 = \\frac{v_C}{R} = \\frac{v}{2R}$，$\\omega_2 = \\frac{v}{r}$。",
+          "keywords": [
+            "二倍",
+            "2v_C",
+            "v/2",
+            "最高点",
+            "外缘",
+            "v/2R"
+          ],
+          "pitfall": "头号易错点：习惯性写成 $v_C = v$ 就全错！绳拉圆心才是 $v_C=v$，绳绕最高点外缘一定是 $v = 2v_C$！"
+        },
+        {
+          "id": "dyn-v2-12-1-kp2",
+          "label": "整体动能定理求速度 + 对时间求导得加速度",
+          "explanation": "圆柱动能 $T_1 = \\frac{1}{2}m_1(\\frac{v}{2})^2 + \\frac{1}{2}(\\frac{1}{2}m_1R^2)(\\frac{v}{2R})^2 = \\frac{3}{16}m_1v^2$；滑轮 $T_2 = \\frac{1}{4}m_2v^2$；重物 $T_3 = \\frac{1}{2}m_3v^2$。总动能 $T = \\frac{1}{2}(\\frac{3}{8}m_1 + \\frac{1}{2}m_2 + m_3)v^2$。纯滚动摩擦力不做功，$W = m_3gh$，得 $v = \\sqrt{\\frac{2m_3gh}{\\frac{3}{8}m_1 + \\frac{1}{2}m_2 + m_3}}$；对 $t$ 求导立得 $a = \\frac{m_3g}{\\frac{3}{8}m_1 + \\frac{1}{2}m_2 + m_3}$。",
+          "keywords": [
+            "3/16",
+            "3/8",
+            "不做功",
+            "求导",
+            "m_3 g h",
+            "动能定理"
+          ],
+          "pitfall": "计算圆柱动能时别忘了 $v_C = v/2$ 要平方变成 $1/4$，所以等效质量是 $\\frac{3}{8}m_1$ 而不是 $\\frac{3}{2}m_1$！"
+        },
+        {
+          "id": "dyn-v2-12-1-kp3",
+          "label": "隔离圆柱求静摩擦力（方向水平向右！）",
+          "explanation": "隔离圆柱，设绳拉力 $T_1$ 向右、摩擦力 $F_f$ 向右，$a_C = \\frac{a}{2}$，$\\alpha_1 = \\frac{a}{2R}$（顺时针）。列平面运动方程：$m_1 a_C = T_1 + F_f$，以及绕质心矩方程 $\\frac{1}{2}m_1 R^2\\alpha_1 = (T_1 - F_f)R \\implies \\frac{1}{2}m_1 a_C = T_1 - F_f$。两式相减消去 $T_1$ 得 $2F_f = \\frac{1}{2}m_1 a_C \\implies F_f = \\frac{1}{4}m_1 a_C = \\frac{1}{8}m_1 a$，方向水平向右！",
+          "keywords": [
+            "向右",
+            "消去T",
+            "1/8",
+            "1/4",
+            "同向",
+            "两式相减"
+          ],
+          "pitfall": "绝妙对比：绳拉圆心时摩擦力向后（拖着转），绳拉最高点时摩擦力向前（防止过度打滑旋转）！"
+        }
+      ],
+      "modelAnswer": "第一步（运动学）：绳绕在圆柱最高点外缘，故 $v = 2v_C \\implies v_C = \\frac{v}{2}$，$\\omega_1 = \\frac{v}{2R}$，$\\omega_2 = \\frac{v}{r}$。\n第二步（动能定理与求导）：系统总动能 $T = \\frac{1}{2}(\\frac{3}{8}m_1 + \\frac{1}{2}m_2 + m_3)v^2$，纯滚动静摩擦力不做功，$W = m_3gh$。由 $T=W$ 得 $v = \\sqrt{\\frac{2m_3gh}{\\frac{3}{8}m_1 + \\frac{1}{2}m_2 + m_3}}$；两边对时间求导得 $a = \\frac{m_3g}{\\frac{3}{8}m_1 + \\frac{1}{2}m_2 + m_3}$。\n第三步（隔离圆柱求摩擦力）：设 $F_f$ 向右，由 $m_1 a_C = T_1 + F_f$ 与 $\\frac{1}{2}m_1 a_C = T_1 - F_f$ 两式相减，得 $F_f = \\frac{1}{4}m_1 a_C = \\frac{1}{8}m_1 a$（方向水平向右）。",
+      "analogy": "就像拿悠悠球顶部的线往前扯：线给的顺时针转矩太大了，地面为了不让圆柱原地空转打滑，必须向前推它一把（摩擦力向右）！",
+      "solutionSteps": [
+        {
+          "id": "dyn-12-1-s1",
+          "title": "运动学约束：用速度瞬心 $I$ 推导 $v = 2v_C$",
+          "scope": "kinematics",
+          "targetObject": "运动学速度分布 · 纯滚动圆柱 m₁",
+          "intuition": "为什么绳子绕在圆柱**最高点**而不是拴在质心 $C$？因为这是最经典的考试变式！先用速度瞬心画出速度分布三角形，就能把所有速度、角速度全部统一用重物速度 $v$ 表示出来！",
+          "derivation": "1. 均质圆柱 $m_1$ 在粗糙水平面上做纯滚动，故与地面的接触点 $I$ 为速度瞬心（$v_I = 0$）。\n2. 圆柱上各点速度与到瞬心 $I$ 的距离成正比：\n   - 质心 $C$ 距 $I$ 为 $R$：$v_C = \\omega_1 R$；\n   - 最高点 $P$（绳子切出点）距 $I$ 为 $2R$：$v_P = \\omega_1 (2R) = 2v_C$。\n3. 细绳不可伸长，故重物速度 $v = v_P$，于是全部运动量用 $v$ 表示为：\n   $$v_C = \\frac{v}{2},\\qquad \\omega_1 = \\frac{v_C}{R} = \\frac{v}{2R},\\qquad \\omega_2 = \\frac{v}{r}$$\n   同理对时间求导，加速度关系也完全相同：$a_C = \\frac{a}{2}$，$\\alpha_1 = \\frac{a}{2R}$，$\\alpha_2 = \\frac{a}{r}$。",
+          "keyEquations": [
+            "$$v = v_P = 2v_C \\implies v_C = \\frac{v}{2},\\quad \\omega_1 = \\frac{v}{2R},\\quad \\omega_2 = \\frac{v}{r}$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$I$",
+              "meaning": "接触点为速度瞬心，$v_I = 0$",
+              "color": "normal"
+            },
+            {
+              "symbol": "$v_C$",
+              "meaning": "质心速度 $v_C = \\omega_1 R = \\frac{1}{2}v$",
+              "color": "motion"
+            },
+            {
+              "symbol": "$v_P$",
+              "meaning": "最高点绳速 $v_P = 2\\omega_1 R = v$",
+              "color": "external"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 320 215\" width=\"320\" height=\"215\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-n\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-t\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-f\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-e\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-i\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#E11D48\"/></marker>\n  <marker id=\"arr-m\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#0891B2\"/></marker>\n</defs>\n    <text x=\"18\" y=\"20\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"600\" fill=\"#0891B2\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">纯滚动速度分布三角形（绕瞬心 I）</text>\n    <line x1=\"28\" y1=\"172\" x2=\"292\" y2=\"172\" stroke=\"#64748B\" stroke-width=\"2\"/>\n    <circle cx=\"112\" cy=\"120\" r=\"52\" fill=\"#FEF3C7\" stroke=\"#78350F\" stroke-width=\"2.2\"/>\n    <line x1=\"112\" y1=\"68\" x2=\"112\" y2=\"172\" stroke=\"#94A3B8\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\"/>\n    <line x1=\"112\" y1=\"172\" x2=\"242\" y2=\"68\" stroke=\"#0891B2\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/>\n    <circle cx=\"112\" cy=\"172\" r=\"3.6\" fill=\"#059669\"/><text x=\"112\" y=\"192\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>I</tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"9.4\" font-weight=\"500\"> (v = 0)</tspan></text>\n    <circle cx=\"112\" cy=\"120\" r=\"3.5\" fill=\"#1E293B\"/><text x=\"96\" y=\"124\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>C</tspan></text>\n    <circle cx=\"112\" cy=\"68\" r=\"3.5\" fill=\"#DC2626\"/><text x=\"96\" y=\"66\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>P</tspan></text>\n    <line x1=\"112\" y1=\"120\" x2=\"176\" y2=\"120\" stroke=\"#0891B2\" stroke-width=\"2.4\" stroke-linecap=\"round\" marker-end=\"url(#arr-m)\"/>\n    <text x=\"184\" y=\"124\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#0891B2\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">v</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">C</tspan><tspan dy=\"-3.8\"></tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"10.5\" font-weight=\"500\"> = v/2</tspan></text>\n    <line x1=\"112\" y1=\"68\" x2=\"240\" y2=\"68\" stroke=\"#DC2626\" stroke-width=\"2.8\" stroke-linecap=\"round\" marker-end=\"url(#arr-e)\"/>\n    <text x=\"248\" y=\"72\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">v</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">P</tspan><tspan dy=\"-3.8\"></tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"10.5\" font-weight=\"500\"> = v</tspan></text>\n  </svg>",
+          "pitfall": "如果绳子拴在圆柱中心 $C$，才是 $v = v_C$；本题绳子绕在**最高点外缘 $P$**，必须有 2 倍关系 $v = 2v_C$！"
+        },
+        {
+          "id": "dyn-12-1-s2",
+          "title": "整体系统动能定理：一次性求速度 $v$ 与加速度 $a$",
+          "scope": "energy",
+          "targetObject": "整体系统：圆柱 m₁ + 定滑轮 m₂ + 重物 m₃",
+          "intuition": "三个物体用绳连在一起，如果一开始就逐个画隔离体联立，要解 5 个方程！先把三者打包成**整体系统**用动能定理，绳子拉力 $T_1, T_2$ 是内力不做功、纯滚动静摩擦力 $F_f$ 作用点速度为零不做功，直接一步出 $v$，两边求导秒出 $a$！",
+          "derivation": "1. **分别计算三部分动能**（全部换算为 $v$）：\n   - 圆柱 $m_1$（平面运动 = 质心平动 + 绕质心转动，$J_{C1} = \\frac{1}{2}m_1 R^2$）：\n     $$T_1 = \\frac{1}{2}m_1 v_C^2 + \\frac{1}{2}\\left(\\frac{1}{2}m_1 R^2\\right)\\omega_1^2 = \\frac{3}{4}m_1 v_C^2 = \\frac{3}{4}m_1 \\left(\\frac{v}{2}\\right)^2 = \\frac{3}{16}m_1 v^2 = \\frac{1}{2}\\left(\\frac{3}{8}m_1\\right)v^2$$\n   - 均质定滑轮 $m_2$（定轴转动，$J_{O2} = \\frac{1}{2}m_2 r^2$）：\n     $$T_2 = \\frac{1}{2}\\left(\\frac{1}{2}m_2 r^2\\right)\\left(\\frac{v}{r}\\right)^2 = \\frac{1}{2}\\left(\\frac{1}{2}m_2\\right)v^2$$\n   - 重物 $m_3$（竖直平动）：$T_3 = \\frac{1}{2}m_3 v^2$。\n2. **系统总动能与外力功**：\n   $$T = T_1 + T_2 + T_3 = \\frac{1}{2}\\left(\\frac{3}{8}m_1 + \\frac{1}{2}m_2 + m_3\\right)v^2$$\n   重物下降 $h$ 时，只有重力 $m_3 g$ 做正功：$W = m_3 g h$。\n3. **由动能定理 $T - 0 = W$ 解出 $v$，再对时间求导解出 $a$**：\n   令等效质量 $M_{\\text{eq}} = \\frac{3}{8}m_1 + \\frac{1}{2}m_2 + m_3$，则 $\\frac{1}{2}M_{\\text{eq}}v^2 = m_3 g h \\implies v = \\sqrt{\\frac{2m_3 gh}{M_{\\text{eq}}}}$；\n   两边对时间 $t$ 求导（$\\frac{dh}{dt} = v$，$\\frac{dv}{dt} = a$）：$M_{\\text{eq}} v a = m_3 g v \\implies a = \\frac{m_3 g}{M_{\\text{eq}}}$。",
+          "keyEquations": [
+            "$$T = \\frac{1}{2}\\left(\\frac{3}{8}m_1 + \\frac{1}{2}m_2 + m_3\\right)v^2 = m_3 g h$$",
+            "$$v = \\sqrt{\\frac{2m_3 gh}{\\frac{3}{8}m_1 + \\frac{1}{2}m_2 + m_3}},\\qquad a = \\frac{m_3 g}{\\frac{3}{8}m_1 + \\frac{1}{2}m_2 + m_3}$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$m_3 g$",
+              "meaning": "唯一做功的外主动力，做正功 $W = m_3 g h$",
+              "color": "gravity"
+            },
+            {
+              "symbol": "$N_1, O_x, O_y$",
+              "meaning": "理想约束反力，不做功",
+              "color": "normal"
+            },
+            {
+              "symbol": "$F_f$",
+              "meaning": "纯滚动静摩擦力，作用点在瞬心 $I$ 速度为 0，不做功",
+              "color": "friction"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 320 215\" width=\"320\" height=\"215\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-n\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-t\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-f\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-e\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-i\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#E11D48\"/></marker>\n  <marker id=\"arr-m\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#0891B2\"/></marker>\n</defs>\n    <rect x=\"16\" y=\"18\" width=\"288\" height=\"180\" rx=\"12\" fill=\"#F8FAFC\" stroke=\"#059669\" stroke-width=\"1.6\" stroke-dasharray=\"6 4\"/>\n    <text x=\"26\" y=\"35\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">整体系统能量视图（内力绳拉力 T1、T2 不做功）</text>\n    <line x1=\"28\" y1=\"136\" x2=\"178\" y2=\"136\" stroke=\"#94A3B8\" stroke-width=\"1.8\"/>\n    <circle cx=\"84\" cy=\"108\" r=\"28\" fill=\"#FEF3C7\" stroke=\"#78350F\" stroke-width=\"2\"/>\n    <text x=\"84\" y=\"112\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">m</tspan><tspan dy=\"3.8\" font-size=\"8.5\">1</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <line x1=\"84\" y1=\"80\" x2=\"210\" y2=\"80\" stroke=\"#D97706\" stroke-width=\"2\"/>\n    <circle cx=\"210\" cy=\"96\" r=\"16\" fill=\"#E0E7FF\" stroke=\"#3730A3\" stroke-width=\"2\"/>\n    <text x=\"210\" y=\"100\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11.5\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">m</tspan><tspan dy=\"3.8\" font-size=\"7.8\">2</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <line x1=\"226\" y1=\"96\" x2=\"226\" y2=\"132\" stroke=\"#D97706\" stroke-width=\"2\"/>\n    <rect x=\"210\" y=\"132\" width=\"32\" height=\"24\" rx=\"4\" fill=\"#FEE2E2\" stroke=\"#991B1B\" stroke-width=\"1.9\"/>\n    <text x=\"226\" y=\"148\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11.5\" font-weight=\"600\" fill=\"#991B1B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">m</tspan><tspan dy=\"3.8\" font-size=\"7.8\">3</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <line x1=\"226\" y1=\"156\" x2=\"226\" y2=\"192\" stroke=\"#2563EB\" stroke-width=\"2.6\" stroke-linecap=\"round\" marker-end=\"url(#arr-g)\"/>\n    <text x=\"235\" y=\"184\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">m</tspan><tspan dy=\"3.8\" font-size=\"8.2\">3</tspan><tspan dy=\"-3.8\"></tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"9.4\" font-weight=\"500\">g（做功）</tspan></text>\n    <line x1=\"84\" y1=\"136\" x2=\"84\" y2=\"174\" stroke=\"#2563EB\" stroke-width=\"1.7\" stroke-linecap=\"round\" marker-end=\"url(#arr-g)\"/>\n    <text x=\"74\" y=\"172\" text-anchor=\"end\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11\" font-weight=\"600\" fill=\"#64748B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">m</tspan><tspan dy=\"3.8\" font-size=\"7.5\">1</tspan><tspan dy=\"-3.8\"></tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"8.6\" font-weight=\"500\">g</tspan></text>\n    <line x1=\"84\" y1=\"139\" x2=\"130\" y2=\"139\" stroke=\"#7C3AED\" stroke-width=\"1.8\" stroke-linecap=\"round\" marker-end=\"url(#arr-f)\"/>\n    <text x=\"136\" y=\"152\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11\" font-weight=\"600\" fill=\"#7C3AED\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">F</tspan><tspan dy=\"3.8\" font-size=\"7.5\" font-style=\"italic\">f</tspan><tspan dy=\"-3.8\"></tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"8.6\" font-weight=\"500\">（不做功）</tspan></text>\n  </svg>",
+          "pitfall": "算圆柱动能 $T_1$ 时系数最容易错：$\\frac{3}{4}m_1 v_C^2 = \\frac{3}{4}m_1 (\\frac{v}{2})^2 = \\frac{3}{16}m_1 v^2 = \\frac{1}{2}(\\frac{3}{8}m_1)v^2$，注意是 $\\frac{3}{8}$ 不是 $\\frac{3}{2}$！"
+        },
+        {
+          "id": "dyn-12-1-s3",
+          "title": "单独隔离均质圆柱 $m_1$：精确求出地面静摩擦力 $F_f$ 的大小与方向",
+          "scope": "isolated",
+          "targetObject": "隔离体：仅看均质圆柱 m₁",
+          "intuition": "动能定理求不出静摩擦力 $F_f$（因为它不做功），所以现在**只把均质圆柱 $m_1$ 单独隔离出来**画受力图！把细绳剪开露出最高点拉力 $T_1$，底部先假设静摩擦力 $F_f$ 向右，列质心方程和转动方程两式相减，直接消掉 $T_1$！",
+          "derivation": "1. **只看圆柱 $m_1$ 的受力**：\n   - 最高点 $P$：细绳向右的拉力 $T_1$（绕质心 $C$ 产生**顺时针力矩** $+T_1 R$）；\n   - 最低点 $I$：假设地面静摩擦力 $F_f$ **水平向右**（绕质心 $C$ 产生**逆时针力矩** $-F_f R$）；\n   - 竖直方向：重力 $m_1 g$ 向下与支持力 $N_1$ 向上平衡，均过质心 $C$ 不产生力矩。\n2. **列圆柱的两个平面运动微分方程**（水平向右为正、顺时针为正）：\n   - 质心水平运动方程：$m_1 a_C = T_1 + F_f \\qquad (1)$\n   - 绕质心转动方程：$J_{C1}\\alpha_1 = T_1 R - F_f R$\n     代入 $J_{C1} = \\frac{1}{2}m_1 R^2$ 与纯滚动 $R\\alpha_1 = a_C$，两边同除以 $R$：\n     $$\\frac{1}{2}m_1 a_C = T_1 - F_f \\qquad (2)$$\n3. **用 $(1) - (2)$ 直接消去未知绳拉力 $T_1$**：\n   $$m_1 a_C - \\frac{1}{2}m_1 a_C = (T_1 + F_f) - (T_1 - F_f) \\implies \\frac{1}{2}m_1 a_C = 2F_f$$\n   解得：$F_f = \\frac{1}{4}m_1 a_C = \\frac{1}{8}m_1 a > 0$！\n   因为算出来是**正数**，说明刚才假设的**水平向右**就是静摩擦力的真实方向！",
+          "keyEquations": [
+            "$$m_1 a_C = T_1 + F_f, \\qquad \\frac{1}{2}m_1 a_C = T_1 - F_f$$",
+            "$$\\text{两式相减消去 }T_1 \\implies F_f = \\frac{1}{4}m_1 a_C = \\frac{1}{8}m_1 a\\;(\\rightarrow\\text{ 水平向右})$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$T_1$",
+              "meaning": "最高点细绳向右拉力（产生顺时针力矩 $+T_1 R$）",
+              "color": "tension"
+            },
+            {
+              "symbol": "$F_f$",
+              "meaning": "底部地面静摩擦力，假设向右（产生逆时针力矩 $-F_f R$）",
+              "color": "friction"
+            },
+            {
+              "symbol": "$m_1 g, N_1$",
+              "meaning": "重力与地面支持力，过质心无力矩",
+              "color": "gravity"
+            },
+            {
+              "symbol": "$a_C, \\alpha_1$",
+              "meaning": "质心向右加速度与顺时针角加速度",
+              "color": "inertia"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 320 215\" width=\"320\" height=\"215\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-n\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-t\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-f\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-e\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-i\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#E11D48\"/></marker>\n  <marker id=\"arr-m\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#0891B2\"/></marker>\n</defs>\n    <text x=\"18\" y=\"20\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"600\" fill=\"#B45309\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">隔离体 · 仅看均质圆柱 m₁（剪开最高点细绳）</text>\n    <circle cx=\"144\" cy=\"112\" r=\"46\" fill=\"#FEF3C7\" stroke=\"#78350F\" stroke-width=\"2.4\"/>\n    <circle cx=\"144\" cy=\"112\" r=\"3.5\" fill=\"#1E293B\"/><text x=\"130\" y=\"108\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>C</tspan></text>\n    <circle cx=\"144\" cy=\"66\" r=\"3\" fill=\"#D97706\"/>\n    <circle cx=\"144\" cy=\"158\" r=\"3\" fill=\"#7C3AED\"/>\n    <line x1=\"144\" y1=\"62\" x2=\"234\" y2=\"62\" stroke=\"#D97706\" stroke-width=\"2.8\" stroke-linecap=\"round\" marker-end=\"url(#arr-t)\"/>\n    <text x=\"242\" y=\"66\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">T</tspan><tspan dy=\"3.8\" font-size=\"9.2\">1</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <line x1=\"144\" y1=\"162\" x2=\"226\" y2=\"162\" stroke=\"#7C3AED\" stroke-width=\"2.8\" stroke-linecap=\"round\" marker-end=\"url(#arr-f)\"/>\n    <text x=\"234\" y=\"166\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#7C3AED\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">F</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">f</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <line x1=\"136\" y1=\"115\" x2=\"136\" y2=\"194\" stroke=\"#2563EB\" stroke-width=\"2.3\" stroke-linecap=\"round\" marker-end=\"url(#arr-g)\"/>\n    <text x=\"126\" y=\"186\" text-anchor=\"end\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">m</tspan><tspan dy=\"3.8\" font-size=\"9.2\">1</tspan><tspan dy=\"-3.8\"></tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"10.5\" font-weight=\"500\">g</tspan></text>\n    <line x1=\"152\" y1=\"158\" x2=\"152\" y2=\"34\" stroke=\"#059669\" stroke-width=\"2.2\" stroke-linecap=\"round\" marker-end=\"url(#arr-n)\"/>\n    <text x=\"160\" y=\"44\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">N</tspan><tspan dy=\"3.8\" font-size=\"9.2\">1</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <line x1=\"198\" y1=\"112\" x2=\"254\" y2=\"112\" stroke=\"#E11D48\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-dasharray=\"4.5 3\" marker-end=\"url(#arr-i)\"/>\n    <text x=\"262\" y=\"116\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#E11D48\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">a</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">C</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <path d=\"M 166 84 A 34 34 0 0 1 178 118\" fill=\"none\" stroke=\"#E11D48\" stroke-width=\"2\" stroke-dasharray=\"4 2.5\" marker-end=\"url(#arr-i)\"/>\n    <text x=\"184\" y=\"92\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#E11D48\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">α</tspan><tspan dy=\"3.8\" font-size=\"9.2\">1</tspan><tspan dy=\"-3.8\"></tspan></text>\n  </svg>",
+          "pitfall": "最高点拉圆柱时，静摩擦力方向居然是**向前（向右）**的！因为最高点拉力力矩太大，圆柱有向前滚过头的趋势，地面必须给一个向前的静摩擦力来“兜住”它的过度顺时针转动。"
+        },
+        {
+          "id": "dyn-12-1-s4",
+          "title": "【关键辨析】单独隔离定滑轮 $m_2$ 与重物 $m_3$：为什么 $T_1 \\neq T_2$？",
+          "scope": "isolated",
+          "targetObject": "隔离体：定滑轮 m₂ 与 重物 m₃",
+          "intuition": "如果题目还追问两段绳子的拉力 $T_1, T_2$，或者你想检查自己有没有概念盲区，一定要单独画出**有质量定滑轮 $m_2$**的受力图！因为定滑轮有质量 $m_2$，要让它顺时针角加速 $\\alpha_2$，右边拉力 $T_2$ 必须严格大于左边拉力 $T_1$！",
+          "derivation": "1. **单独隔离重物 $m_3$**（向下为正）：\n   $$m_3 g - T_2 = m_3 a \\implies T_2 = m_3(g - a)$$\n2. **单独隔离定滑轮 $m_2$**（顺时针为正）：\n   定滑轮受左侧水平拉力 $T_1$（逆时针力矩）、右侧竖直向下拉力 $T_2$（顺时针力矩）、自身重力 $m_2 g$ 与轴心反力 $O_x, O_y$（均过轴心无力矩）：\n   $$J_{O2}\\alpha_2 = (T_2 - T_1)r \\implies \\frac{1}{2}m_2 r^2 \\left(\\frac{a}{r}\\right) = (T_2 - T_1)r \\implies T_2 - T_1 = \\frac{1}{2}m_2 a > 0$$\n3. 由此可见：$T_1 = T_2 - \\frac{1}{2}m_2 a = m_3(g-a) - \\frac{1}{2}m_2 a$，正好也等于圆柱隔离体中的 $T_1 = \\frac{3}{4}m_1 a_C = \\frac{3}{8}m_1 a$！完美闭环！",
+          "keyEquations": [
+            "$$\\text{重物 }m_3:\\; T_2 = m_3(g-a), \\qquad \\text{定滑轮 }m_2:\\; T_2 - T_1 = \\frac{1}{2}m_2 a$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$T_1$",
+              "meaning": "滑轮左侧水平绳拉力（逆时针力矩）",
+              "color": "tension"
+            },
+            {
+              "symbol": "$T_2$",
+              "meaning": "滑轮右侧向下绳拉力（顺时针力矩，$T_2 > T_1$）",
+              "color": "external"
+            },
+            {
+              "symbol": "$O_x, O_y$",
+              "meaning": "滑轮固定轴心约束反力",
+              "color": "normal"
+            },
+            {
+              "symbol": "$m_2 g, m_3 g$",
+              "meaning": "滑轮重力与重物重力",
+              "color": "gravity"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 320 215\" width=\"320\" height=\"215\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-n\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-t\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-f\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-e\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-i\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#E11D48\"/></marker>\n  <marker id=\"arr-m\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#0891B2\"/></marker>\n</defs>\n    <text x=\"16\" y=\"20\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"600\" fill=\"#B45309\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">隔离体 A · 定滑轮 m₂</text>\n    <text x=\"194\" y=\"20\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"600\" fill=\"#B45309\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">隔离体 B · 重物 m₃</text>\n    <line x1=\"176\" y1=\"24\" x2=\"176\" y2=\"202\" stroke=\"#CBD5E1\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"/>\n    <circle cx=\"106\" cy=\"108\" r=\"30\" fill=\"#E0E7FF\" stroke=\"#3730A3\" stroke-width=\"2.2\"/>\n    <circle cx=\"106\" cy=\"108\" r=\"3.2\" fill=\"#3730A3\"/>\n    <line x1=\"106\" y1=\"78\" x2=\"34\" y2=\"78\" stroke=\"#D97706\" stroke-width=\"2.6\" stroke-linecap=\"round\" marker-end=\"url(#arr-t)\"/>\n    <text x=\"28\" y=\"82\" text-anchor=\"end\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">T</tspan><tspan dy=\"3.8\" font-size=\"9.2\">1</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <line x1=\"136\" y1=\"108\" x2=\"136\" y2=\"178\" stroke=\"#DC2626\" stroke-width=\"2.6\" stroke-linecap=\"round\" marker-end=\"url(#arr-e)\"/>\n    <text x=\"144\" y=\"172\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">T</tspan><tspan dy=\"3.8\" font-size=\"9.2\">2</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <line x1=\"106\" y1=\"108\" x2=\"106\" y2=\"44\" stroke=\"#059669\" stroke-width=\"2.1\" stroke-linecap=\"round\" marker-end=\"url(#arr-n)\"/>\n    <text x=\"114\" y=\"52\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">O</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">y</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <line x1=\"106\" y1=\"108\" x2=\"162\" y2=\"108\" stroke=\"#059669\" stroke-width=\"2.1\" stroke-linecap=\"round\" marker-end=\"url(#arr-n)\"/>\n    <text x=\"158\" y=\"100\" text-anchor=\"end\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">O</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">x</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <line x1=\"96\" y1=\"112\" x2=\"96\" y2=\"172\" stroke=\"#2563EB\" stroke-width=\"2.1\" stroke-linecap=\"round\" marker-end=\"url(#arr-g)\"/>\n    <text x=\"86\" y=\"168\" text-anchor=\"end\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">m</tspan><tspan dy=\"3.8\" font-size=\"9.2\">2</tspan><tspan dy=\"-3.8\"></tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"10.5\" font-weight=\"500\">g</tspan></text>\n    <rect x=\"220\" y=\"92\" width=\"52\" height=\"38\" rx=\"5\" fill=\"#FEE2E2\" stroke=\"#991B1B\" stroke-width=\"2\"/>\n    <text x=\"246\" y=\"116\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#991B1B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">m</tspan><tspan dy=\"3.8\" font-size=\"9.2\">3</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <line x1=\"246\" y1=\"92\" x2=\"246\" y2=\"38\" stroke=\"#DC2626\" stroke-width=\"2.6\" stroke-linecap=\"round\" marker-end=\"url(#arr-e)\"/>\n    <text x=\"256\" y=\"52\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">T</tspan><tspan dy=\"3.8\" font-size=\"9.2\">2</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <line x1=\"246\" y1=\"130\" x2=\"246\" y2=\"188\" stroke=\"#2563EB\" stroke-width=\"2.6\" stroke-linecap=\"round\" marker-end=\"url(#arr-g)\"/>\n    <text x=\"256\" y=\"180\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">m</tspan><tspan dy=\"3.8\" font-size=\"9.2\">3</tspan><tspan dy=\"-3.8\"></tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"10.5\" font-weight=\"500\">g</tspan></text>\n    <line x1=\"204\" y1=\"96\" x2=\"204\" y2=\"140\" stroke=\"#E11D48\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-dasharray=\"4.5 3\" marker-end=\"url(#arr-i)\"/>\n    <text x=\"194\" y=\"124\" text-anchor=\"end\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#E11D48\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">a</tspan></text>\n  </svg>",
+          "pitfall": "只要定滑轮有质量（$m_2 > 0$），两侧绳拉力就一定不等（$T_2 > T_1$）！把两侧当成同一个 $T$ 是考场最高频的扣分点。"
+        }
+      ]
+    },
+    {
+      "id": "dyn-v2-13-1",
+      "title": "【第13章·碰撞变式】小球水平撞击边缘铰接的均质圆盘与碰撞中心",
+      "prompt": "质量为 $m_1$、半径为 $R$ 的均质圆盘，在最高点 $O$ 处光滑铰接于铅垂面内，初始静止。一质量为 $m_2$ 的小球以水平速度 $v_0$ 撞击圆盘最低点 $A$（距 $O$ 为 $2R$），碰撞恢复因数为 $e$。求：(1) 碰后圆盘的角速度 $\\omega$ 与小球速度 $v_2$；(2) 若要使铰链 $O$ 处水平碰撞冲量 $I_{Ox} = 0$，撞击点应改在距 $O$ 多远处（圆盘的碰撞中心）？",
+      "difficulty": "medium",
+      "tags": [
+        "综合计算",
+        "举一反三",
+        "碰撞",
+        "动量矩守恒",
+        "碰撞中心",
+        "第13章"
+      ],
+      "diagramSvg": "<svg viewBox=\"0 0 240 140\" width=\"240\" height=\"140\" xmlns=\"http://www.w3.org/2000/svg\">\n  <defs>\n    <marker id=\"dc-r\" markerWidth=\"6\" markerHeight=\"6\" refX=\"5\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L6,3 L0,6 Z\" fill=\"#dc2626\"/></marker>\n  </defs>\n  <!-- Ceiling Hinge O -->\n  <line x1=\"108\" y1=\"14\" x2=\"156\" y2=\"14\" stroke=\"#334155\" stroke-width=\"1.8\"/>\n  <polygon points=\"132,14 124,25 140,25\" fill=\"#cbd5e1\" stroke=\"#334155\" stroke-width=\"1.2\"/>\n  <!-- Uniform Disk m1, R -->\n  <circle cx=\"132\" cy=\"70\" r=\"44\" fill=\"#dbeafe\" stroke=\"#1e3a8a\" stroke-width=\"1.8\"/>\n  <circle cx=\"132\" cy=\"26\" r=\"3.5\" fill=\"#fff\" stroke=\"#1e3a5f\" stroke-width=\"1.6\"/>\n  <text x=\"142\" y=\"25\" font-size=\"11\" font-style=\"italic\" font-weight=\"bold\" fill=\"#1e293b\">O</text>\n  <circle cx=\"132\" cy=\"70\" r=\"2.8\" fill=\"#1e3a8a\"/>\n  <line x1=\"132\" y1=\"70\" x2=\"164\" y2=\"54\" stroke=\"#1e3a8a\" stroke-width=\"1.2\"/>\n  <text x=\"148\" y=\"56\" font-size=\"10.5\" font-style=\"italic\" fill=\"#1e3a8a\">R</text>\n  <text x=\"137\" y=\"74\" font-size=\"10.5\" fill=\"#1e3a8a\">C (m₁)</text>\n  <circle cx=\"132\" cy=\"114\" r=\"2.5\" fill=\"#1e3a8a\"/>\n  <text x=\"137\" y=\"126\" font-size=\"11\" font-style=\"italic\" fill=\"#1e293b\">A</text>\n  <!-- Ball m2 hitting bottom A -->\n  <circle cx=\"52\" cy=\"114\" r=\"7\" fill=\"#f97316\" stroke=\"#9a3412\" stroke-width=\"1.4\"/>\n  <line x1=\"62\" y1=\"114\" x2=\"112\" y2=\"114\" stroke=\"#dc2626\" stroke-width=\"2\" marker-end=\"url(#dc-r)\"/>\n  <text x=\"40\" y=\"102\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#9a3412\">m₂</text>\n  <text x=\"78\" y=\"106\" font-size=\"11\" font-style=\"italic\" font-weight=\"bold\" fill=\"#dc2626\">v₀</text>\n</svg>",
+      "hint": "先用平行移轴定理算圆盘对 $O$ 点的转动惯量 $J_O = \\frac{3}{2}m_1R^2$！再套碰撞三步铁律：① 对 $O$ 动量矩守恒；② 撞击点 $A$（距离 $2R$）恢复因数；③ 碰撞中心公式 $h = J_O / (m_1 l_C)$。",
+      "keyPoints": [
+        {
+          "id": "dyn-v2-13-1-kp1",
+          "label": "平行移轴求 $J_O$ 并对固定铰链 $O$ 列动量矩守恒",
+          "explanation": "圆盘对边缘转轴 $O$ 的转动惯量 $J_O = J_C + m_1R^2 = \\frac{1}{2}m_1R^2 + m_1R^2 = \\frac{3}{2}m_1R^2$。铰链冲量过 $O$ 点冲量矩为零，系统对 $O$ 动量矩守恒：$m_2 v_0 (2R) = m_2 v_2 (2R) + \\frac{3}{2}m_1 R^2 \\omega$。",
+          "keywords": [
+            "3/2",
+            "移轴定理",
+            "动量矩守恒",
+            "2R",
+            "冲量矩为零"
+          ],
+          "pitfall": "别把最低点 $A$ 到转轴 $O$ 的距离错写成 $R$，直径是 $2R$！"
+        },
+        {
+          "id": "dyn-v2-13-1-kp2",
+          "label": "撞击点 $A$ 处列恢复因数方程并求解 $\\omega, v_2$",
+          "explanation": "最低点 $A$ 碰后速度为 $2R\\omega$，恢复因数 $e = \\frac{2R\\omega - v_2}{v_0 - 0} \\implies v_2 = 2R\\omega - ev_0$。代入动量矩方程整理得 $\\omega = \\frac{4(1+e)m_2 v_0}{(3m_1 + 8m_2)R}$，$v_2 = 2R\\omega - ev_0$。",
+          "keywords": [
+            "恢复因数",
+            "2Rω",
+            "4(1+e)",
+            "3m_1+8m_2"
+          ],
+          "pitfall": "恢复因数方程分子是“碰后分离速度 $2R\\omega - v_2$”，分母是“碰前接近速度 $v_0$”，切勿把分子两项顺序写反。"
+        },
+        {
+          "id": "dyn-v2-13-1-kp3",
+          "label": "求圆盘的碰撞中心 $h = \\frac{3}{2}R$",
+          "explanation": "由碰撞中心通用公式 $h = \\frac{J_O}{m_1 l_C}$，其中质心到转轴距离 $l_C = R$，故 $h = \\frac{\\frac{3}{2}m_1R^2}{m_1 R} = \\frac{3}{2}R$（位于圆心 $C$ 正下方 $\\frac{1}{2}R$ 处）。",
+          "keywords": [
+            "碰撞中心",
+            "3/2 R",
+            "J_O/(m l_C)",
+            "圆心下方"
+          ],
+          "pitfall": "记住区别：均质细杆碰撞中心在 $\\frac{2}{3}l$ 处，而边缘铰接均质圆盘的碰撞中心在 $\\frac{3}{2}R$ 处！"
+        }
+      ],
+      "modelAnswer": "第一步：由平行移轴定理 $J_O = \\frac{1}{2}m_1R^2 + m_1R^2 = \\frac{3}{2}m_1R^2$。对“盘+球”系统列对 $O$ 点的动量矩守恒：$2m_2v_0R = 2m_2v_2R + \\frac{3}{2}m_1R^2\\omega$。\n第二步：在最低点 $A$ 列恢复因数方程：$e = \\frac{2R\\omega - v_2}{v_0} \\implies v_2 = 2R\\omega - ev_0$。代入上式解得 $\\omega = \\frac{4(1+e)m_2v_0}{(3m_1 + 8m_2)R}$，$v_2 = 2R\\omega - ev_0$。\n第三步：令 $I_{Ox} = 0$ 得碰撞中心距离 $h = \\frac{J_O}{m_1 l_C} = \\frac{\\frac{3}{2}m_1R^2}{m_1 R} = \\frac{3}{2}R$。",
+      "analogy": "细杆的“不震手甜点”在 $2/3$ 杆长处，而圆盘的“不震轴甜点”在距顶部 $3R/2$（也就是圆心正下方半个半径）处。",
+      "solutionSteps": [
+        {
+          "id": "dyn-13-1-s1",
+          "title": "整体碰撞冲量分析：为什么对铰链 $O$ 取矩能瞬间消去未知冲量？",
+          "scope": "system",
+          "targetObject": "整体系统：圆盘 m₁ + 小球 m₂（碰撞瞬时）",
+          "intuition": "碰撞时间极短，重力等有限力的冲量可以忽略不计；但固定铰链 $O$ 会产生巨大的未知碰撞冲量 $I_{Ox}, I_{Oy}$！把“圆盘+小球”看成整体，并对固定轴 $O$ 取动量矩，铰链冲量力臂为 0、球盘间撞击冲量是内力成对抵消，系统对 $O$ 点动量矩严格守恒！",
+          "derivation": "1. 先用**平行移轴定理**求圆盘对最高点铰链 $O$ 的转动惯量（质心 $C$ 距 $O$ 为 $R$）：\n   $$J_O = J_C + m_1 R^2 = \\frac{1}{2}m_1 R^2 + m_1 R^2 = \\frac{3}{2}m_1 R^2$$\n2. **对“圆盘 + 小球”整体列对 $O$ 点的动量矩守恒**（逆时针为正）：\n   - 撞前：圆盘静止，小球在最低点 $A$（距 $O$ 为 $2R$）以水平向右速度 $v_0$ 运动，对 $O$ 动量矩为 $m_2 v_0 (2R)$；\n   - 撞后：圆盘以逆时针角速度 $\\omega$ 转动（动量矩 $J_O \\omega$），小球速度变为 $v_2$（向右为正，动量矩 $m_2 v_2 (2R)$）。\n   $$2m_2 v_0 R = 2m_2 v_2 R + \\frac{3}{2}m_1 R^2 \\omega \\qquad (1)$$",
+          "keyEquations": [
+            "$$J_O = \\frac{1}{2}m_1 R^2 + m_1 R^2 = \\frac{3}{2}m_1 R^2$$",
+            "$$2m_2 v_0 R = 2m_2 v_2 R + \\frac{3}{2}m_1 R^2 \\omega$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$I_{Ox}, I_{Oy}$",
+              "meaning": "铰链 $O$ 处的未知碰撞冲量（过 $O$ 点，对 $O$ 矩为 0！）",
+              "color": "normal"
+            },
+            {
+              "symbol": "$v_0$",
+              "meaning": "撞前小球水平向右速度，距 $O$ 力臂 $2R$",
+              "color": "motion"
+            },
+            {
+              "symbol": "$\\omega, v_2$",
+              "meaning": "撞后圆盘逆时针角速度与小球速度",
+              "color": "inertia"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 320 215\" width=\"320\" height=\"215\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-n\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-t\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-f\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-e\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-i\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#E11D48\"/></marker>\n  <marker id=\"arr-m\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#0891B2\"/></marker>\n</defs>\n    <rect x=\"38\" y=\"16\" width=\"244\" height=\"184\" rx=\"12\" fill=\"#F8FAFC\" stroke=\"#2563EB\" stroke-width=\"1.5\" stroke-dasharray=\"6 4\"/>\n    <text x=\"50\" y=\"34\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">整体冲量图（球盘内冲量抵消，对 O 取矩）</text>\n    <circle cx=\"164\" cy=\"108\" r=\"46\" fill=\"#FEF3C7\" stroke=\"#78350F\" stroke-width=\"2.2\"/>\n    <circle cx=\"164\" cy=\"62\" r=\"4\" fill=\"#059669\"/><text x=\"174\" y=\"58\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>O</tspan></text>\n    <circle cx=\"164\" cy=\"108\" r=\"3\" fill=\"#1E293B\"/><text x=\"172\" y=\"112\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>C</tspan></text>\n    <circle cx=\"164\" cy=\"154\" r=\"3.2\" fill=\"#DC2626\"/><text x=\"174\" y=\"160\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>A</tspan></text>\n    <line x1=\"164\" y1=\"62\" x2=\"114\" y2=\"62\" stroke=\"#059669\" stroke-width=\"2.2\" stroke-linecap=\"round\" marker-end=\"url(#arr-n)\"/>\n    <text x=\"108\" y=\"66\" text-anchor=\"end\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">I</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">Ox</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <line x1=\"164\" y1=\"62\" x2=\"164\" y2=\"24\" stroke=\"#059669\" stroke-width=\"2.2\" stroke-linecap=\"round\" marker-end=\"url(#arr-n)\"/>\n    <text x=\"174\" y=\"36\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">I</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">Oy</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <circle cx=\"136\" cy=\"158\" r=\"7\" fill=\"#DBEAFE\" stroke=\"#1D4ED8\" stroke-width=\"1.8\"/>\n    <line x1=\"78\" y1=\"158\" x2=\"124\" y2=\"158\" stroke=\"#0891B2\" stroke-width=\"2.5\" stroke-linecap=\"round\" marker-end=\"url(#arr-m)\"/>\n    <text x=\"72\" y=\"162\" text-anchor=\"end\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#0891B2\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">v</tspan><tspan dy=\"3.8\" font-size=\"9.2\">0</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <text x=\"136\" y=\"178\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11.5\" font-weight=\"600\" fill=\"#1D4ED8\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">m</tspan><tspan dy=\"3.8\" font-size=\"7.8\">2</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <path d=\"M 206 130 A 48 48 0 0 0 216 92\" fill=\"none\" stroke=\"#E11D48\" stroke-width=\"2.1\" stroke-dasharray=\"4 2.5\" marker-end=\"url(#arr-i)\"/>\n    <text x=\"224\" y=\"110\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#E11D48\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">ω</tspan></text>\n  </svg>",
+          "pitfall": "碰撞过程中不能对“整体”用水平动量守恒！因为铰链 $O$ 处存在未知水平外冲量 $I_{Ox}$，只有对 $O$ 点的动量矩才守恒。"
+        },
+        {
+          "id": "dyn-13-1-s2",
+          "title": "接触点 $A$ 的恢复因数方程与联立求解 $\\omega、v_2$",
+          "scope": "kinematics",
+          "targetObject": "碰撞接触点 A · 撞前与撞后速度对比",
+          "intuition": "方程 (1) 里有 $\\omega$ 和 $v_2$ 两个未知数，还缺一个方程——那就是碰撞接触点 $A$ 的恢复因数定义：“碰后分离速度 / 碰前接近速度 = $e$”！",
+          "derivation": "1. 确定接触点 $A$ 处两个物体在撞前、撞后的水平速度（向右为正）：\n   - 撞前：小球速度 $v_{20} = v_0$，圆盘 $A$ 点速度 $v_{A0} = 0$，接近速度 $= v_0 - 0 = v_0$；\n   - 撞后：圆盘 $A$ 点速度 $v_A = 2R\\omega$（向右），小球速度 $v_2$（向右），分离速度 $= 2R\\omega - v_2$。\n2. 写出恢复因数方程：\n   $$e = \\frac{2R\\omega - v_2}{v_0} \\implies v_2 = 2R\\omega - e v_0 \\qquad (2)$$\n3. 将 $(2)$ 代入第 1 步的动量矩守恒方程 $(1)$：\n   $$2m_2 v_0 R = 2m_2(2R\\omega - e v_0)R + \\frac{3}{2}m_1 R^2 \\omega$$\n   两边同除以 $R$ 并整理含 $\\omega$ 的项：\n   $$2(1+e)m_2 v_0 = \\left(4m_2 + \\frac{3}{2}m_1\\right)R\\omega = \\frac{3m_1 + 8m_2}{2}R\\omega$$\n   最终解得：$\\omega = \\frac{4(1+e)m_2 v_0}{(3m_1 + 8m_2)R}$，$v_2 = 2R\\omega - e v_0$。",
+          "keyEquations": [
+            "$$e = \\frac{2R\\omega - v_2}{v_0} \\implies v_2 = 2R\\omega - e v_0$$",
+            "$$\\omega = \\frac{4(1+e)m_2 v_0}{(3m_1 + 8m_2)R},\\qquad v_2 = \\frac{(8m_2 - 3em_1)v_0}{3m_1 + 8m_2}$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$v_0$",
+              "meaning": "撞前小球接近速度",
+              "color": "motion"
+            },
+            {
+              "symbol": "$2R\\omega$",
+              "meaning": "撞后圆盘最低点 $A$ 的线速度（注意不是 $R\\omega$！）",
+              "color": "inertia"
+            },
+            {
+              "symbol": "$v_2$",
+              "meaning": "撞后小球速度",
+              "color": "external"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 320 215\" width=\"320\" height=\"215\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-n\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-t\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-f\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-e\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-i\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#E11D48\"/></marker>\n  <marker id=\"arr-m\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#0891B2\"/></marker>\n</defs>\n    <text x=\"18\" y=\"20\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"600\" fill=\"#0891B2\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">接触点 A 速度对照（左：撞前，右：撞后）</text>\n    <line x1=\"160\" y1=\"28\" x2=\"160\" y2=\"200\" stroke=\"#CBD5E1\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"/>\n    <text x=\"78\" y=\"42\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"500\" fill=\"#64748B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">撞前接近</text>\n    <circle cx=\"108\" cy=\"100\" r=\"32\" fill=\"#FEF3C7\" stroke=\"#78350F\" stroke-width=\"2\"/>\n    <circle cx=\"108\" cy=\"68\" r=\"3.2\" fill=\"#059669\"/><text x=\"116\" y=\"66\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11.5\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>O</tspan></text>\n    <text x=\"108\" y=\"154\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#64748B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">v</tspan><tspan dy=\"3.8\" font-size=\"8.2\">A0</tspan><tspan dy=\"-3.8\"></tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"9.4\" font-weight=\"500\"> = 0</tspan></text>\n    <circle cx=\"68\" cy=\"132\" r=\"6.5\" fill=\"#DBEAFE\" stroke=\"#1D4ED8\" stroke-width=\"1.8\"/>\n    <line x1=\"20\" y1=\"132\" x2=\"58\" y2=\"132\" stroke=\"#0891B2\" stroke-width=\"2.5\" stroke-linecap=\"round\" marker-end=\"url(#arr-m)\"/>\n    <text x=\"38\" y=\"122\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#0891B2\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">v</tspan><tspan dy=\"3.8\" font-size=\"9.2\">0</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <text x=\"242\" y=\"42\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"500\" fill=\"#64748B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">撞后分离</text>\n    <circle cx=\"240\" cy=\"100\" r=\"32\" fill=\"#FEF3C7\" stroke=\"#78350F\" stroke-width=\"2\"/>\n    <circle cx=\"240\" cy=\"68\" r=\"3.2\" fill=\"#059669\"/><text x=\"248\" y=\"66\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11.5\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>O</tspan></text>\n    <line x1=\"240\" y1=\"132\" x2=\"298\" y2=\"132\" stroke=\"#E11D48\" stroke-width=\"2.6\" stroke-linecap=\"round\" marker-end=\"url(#arr-i)\"/>\n    <text x=\"272\" y=\"152\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#E11D48\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">v</tspan><tspan dy=\"3.8\" font-size=\"8.2\" font-style=\"italic\">A</tspan><tspan dy=\"-3.8\"></tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"9.4\" font-weight=\"500\"> = 2Rω</tspan></text>\n    <circle cx=\"196\" cy=\"132\" r=\"6.5\" fill=\"#DBEAFE\" stroke=\"#1D4ED8\" stroke-width=\"1.8\"/>\n    <line x1=\"196\" y1=\"154\" x2=\"232\" y2=\"154\" stroke=\"#DC2626\" stroke-width=\"2.1\" stroke-linecap=\"round\" marker-end=\"url(#arr-e)\"/>\n    <text x=\"192\" y=\"174\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">v</tspan><tspan dy=\"3.8\" font-size=\"9.2\">2</tspan><tspan dy=\"-3.8\"></tspan></text>\n  </svg>",
+          "pitfall": "碰撞点在圆盘**最低点 $A$**，它距固定转轴 $O$ 的距离是直径 $2R$，千万别把 $v_A$ 错写成 $R\\omega$！"
+        },
+        {
+          "id": "dyn-13-1-s3",
+          "title": "单独隔离圆盘 $m_1$：求铰链水平冲量 $I_{Ox}$ 与碰撞中心 $h$",
+          "scope": "isolated",
+          "targetObject": "隔离体：仅看均质圆盘 m₁",
+          "intuition": "现在要求铰链水平冲量 $I_{Ox} = 0$ 的撞击位置（碰撞中心），就必须**单独把圆盘 $m_1$ 隔离出来**，让撞击冲量 $I$ 和铰链冲量 $I_{Ox}$ 同时显露出来！",
+          "derivation": "1. **只看圆盘 $m_1$ 的水平冲量**：在距 $O$ 点为 $h$ 处受小球向右的撞击冲量 $I$，在铰链 $O$ 处受水平冲量 $I_{Ox}$（设向右为正）。\n2. **对圆盘列水平动量定理**（质心 $C$ 撞后速度 $v_C = R\\omega$）：\n   $$m_1 v_C - 0 = I + I_{Ox} \\implies m_1 R\\omega = I + I_{Ox} \\qquad (3)$$\n3. **对圆盘列绕 $O$ 点动量矩定理**：\n   $$J_O \\omega - 0 = I \\cdot h \\implies I = \\frac{J_O \\omega}{h} \\qquad (4)$$\n4. **令铰链水平冲量 $I_{Ox} = 0$**，将 $(4)$ 代入 $(3)$：\n   $$m_1 R\\omega = \\frac{J_O \\omega}{h} \\implies h = \\frac{J_O}{m_1 R} = \\frac{\\frac{3}{2}m_1 R^2}{m_1 R} = \\frac{3}{2}R$$\n   结论：只要小球在距铰链 $O$ 为 $\\frac{3}{2}R$（即圆心 $C$ 正下方 $\\frac{1}{2}R$ 处）撞击，铰链 $O$ 完全不承受水平冲击！",
+          "keyEquations": [
+            "$$m_1 R\\omega = I + I_{Ox},\\qquad J_O\\omega = I h$$",
+            "$$\\text{令 } I_{Ox} = 0 \\implies h = \\frac{J_O}{m_1 l_C} = \\frac{\\frac{3}{2}m_1 R^2}{m_1 R} = \\frac{3}{2}R$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$I$",
+              "meaning": "距 $O$ 点为 $h$ 处的水平撞击冲量",
+              "color": "external"
+            },
+            {
+              "symbol": "$I_{Ox}$",
+              "meaning": "铰链 $O$ 处水平碰撞冲量（令其为 0 即得碰撞中心）",
+              "color": "normal"
+            },
+            {
+              "symbol": "$v_C = R\\omega$",
+              "meaning": "撞后圆盘质心 $C$ 的水平速度",
+              "color": "inertia"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 320 215\" width=\"320\" height=\"215\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-n\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-t\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-f\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-e\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-i\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#E11D48\"/></marker>\n  <marker id=\"arr-m\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#0891B2\"/></marker>\n</defs>\n    <text x=\"18\" y=\"20\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"600\" fill=\"#B45309\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">隔离体 · 仅看均质圆盘 m₁（推导碰撞中心 h）</text>\n    <circle cx=\"172\" cy=\"112\" r=\"48\" fill=\"#FEF3C7\" stroke=\"#78350F\" stroke-width=\"2.4\"/>\n    <circle cx=\"172\" cy=\"64\" r=\"4\" fill=\"#059669\"/><text x=\"160\" y=\"56\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>O</tspan></text>\n    <circle cx=\"172\" cy=\"112\" r=\"3.2\" fill=\"#1E293B\"/><text x=\"160\" y=\"110\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>C</tspan></text>\n    <line x1=\"172\" y1=\"64\" x2=\"228\" y2=\"64\" stroke=\"#059669\" stroke-width=\"2.3\" stroke-linecap=\"round\" marker-end=\"url(#arr-n)\"/>\n    <text x=\"234\" y=\"68\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">I</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">Ox</tspan><tspan dy=\"-3.8\"></tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"10.5\" font-weight=\"500\"> = 0</tspan></text>\n    <line x1=\"102\" y1=\"136\" x2=\"166\" y2=\"136\" stroke=\"#DC2626\" stroke-width=\"2.8\" stroke-linecap=\"round\" marker-end=\"url(#arr-e)\"/>\n    <text x=\"94\" y=\"140\" text-anchor=\"end\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">I</tspan></text>\n    <line x1=\"172\" y1=\"112\" x2=\"236\" y2=\"112\" stroke=\"#E11D48\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-dasharray=\"4.5 3\" marker-end=\"url(#arr-i)\"/>\n    <text x=\"242\" y=\"116\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#E11D48\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">v</tspan><tspan dy=\"3.8\" font-size=\"8.5\" font-style=\"italic\">C</tspan><tspan dy=\"-3.8\"></tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"9.8\" font-weight=\"500\"> = Rω</tspan></text>\n    <line x1=\"78\" y1=\"64\" x2=\"78\" y2=\"136\" stroke=\"#64748B\" stroke-width=\"1.2\"/>\n    <line x1=\"73\" y1=\"64\" x2=\"83\" y2=\"64\" stroke=\"#64748B\" stroke-width=\"1.2\"/>\n    <line x1=\"73\" y1=\"136\" x2=\"83\" y2=\"136\" stroke=\"#64748B\" stroke-width=\"1.2\"/>\n    <text x=\"70\" y=\"104\" text-anchor=\"end\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#334155\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">h</tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"9.4\" font-weight=\"500\"> = 3R/2</tspan></text>\n  </svg>",
+          "pitfall": "碰撞中心公式 $h = \\frac{J_O}{m l_C}$ 中，$h$ 是**从固定铰链 $O$ 往下量**的距离，不是从质心 $C$ 量的距离！"
+        }
+      ]
+    },
+    {
+      "id": "dyn-v2-16-1",
+      "title": "【第16章·拉格朗日方程变式】铅垂面内两自由度弹性弹簧摆",
+      "prompt": "原长为 $l_0$、刚度为 $k$ 的轻质弹簧一端固定于 $O$ 点，另一端系质量为 $m$ 的小球，在铅垂面内自由运动。取弹簧瞬时长度 $r$ 与摆角 $\\theta$ 为广义坐标：(1) 用第二类拉格朗日方程建立系统的运动微分方程；(2) 判断系统是否存在循环积分和广义能量积分。",
+      "difficulty": "medium",
+      "tags": [
+        "综合计算",
+        "举一反三",
+        "拉格朗日方程",
+        "两自由度",
+        "初积分",
+        "第16章"
+      ],
+      "diagramSvg": "<svg viewBox=\"0 0 240 140\" width=\"240\" height=\"140\" xmlns=\"http://www.w3.org/2000/svg\">\n  <!-- Ceiling O -->\n  <line x1=\"78\" y1=\"16\" x2=\"142\" y2=\"16\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <circle cx=\"110\" cy=\"18\" r=\"3.5\" fill=\"#1e3a5f\"/>\n  <text x=\"95\" y=\"30\" font-size=\"11\" font-style=\"italic\" font-weight=\"bold\">O</text>\n  <!-- Vertical dashed -->\n  <line x1=\"110\" y1=\"18\" x2=\"110\" y2=\"124\" stroke=\"#94a3b8\" stroke-dasharray=\"4,3\" stroke-width=\"1.2\"/>\n  <!-- Tilted Spring to Bob -->\n  <g transform=\"translate(110,18) rotate(-32)\">\n    <polyline points=\"0,0 0,16 -6,21 6,28 -6,35 6,42 -6,49 6,56 -6,63 0,68 0,88\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"1.8\"/>\n    <circle cx=\"0\" cy=\"94\" r=\"9\" fill=\"#dc2626\" stroke=\"#7f1d1d\" stroke-width=\"1.5\"/>\n  </g>\n  <!-- Angle theta -->\n  <path d=\"M 110 56 A 38 38 0 0 0 130 50\" fill=\"none\" stroke=\"#1e3a5f\" stroke-width=\"1.4\"/>\n  <text x=\"115\" y=\"72\" font-size=\"11.5\" font-style=\"italic\" fill=\"#1e3a5f\">θ</text>\n  <text x=\"150\" y=\"54\" font-size=\"11\" fill=\"#0f766e\" font-weight=\"bold\">k, r(t)</text>\n  <text x=\"174\" y=\"106\" font-size=\"11.5\" font-weight=\"bold\" fill=\"#991b1b\">m</text>\n</svg>",
+      "hint": "极坐标速度平方 $v^2 = \\dot{r}^2 + r^2\\dot{\\theta}^2$，势能别忘了重力势能 $-mgr\\cos\\theta$ 和弹簧弹性势能 $\\frac{1}{2}k(r - l_0)^2$ 两项！",
+      "keyPoints": [
+        {
+          "id": "dyn-v2-16-1-kp1",
+          "label": "极坐标动能 $T$、总势能 $V$ 与拉格朗日函数 $L$",
+          "explanation": "在极坐标 $(r, \\theta)$ 下，径向速度 $\\dot{r}$、横向速度 $r\\dot{\\theta}$，故 $T = \\frac{1}{2}m(\\dot{r}^2 + r^2\\dot{\\theta}^2)$。总势能 $V = -mgr\\cos\\theta + \\frac{1}{2}k(r - l_0)^2$，从而 $L = T - V$。",
+          "keywords": [
+            "极坐标",
+            "r²θ̇²",
+            "弹性势能",
+            "r-l_0",
+            "L=T-V"
+          ],
+          "pitfall": "弹簧势能必须是伸长量 $(r - l_0)^2$，千万不要漏减原长 $l_0$！"
+        },
+        {
+          "id": "dyn-v2-16-1-kp2",
+          "label": "对 $r$ 和 $\\theta$ 分别列拉格朗日微分方程",
+          "explanation": "对 $r$：$m\\ddot{r} - mr\\dot{\\theta}^2 - mg\\cos\\theta + k(r - l_0) = 0$。\n对 $\\theta$：$\\frac{d}{dt}(mr^2\\dot{\\theta}) + mgr\\sin\\theta = 0 \\implies r\\ddot{\\theta} + 2\\dot{r}\\dot{\\theta} + g\\sin\\theta = 0$（注意展开导数时的科氏项 $2\\dot{r}\\dot{\\theta}$！）。",
+          "keywords": [
+            "mrθ̇²",
+            "2ṙθ̇",
+            "k(r-l_0)",
+            "g sinθ",
+            "偏导"
+          ],
+          "pitfall": "对 $mr^2\\dot{\\theta}$ 求时间全导数时，必须用乘法求导法则展开为 $mr^2\\ddot{\\theta} + 2mr\\dot{r}\\dot{\\theta}$，漏掉 $2\\dot{r}\\dot{\\theta}$ 是最高频扣分点！"
+        },
+        {
+          "id": "dyn-v2-16-1-kp3",
+          "label": "初积分判定：无循环积分，有广义能量积分",
+          "explanation": "因为 $r$ 和 $\\theta$ 都显含在 $L$ 中（$\\frac{\\partial L}{\\partial r} \\neq 0$，$\\frac{\\partial L}{\\partial \\theta} \\neq 0$），故无循环坐标、无广义动量积分；系统约束定常且 $\\frac{\\partial L}{\\partial t} = 0$，故存在广义能量积分 $T + V = h$。",
+          "keywords": [
+            "无循环积分",
+            "能量积分",
+            "T+V",
+            "显含",
+            "定常"
+          ],
+          "pitfall": "如果把重力去掉（例如放在光滑水平面上），$\\theta$ 不再出现在 $L$ 中，就会立刻多出角动量守恒（循环积分 $mr^2\\dot{\\theta} = C$）！"
+        }
+      ],
+      "modelAnswer": "第一步：写出 $T = \\frac{1}{2}m(\\dot{r}^2 + r^2\\dot{\\theta}^2)$，$V = -mgr\\cos\\theta + \\frac{1}{2}k(r-l_0)^2$，$L = T - V$。\n第二步：对 $r$ 代入拉格朗日方程得 $m\\ddot{r} - mr\\dot{\\theta}^2 - mg\\cos\\theta + k(r-l_0) = 0$；对 $\\theta$ 代入并展开导数得 $mr^2\\ddot{\\theta} + 2mr\\dot{r}\\dot{\\theta} + mgr\\sin\\theta = 0$（化简为 $r\\ddot{\\theta} + 2\\dot{r}\\dot{\\theta} + g\\sin\\theta = 0$）。\n第三步：$L$ 同时显含 $r$ 与 $\\theta$，故无循环积分；但约束定常且不含显时间 $t$，存在广义能量积分 $T + V = h$。",
+      "analogy": "弹簧摆就像拉着橡皮筋荡秋千，拉格朗日方程自动把离心力（$mr\\dot{\\theta}^2$）和科氏加速度项（$2\\dot{r}\\dot{\\theta}$）全都给你推出来了！",
+      "solutionSteps": [
+        {
+          "id": "dyn-16-1-s1",
+          "title": "极坐标运动学与速度分解：写出动能 $T$",
+          "scope": "kinematics",
+          "targetObject": "运动学分解 · 小球 m 的极坐标速度",
+          "intuition": "弹簧摆既有伸缩（$r$ 变）又有摆动（$\\theta$ 变），用直角坐标 $(x,y)$ 求导会非常繁琐；直接用极坐标基矢量 $(\\mathbf{e}_r, \\mathbf{e}_\\theta)$ 把速度拆成正交两分量，动能一眼就写出来了！",
+          "derivation": "1. 选悬点 $O$ 为原点，广义坐标为弹簧瞬时长度 $r$ 与摆角 $\\theta$（从竖直向下逆时针量起）。\n2. 小球速度分解为相互垂直的两个分量：\n   - 沿弹簧伸长方向（径向 $\\mathbf{e}_r$）：$v_r = \\dot{r}$；\n   - 垂直于弹簧摆动方向（切向 $\\mathbf{e}_\\theta$）：$v_\\theta = r\\dot{\\theta}$。\n3. 由勾股定理得合速度平方 $v^2 = \\dot{r}^2 + r^2\\dot{\\theta}^2$，故系统动能：\n   $$T = \\frac{1}{2}m(\\dot{r}^2 + r^2\\dot{\\theta}^2)$$",
+          "keyEquations": [
+            "$$v_r = \\dot{r},\\quad v_\\theta = r\\dot{\\theta} \\implies T = \\frac{1}{2}m(\\dot{r}^2 + r^2\\dot{\\theta}^2)$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$v_r = \\dot{r}$",
+              "meaning": "沿弹簧径向伸缩速度",
+              "color": "motion"
+            },
+            {
+              "symbol": "$v_\\theta = r\\dot{\\theta}$",
+              "meaning": "垂直弹簧切向摆动速度",
+              "color": "inertia"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 320 215\" width=\"320\" height=\"215\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-n\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-t\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-f\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-e\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-i\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#E11D48\"/></marker>\n  <marker id=\"arr-m\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#0891B2\"/></marker>\n</defs>\n    <text x=\"18\" y=\"20\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"600\" fill=\"#0891B2\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">极坐标正交速度分解（v_r ⊥ v_θ）</text>\n    <line x1=\"88\" y1=\"38\" x2=\"184\" y2=\"38\" stroke=\"#334155\" stroke-width=\"2.5\"/>\n    <circle cx=\"136\" cy=\"38\" r=\"3.6\" fill=\"#1E293B\"/><text x=\"120\" y=\"34\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>O</tspan></text>\n    <line x1=\"136\" y1=\"38\" x2=\"136\" y2=\"180\" stroke=\"#94A3B8\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"/>\n    <line x1=\"136\" y1=\"38\" x2=\"196\" y2=\"134\" stroke=\"#D97706\" stroke-width=\"2.2\" stroke-dasharray=\"5 2.5\"/>\n    <text x=\"174\" y=\"82\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">r</tspan></text>\n    <path d=\"M 136 82 A 44 44 0 0 0 160 75\" fill=\"none\" stroke=\"#64748B\" stroke-width=\"1.4\"/>\n    <text x=\"148\" y=\"98\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#334155\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">θ</tspan></text>\n    <circle cx=\"196\" cy=\"134\" r=\"10\" fill=\"#FEF3C7\" stroke=\"#78350F\" stroke-width=\"2\"/>\n    <text x=\"176\" y=\"146\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#78350F\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">m</tspan></text>\n    <line x1=\"196\" y1=\"134\" x2=\"228\" y2=\"186\" stroke=\"#0891B2\" stroke-width=\"2.5\" stroke-linecap=\"round\" marker-end=\"url(#arr-m)\"/>\n    <text x=\"236\" y=\"190\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#0891B2\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">v</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">r</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <line x1=\"196\" y1=\"134\" x2=\"250\" y2=\"100\" stroke=\"#E11D48\" stroke-width=\"2.5\" stroke-linecap=\"round\" marker-end=\"url(#arr-i)\"/>\n    <text x=\"256\" y=\"98\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#E11D48\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">v</tspan><tspan dy=\"3.8\" font-size=\"9.2\">θ</tspan><tspan dy=\"-3.8\"></tspan></text>\n  </svg>",
+          "pitfall": "切向速度是 $r\\dot{\\theta}$ 而不是 $l_0\\dot{\\theta}$！摆长 $r$ 是随时间变化的广义坐标。"
+        },
+        {
+          "id": "dyn-16-1-s2",
+          "title": "隔离小球 $m$ 受力与势能图：构造拉格朗日函数 $L = T - V$",
+          "scope": "isolated",
+          "targetObject": "隔离体：小球 m（重力 + 弹簧弹力）",
+          "intuition": "把小球隔离出来看受力，只有重力 $mg$ 和弹簧弹力 $F_k = k(r-l_0)$ 两个**有势力**！因此不需要单独求广义力，直接写总势能 $V$ 再用 $L = T - V$ 即可。",
+          "derivation": "1. **重力势能 $V_g$**：取悬点 $O$ 所在水平面为零势能面，小球在 $O$ 点下方 $r\\cos\\theta$ 处：\n   $$V_g = -mgr\\cos\\theta$$\n2. **弹性势能 $V_k$**：弹簧原长为 $l_0$，当前变形量为 $\\Delta l = r - l_0$：\n   $$V_k = \\frac{1}{2}k(r - l_0)^2$$\n3. **构造拉格朗日函数 $L = T - V$**（特别注意减号变号！）：\n   $$L = \\frac{1}{2}m(\\dot{r}^2 + r^2\\dot{\\theta}^2) + mgr\\cos\\theta - \\frac{1}{2}k(r - l_0)^2$$",
+          "keyEquations": [
+            "$$V = -mgr\\cos\\theta + \\frac{1}{2}k(r - l_0)^2$$",
+            "$$L = T - V = \\frac{1}{2}m(\\dot{r}^2 + r^2\\dot{\\theta}^2) + mgr\\cos\\theta - \\frac{1}{2}k(r - l_0)^2$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$F_k$",
+              "meaning": "沿弹簧指向 $O$ 的弹性恢复力 $k(r-l_0)$",
+              "color": "tension"
+            },
+            {
+              "symbol": "$mg$",
+              "meaning": "竖直向下重力（对应重力势能 $-mgr\\cos\\theta$）",
+              "color": "gravity"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 320 215\" width=\"320\" height=\"215\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-n\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-t\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-f\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-e\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-i\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#E11D48\"/></marker>\n  <marker id=\"arr-m\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#0891B2\"/></marker>\n</defs>\n    <text x=\"18\" y=\"20\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"600\" fill=\"#B45309\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">隔离体 · 小球 m 受力与零势能参考面</text>\n    <line x1=\"34\" y1=\"46\" x2=\"286\" y2=\"46\" stroke=\"#059669\" stroke-width=\"1.4\" stroke-dasharray=\"5 3\"/>\n    <text x=\"278\" y=\"39\" text-anchor=\"end\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">V</tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"9.0\" font-weight=\"500\"> = 0 零势能面 (O)</tspan></text>\n    <circle cx=\"168\" cy=\"120\" r=\"12\" fill=\"#FEF3C7\" stroke=\"#78350F\" stroke-width=\"2.2\"/>\n    <text x=\"168\" y=\"125\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#78350F\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">m</tspan></text>\n    <line x1=\"161\" y1=\"109\" x2=\"122\" y2=\"50\" stroke=\"#D97706\" stroke-width=\"2.7\" stroke-linecap=\"round\" marker-end=\"url(#arr-t)\"/>\n    <text x=\"114\" y=\"68\" text-anchor=\"end\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">F</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">k</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <line x1=\"168\" y1=\"132\" x2=\"168\" y2=\"194\" stroke=\"#2563EB\" stroke-width=\"2.7\" stroke-linecap=\"round\" marker-end=\"url(#arr-g)\"/>\n    <text x=\"178\" y=\"184\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">mg</tspan></text>\n    <line x1=\"238\" y1=\"46\" x2=\"238\" y2=\"120\" stroke=\"#64748B\" stroke-width=\"1.2\"/>\n    <line x1=\"233\" y1=\"46\" x2=\"243\" y2=\"46\" stroke=\"#64748B\" stroke-width=\"1.2\"/>\n    <line x1=\"233\" y1=\"120\" x2=\"243\" y2=\"120\" stroke=\"#64748B\" stroke-width=\"1.2\"/>\n    <text x=\"246\" y=\"87\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#334155\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">r</tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"9.4\" font-weight=\"500\"> cosθ</tspan></text>\n  </svg>",
+          "pitfall": "拉格朗日量是 $L = T - V$，不是 $T + V$！重力势能本身带负号 $-mgr\\cos\\theta$，减去它之后在 $L$ 里变成 $+mgr\\cos\\theta$。"
+        },
+        {
+          "id": "dyn-16-1-s3",
+          "title": "逐项求偏导建立拉格朗日方程，并判断两个初积分",
+          "scope": "math",
+          "targetObject": "方程推导 · 广义坐标 r 与 θ",
+          "intuition": "把 $L$ 分别对 $r$ 和 $\\theta$ 套用 $\\frac{d}{dt}(\\frac{\\partial L}{\\partial \\dot{q}}) - \\frac{\\partial L}{\\partial q} = 0$，最容易漏掉的是对 $\\theta$ 求全导数时乘积法则冒出来的科氏项 $2mr\\dot{r}\\dot{\\theta}$！",
+          "derivation": "1. **对广义坐标 $r$**：\n   - $\\frac{\\partial L}{\\partial \\dot{r}} = m\\dot{r} \\implies \\frac{d}{dt}\\left(\\frac{\\partial L}{\\partial \\dot{r}}\\right) = m\\ddot{r}$\n   - $\\frac{\\partial L}{\\partial r} = mr\\dot{\\theta}^2 + mg\\cos\\theta - k(r - l_0)$\n   - 相减得径向方程：$m\\ddot{r} - mr\\dot{\\theta}^2 - mg\\cos\\theta + k(r - l_0) = 0$（注意 $-mr\\dot{\\theta}^2$ 正是离心力项！）。\n2. **对广义坐标 $\\theta$**：\n   - $\\frac{\\partial L}{\\partial \\dot{\\theta}} = mr^2\\dot{\\theta}$\n   - 对时间 $t$ 求全导数（$r$ 和 $\\dot{\\theta}$ 都是 $t$ 的函数，必须用乘积求导法则！）：\n     $$\\frac{d}{dt}(mr^2\\dot{\\theta}) = mr^2\\ddot{\\theta} + 2mr\\dot{r}\\dot{\\theta}$$\n   - $\\frac{\\partial L}{\\partial \\theta} = -mgr\\sin\\theta$\n   - 相减得切向方程：$mr^2\\ddot{\\theta} + 2mr\\dot{r}\\dot{\\theta} + mgr\\sin\\theta = 0$（约去 $mr$ 即 $r\\ddot{\\theta} + 2\\dot{r}\\dot{\\theta} + g\\sin\\theta = 0$）。\n3. **初积分判断**：\n   - 循环积分：$L$ 中同时显含 $r$ 和 $\\theta$（$\\frac{\\partial L}{\\partial r}\\neq 0,\\frac{\\partial L}{\\partial \\theta}\\neq 0$），故**不存在循环积分**；\n   - 广义能量积分：系统约束定常且 $L$ 不显含时间 $t$（$\\frac{\\partial L}{\\partial t} = 0$），故**存在广义能量积分** $T + V = h$（即机械能守恒）。",
+          "keyEquations": [
+            "$$m\\ddot{r} - mr\\dot{\\theta}^2 - mg\\cos\\theta + k(r - l_0) = 0$$",
+            "$$r\\ddot{\\theta} + 2\\dot{r}\\dot{\\theta} + g\\sin\\theta = 0, \\qquad \\text{广义能量积分：} T + V = h$$"
+          ],
+          "pitfall": "对 $\\frac{d}{dt}(mr^2\\dot{\\theta})$ 求导时，千万不要把 $r$ 当常数而漏掉 $2mr\\dot{r}\\dot{\\theta}$ 这一项！"
+        }
+      ]
+    },
+    {
+      "id": "dyn-v2-15-1",
+      "title": "【第15章·虚位移原理变式】对称菱形剪叉式千斤顶的平衡拉力",
+      "prompt": "由四根等长 $l$ 的轻杆铰接组成的对称菱形千斤顶 $ABCD$，底端 $A$ 固定铰接，顶端 $C$ 承受铅垂向下的重物压力 $P$，水平螺杆连接左右铰链 $B、D$。不计摩擦与杆重，当各杆与水平面夹角为 $\\theta$ 时，用虚位移原理求螺杆所需的水平拉力 $F$。",
+      "difficulty": "easy",
+      "tags": [
+        "综合计算",
+        "举一反三",
+        "虚位移原理",
+        "机构平衡",
+        "第15章"
+      ],
+      "diagramSvg": "<svg viewBox=\"0 0 250 144\" width=\"250\" height=\"144\" xmlns=\"http://www.w3.org/2000/svg\">\n  <defs>\n    <marker id=\"sj-r\" markerWidth=\"6\" markerHeight=\"6\" refX=\"5\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L6,3 L0,6 Z\" fill=\"#dc2626\"/></marker>\n    <marker id=\"sj-g\" markerWidth=\"6\" markerHeight=\"6\" refX=\"5\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L6,3 L0,6 Z\" fill=\"#0f766e\"/></marker>\n  </defs>\n  <!-- Ground at A -->\n  <line x1=\"92\" y1=\"128\" x2=\"158\" y2=\"128\" stroke=\"#334155\" stroke-width=\"2\"/>\n  <!-- Rhombus ABCD -->\n  <polygon points=\"125,38 188,83 125,128 62,83\" fill=\"none\" stroke=\"#1e3a8a\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n  <!-- Horizontal screw BD -->\n  <line x1=\"62\" y1=\"83\" x2=\"188\" y2=\"83\" stroke=\"#0f766e\" stroke-width=\"1.8\" stroke-dasharray=\"4,2\"/>\n  <!-- Tension arrows F inward -->\n  <line x1=\"68\" y1=\"83\" x2=\"104\" y2=\"83\" stroke=\"#0f766e\" stroke-width=\"2\" marker-end=\"url(#sj-g)\"/>\n  <line x1=\"182\" y1=\"83\" x2=\"146\" y2=\"83\" stroke=\"#0f766e\" stroke-width=\"2\" marker-end=\"url(#sj-g)\"/>\n  <text x=\"120\" y=\"77\" font-size=\"11\" font-weight=\"bold\" font-style=\"italic\" fill=\"#0f766e\">F</text>\n  <!-- Load P downward at C -->\n  <line x1=\"125\" y1=\"8\" x2=\"125\" y2=\"33\" stroke=\"#dc2626\" stroke-width=\"2.2\" marker-end=\"url(#sj-r)\"/>\n  <text x=\"133\" y=\"24\" font-size=\"12\" font-weight=\"bold\" font-style=\"italic\" fill=\"#dc2626\">P</text>\n  <!-- Joints -->\n  <circle cx=\"125\" cy=\"38\" r=\"3.5\" fill=\"#fff\" stroke=\"#1e3a8a\" stroke-width=\"1.6\"/>\n  <circle cx=\"188\" cy=\"83\" r=\"3.5\" fill=\"#fff\" stroke=\"#1e3a8a\" stroke-width=\"1.6\"/>\n  <circle cx=\"125\" cy=\"128\" r=\"3.5\" fill=\"#fff\" stroke=\"#1e3a8a\" stroke-width=\"1.6\"/>\n  <circle cx=\"62\" cy=\"83\" r=\"3.5\" fill=\"#fff\" stroke=\"#1e3a8a\" stroke-width=\"1.6\"/>\n  <text x=\"111\" y=\"39\" font-size=\"10.5\" font-weight=\"bold\">C</text>\n  <text x=\"48\" y=\"87\" font-size=\"10.5\" font-weight=\"bold\">B</text>\n  <text x=\"195\" y=\"87\" font-size=\"10.5\" font-weight=\"bold\">D</text>\n  <text x=\"133\" y=\"140\" font-size=\"10.5\" font-weight=\"bold\">A</text>\n  <text x=\"82\" y=\"96\" font-size=\"10.5\" font-style=\"italic\" fill=\"#475569\">θ</text>\n  <text x=\"160\" y=\"57\" font-size=\"10.5\" font-style=\"italic\" fill=\"#1e3a8a\">l</text>\n</svg>",
+      "hint": "用坐标解析法最稳！写出 $y_C = 2l\\sin\\theta$ 和水平间距 $s_{BD} = 2l\\cos\\theta$，各求变分后代入 $\\sum \\delta W = 0$，一步出答案！",
+      "keyPoints": [
+        {
+          "id": "dyn-v2-15-1-kp1",
+          "label": "解除螺杆约束代以一对等大反向主动力 $F$",
+          "explanation": "螺杆拉力属于系统内力，为了求它，必须把螺杆解除，在 $B、D$ 两点加上一对指向彼此（使 $BD$ 缩短）的水平主动力 $F$。",
+          "keywords": [
+            "解除约束",
+            "主动力",
+            "内力",
+            "一对",
+            "螺杆"
+          ],
+          "pitfall": "虚位移原理求内力/约束力的核心动作：先拆掉该约束，再把待求力当成主动力放进虚功方程！"
+        },
+        {
+          "id": "dyn-v2-15-1-kp2",
+          "label": "写出几何坐标与虚位移变分关系",
+          "explanation": "以底端 $A$ 为原点：$y_C = 2l\\sin\\theta \\implies \\delta y_C = 2l\\cos\\theta\\,\\delta\\theta$；水平间距 $x_D - x_B = 2l\\cos\\theta \\implies \\delta(x_D - x_B) = -2l\\sin\\theta\\,\\delta\\theta$。",
+          "keywords": [
+            "2l sinθ",
+            "2l cosθ",
+            "变分",
+            "δy_C",
+            "负号"
+          ],
+          "pitfall": "注意 $B$ 和 $D$ 都在水平移动，总间距变化是 $-2l\\sin\\theta\\,\\delta\\theta$（别只算了单边 $l\\cos\\theta$ 而漏掉 2 倍！）。"
+        },
+        {
+          "id": "dyn-v2-15-1-kp3",
+          "label": "列虚功方程求解 $F = P\\cot\\theta$",
+          "explanation": "压力 $P$ 向下做功 $-P\\delta y_C$，螺杆拉力 $F$ 试图拉近 $B、D$ 做功 $-F\\delta(x_D - x_B) = +2Fl\\sin\\theta\\,\\delta\\theta$。由 $\\sum \\delta W = (-2Pl\\cos\\theta + 2Fl\\sin\\theta)\\delta\\theta = 0$，得 $F = P\\cot\\theta$。",
+          "keywords": [
+            "P cotθ",
+            "cot",
+            "虚功方程",
+            "δW=0"
+          ],
+          "pitfall": "物理检验：千斤顶压得很扁（$\\theta \\to 0$）时 $\\cot\\theta \\to \\infty$，摇起来极其费力，完全符合修车千斤顶的常识！"
+        }
+      ],
+      "modelAnswer": "第一步：解除螺杆，在 $B、D$ 两铰链施加一对向内的水平主动力 $F$。\n第二步：以 $A$ 为原点，$y_C = 2l\\sin\\theta \\implies \\delta y_C = 2l\\cos\\theta\\,\\delta\\theta$；间距 $s_{BD} = 2l\\cos\\theta \\implies \\delta s_{BD} = -2l\\sin\\theta\\,\\delta\\theta$。\n第三步：列虚功方程 $\\sum \\delta W = -P\\delta y_C - F\\delta s_{BD} = (-2Pl\\cos\\theta + 2Fl\\sin\\theta)\\delta\\theta = 0$，由 $\\delta\\theta$ 任意性解得 $F = P\\cot\\theta$。",
+      "analogy": "汽车换备胎摇千斤顶时，刚起步最扁（$\\theta$ 很小）最难摇，越摇越高越轻松——正是因为 $F = P\\cot\\theta$！",
+      "solutionSteps": [
+        {
+          "id": "dyn-15-1-s1",
+          "title": "解除水平螺杆约束：画出整体主动受力图",
+          "scope": "system",
+          "targetObject": "解除螺杆后的菱形整体 ABCD",
+          "intuition": "虚位移原理的精髓就是“想求哪个内力，就把那根杆拆掉，代之以一对主动力”！拆掉水平螺杆 $BD$ 后，整个菱形变成 1 自由度机构，四个铰链内部的铰链反力全是理想约束内力不做虚功！",
+          "derivation": "1. 解除水平螺杆 $BD$，在左右铰链 $B、D$ 上分别施加向内的水平主动力 $F$（螺杆受拉，故拉着 $B$ 向右、拉着 $D$ 向左）。\n2. 审视整体上所有力：\n   - 顶端 $C$：铅垂向下的主动力 $P$；\n   - 左右铰链 $B、D$：一对水平向内的主动力 $F$；\n   - 底端固定铰链 $A$：约束反力作用点不动，虚功为 $0$；\n   - 四根轻杆间的铰链内力：理想约束，虚功之和为 $0$。",
+          "keyEquations": [
+            "$$\\text{做虚功的主动力仅有：顶端向下的 } P \\text{ 与 } B、D \\text{ 处向内的一对水平力 } F$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$P$",
+              "meaning": "顶端 $C$ 处向下的重物压力",
+              "color": "external"
+            },
+            {
+              "symbol": "$F$",
+              "meaning": "解除螺杆后在 $B、D$ 施加的一对向内水平主动力",
+              "color": "tension"
+            },
+            {
+              "symbol": "$A$",
+              "meaning": "底部固定铰链（位移为 0，反力不做虚功）",
+              "color": "normal"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 320 215\" width=\"320\" height=\"215\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-n\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-t\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-f\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-e\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-i\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#E11D48\"/></marker>\n  <marker id=\"arr-m\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#0891B2\"/></marker>\n</defs>\n    <text x=\"18\" y=\"20\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">解除螺杆 BD 后的整体主动受力图</text>\n    <polygon points=\"160,54 240,114 160,174 80,114\" fill=\"#F8FAFC\" stroke=\"#334155\" stroke-width=\"2.2\"/>\n    <circle cx=\"160\" cy=\"54\" r=\"3.5\" fill=\"#1E293B\"/><text x=\"170\" y=\"56\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>C</tspan></text>\n    <circle cx=\"80\" cy=\"114\" r=\"3.5\" fill=\"#1E293B\"/><text x=\"64\" y=\"118\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>B</tspan></text>\n    <circle cx=\"240\" cy=\"114\" r=\"3.5\" fill=\"#1E293B\"/><text x=\"250\" y=\"118\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>D</tspan></text>\n    <circle cx=\"160\" cy=\"174\" r=\"4\" fill=\"#059669\"/><text x=\"170\" y=\"186\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>A</tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"9.4\" font-weight=\"500\">（固定）</tspan></text>\n    <line x1=\"160\" y1=\"14\" x2=\"160\" y2=\"50\" stroke=\"#DC2626\" stroke-width=\"2.8\" stroke-linecap=\"round\" marker-end=\"url(#arr-e)\"/>\n    <text x=\"170\" y=\"32\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">P</tspan></text>\n    <line x1=\"80\" y1=\"114\" x2=\"132\" y2=\"114\" stroke=\"#D97706\" stroke-width=\"2.8\" stroke-linecap=\"round\" marker-end=\"url(#arr-t)\"/>\n    <text x=\"108\" y=\"104\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">F</tspan></text>\n    <line x1=\"240\" y1=\"114\" x2=\"188\" y2=\"114\" stroke=\"#D97706\" stroke-width=\"2.8\" stroke-linecap=\"round\" marker-end=\"url(#arr-t)\"/>\n    <text x=\"212\" y=\"104\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">F</tspan></text>\n  </svg>",
+          "pitfall": "千万不要只画一个 $F$ 而漏掉另一端！螺杆同时拉着 $B$ 和 $D$ 两端，如果用单点坐标算要写两项，如果用相对间距 $s_{BD}$ 算则合为一项 $-F\\delta s_{BD}$。"
+        },
+        {
+          "id": "dyn-15-1-s2",
+          "title": "几何变分分析：给一个微小的 $\\delta\\theta > 0$，看清各点往哪动",
+          "scope": "kinematics",
+          "targetObject": "几何变分 · 坐标 yC 与间距 sBD",
+          "intuition": "选夹角 $\\theta$ 为广义坐标，假想让 $\\theta$ 微微增大 $\\delta\\theta > 0$：菱形变瘦变高，所以顶端 $C$ **向上升**（与 $P$ 反向），左右两点 $B、D$ **向内靠拢**（与 $F$ 同向）！先用直觉定好正负号，再用求导精确算数值！",
+          "derivation": "1. 以固定铰链 $A$ 为原点，建立竖直向上为正的 $y$ 轴：\n   - 顶端 $C$ 的高度：$y_C = 2l\\sin\\theta$\n   - 求变分（微分）：$\\delta y_C = 2l\\cos\\theta\\,\\delta\\theta$（当 $\\delta\\theta > 0$ 时 $\\delta y_C > 0$，向上）。\n2. 写出左右铰链 $B、D$ 之间的水平距离 $s_{BD}$：\n   - $s_{BD} = 2l\\cos\\theta$\n   - 求变分：$\\delta s_{BD} = -2l\\sin\\theta\\,\\delta\\theta$（负号说明距离缩短，两点向内收拢）。",
+          "keyEquations": [
+            "$$y_C = 2l\\sin\\theta \\implies \\delta y_C = 2l\\cos\\theta\\,\\delta\\theta$$",
+            "$$s_{BD} = 2l\\cos\\theta \\implies \\delta s_{BD} = -2l\\sin\\theta\\,\\delta\\theta$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$\\delta y_C$",
+              "meaning": "顶端 $C$ 向上微移 $2l\\cos\\theta\\,\\delta\\theta$",
+              "color": "motion"
+            },
+            {
+              "symbol": "$\\delta x_B, \\delta x_D$",
+              "meaning": "$B、D$ 各自向内微移 $l\\sin\\theta\\,\\delta\\theta$",
+              "color": "inertia"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 320 215\" width=\"320\" height=\"215\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-n\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-t\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-f\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-e\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-i\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#E11D48\"/></marker>\n  <marker id=\"arr-m\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#0891B2\"/></marker>\n</defs>\n    <text x=\"18\" y=\"20\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"600\" fill=\"#0891B2\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">给定微虚位移 δθ > 0：菱形变瘦变高</text>\n    <polygon points=\"160,58 242,116 160,174 78,116\" fill=\"none\" stroke=\"#94A3B8\" stroke-width=\"1.6\" stroke-dasharray=\"4 3\"/>\n    <polygon points=\"160,36 222,105 160,174 98,105\" fill=\"#EFF6FF\" fill-opacity=\"0.55\" stroke=\"#0891B2\" stroke-width=\"2\"/>\n    <line x1=\"160\" y1=\"58\" x2=\"160\" y2=\"26\" stroke=\"#0891B2\" stroke-width=\"2.5\" stroke-linecap=\"round\" marker-end=\"url(#arr-m)\"/>\n    <text x=\"170\" y=\"36\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#0891B2\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">δy</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">C</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <line x1=\"78\" y1=\"116\" x2=\"108\" y2=\"116\" stroke=\"#E11D48\" stroke-width=\"2.3\" stroke-linecap=\"round\" marker-end=\"url(#arr-i)\"/>\n    <text x=\"70\" y=\"120\" text-anchor=\"end\" font-size=\"10.5\" font-weight=\"600\" fill=\"#E11D48\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">内收</text>\n    <line x1=\"242\" y1=\"116\" x2=\"212\" y2=\"116\" stroke=\"#E11D48\" stroke-width=\"2.3\" stroke-linecap=\"round\" marker-end=\"url(#arr-i)\"/>\n    <text x=\"250\" y=\"120\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"600\" fill=\"#E11D48\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">内收</text>\n    <text x=\"160\" y=\"156\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#334155\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">θ</tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"9.4\" font-weight=\"500\"> → θ + δθ</tspan></text>\n  </svg>",
+          "pitfall": "求导别忘负号：$\\frac{d}{d\\theta}(\\cos\\theta) = -\\sin\\theta$！"
+        },
+        {
+          "id": "dyn-15-1-s3",
+          "title": "列虚功方程求解拉力 $F$",
+          "scope": "energy",
+          "targetObject": "虚功方程 · ∑δW = 0",
+          "intuition": "把力与虚位移相乘：力与虚位移同向做正虚功，反向做负虚功！因为 $\\delta\\theta$ 是任意非零虚位移，括号里必须等于 0，一步出答案。",
+          "derivation": "1. **计算每个主动力的虚功**（设 $\\delta\\theta > 0$）：\n   - 压力 $P$ 向下，而 $\\delta y_C$ 向上（反向），故做负虚功：$\\delta W_P = -P\\,\\delta y_C = -2Pl\\cos\\theta\\,\\delta\\theta$；\n   - 螺杆一对向内拉力 $F$，与 $B、D$ 向内收拢同向，总虚功为 $\\delta W_F = -F\\,\\delta s_{BD} = -F(-2l\\sin\\theta\\,\\delta\\theta) = +2Fl\\sin\\theta\\,\\delta\\theta$。\n2. **由虚位移原理 $\\sum \\delta W = 0$**：\n   $$(-2Pl\\cos\\theta + 2Fl\\sin\\theta)\\,\\delta\\theta = 0$$\n3. 因 $\\delta\\theta$ 任意，故 $-2Pl\\cos\\theta + 2Fl\\sin\\theta = 0$，解得：\n   $$F = P\\frac{\\cos\\theta}{\\sin\\theta} = P\\cot\\theta$$",
+          "keyEquations": [
+            "$$\\sum \\delta W = -P\\,\\delta y_C - F\\,\\delta s_{BD} = (-2Pl\\cos\\theta + 2Fl\\sin\\theta)\\,\\delta\\theta = 0$$",
+            "$$\\Longrightarrow \\quad F = P\\cot\\theta$$"
+          ],
+          "pitfall": "考场验算小技巧：当千斤顶压得很扁（$\\theta \\to 0$）时，$\\cot\\theta \\to \\infty$，需要极大拉力才能顶起，符合生活直觉！如果算成 $P\\tan\\theta$ 就立刻发现算反了！"
+        }
+      ]
+    },
+    {
+      "id": "dyn-v2-17-1",
+      "title": "【第17章·线性振动变式】均质圆柱在固定凹圆弧面内的微幅纯滚动",
+      "prompt": "质量为 $m$、半径为 $r$ 的均质圆柱体（$J_C = \\frac{1}{2}mr^2$），在半径为 $R$（$R > r$）的固定粗糙凹圆弧槽底部做微幅纯滚动。取圆心连线 $OC$ 与铅垂线夹角 $\\theta$ 为广义坐标，用能量法或拉格朗日方程求微幅自由振动的固有圆频率 $\\omega_n$。",
+      "difficulty": "medium",
+      "tags": [
+        "综合计算",
+        "举一反三",
+        "线性振动",
+        "固有频率",
+        "纯滚动",
+        "第17章"
+      ],
+      "diagramSvg": "<svg viewBox=\"0 0 250 138\" width=\"250\" height=\"138\" xmlns=\"http://www.w3.org/2000/svg\">\n  <!-- Concave circular track radius R -->\n  <path d=\"M 38 42 A 92 92 0 0 0 212 42\" fill=\"none\" stroke=\"#334155\" stroke-width=\"3\"/>\n  <!-- Center O -->\n  <circle cx=\"125\" cy=\"24\" r=\"3\" fill=\"#1e3a5f\"/>\n  <text x=\"111\" y=\"23\" font-size=\"11\" font-style=\"italic\" font-weight=\"bold\">O</text>\n  <!-- Vertical dashed -->\n  <line x1=\"125\" y1=\"24\" x2=\"125\" y2=\"122\" stroke=\"#94a3b8\" stroke-dasharray=\"4,3\" stroke-width=\"1.2\"/>\n  <!-- Line OC -->\n  <line x1=\"125\" y1=\"24\" x2=\"156\" y2=\"90\" stroke=\"#1e3a5f\" stroke-width=\"1.4\"/>\n  <!-- Rolling cylinder radius r -->\n  <circle cx=\"156\" cy=\"90\" r=\"19\" fill=\"#dbeafe\" stroke=\"#1e3a8a\" stroke-width=\"1.8\"/>\n  <circle cx=\"156\" cy=\"90\" r=\"2.5\" fill=\"#1e3a8a\"/>\n  <text x=\"163\" y=\"93\" font-size=\"10\" font-style=\"italic\" fill=\"#1e3a8a\">C</text>\n  <!-- Angle theta -->\n  <path d=\"M 125 60 A 36 36 0 0 0 140 57\" fill=\"none\" stroke=\"#0f766e\" stroke-width=\"1.4\"/>\n  <text x=\"129\" y=\"75\" font-size=\"11\" font-style=\"italic\" fill=\"#0f766e\">θ</text>\n  <text x=\"150\" y=\"55\" font-size=\"10.5\" font-style=\"italic\" fill=\"#1e3a5f\">R - r</text>\n  <text x=\"42\" y=\"106\" font-size=\"10.5\" fill=\"#475569\">固定凹圆弧 R</text>\n  <text x=\"180\" y=\"114\" font-size=\"10\" fill=\"#1e3a8a\">圆柱 m, r</text>\n</svg>",
+      "hint": "质心 $C$ 绕大圆圆心 $O$ 做半径为 $(R - r)$ 的圆周运动，速度 $v_C = (R - r)\\dot{\\theta}$；接触点为速度瞬心，所以圆柱角速度 $\\omega = \\frac{v_C}{r} = \\frac{R - r}{r}\\dot{\\theta}$！",
+      "keyPoints": [
+        {
+          "id": "dyn-v2-17-1-kp1",
+          "label": "正确推导质心速度 $v_C$ 与圆柱绝对角速度 $\\omega$",
+          "explanation": "质心 $C$ 沿半径为 $(R - r)$ 的圆弧运动，故 $v_C = (R - r)\\dot{\\theta}$。纯滚动时圆柱与固定凹槽的接触点速度为零（速度瞬心），故圆柱绝对角速度 $\\omega = \\frac{v_C}{r} = \\frac{R - r}{r}\\dot{\\theta}$。",
+          "keywords": [
+            "R-r",
+            "速度瞬心",
+            "(R-r)/r",
+            "绝对角速度",
+            "纯滚动"
+          ],
+          "pitfall": "头号大坑：有人会把角速度错写成 $\\frac{R}{r}\\dot{\\theta}$（忘了减去公转角速度 $\\dot{\\theta}$）！用速度瞬心 $\\omega = v_C / r$ 一秒避免出错！"
+        },
+        {
+          "id": "dyn-v2-17-1-kp2",
+          "label": "写出系统总动能 $T$ 与微幅近似重力势能 $V$",
+          "explanation": "总动能 $T = \\frac{1}{2}m v_C^2 + \\frac{1}{2}(\\frac{1}{2}mr^2)\\omega^2 = \\frac{3}{4}m(R-r)^2\\dot{\\theta}^2$。重力势能 $V = mg(R-r)(1 - \\cos\\theta) \\approx \\frac{1}{2}mg(R-r)\\theta^2$（微幅展开 $1-\\cos\\theta \\approx \\frac{1}{2}\\theta^2$）。",
+          "keywords": [
+            "3/4",
+            "1-cosθ",
+            "1/2 θ²",
+            "微幅近似",
+            "等效质量"
+          ],
+          "pitfall": "微幅振动能量法中，必须保留 $\\theta^2$ 项（$1-\\cos\\theta \\approx \\frac{1}{2}\\theta^2$），不要错把 $\\cos\\theta$ 直接近似成 $1$ 导致势能变成 0！"
+        },
+        {
+          "id": "dyn-v2-17-1-kp3",
+          "label": "由能量法/拉格朗日方程直接读出固有圆频率 $\\omega_n$",
+          "explanation": "对照 $T = \\frac{1}{2}m_{\\text{eq}}\\dot{\\theta}^2$ 与 $V = \\frac{1}{2}k_{\\text{eq}}\\theta^2$，读出 $m_{\\text{eq}} = \\frac{3}{2}m(R-r)^2$，$k_{\\text{eq}} = mg(R-r)$，立得 $\\omega_n = \\sqrt{\\frac{k_{\\text{eq}}}{m_{\\text{eq}}}} = \\sqrt{\\frac{2g}{3(R-r)}}$。",
+          "keywords": [
+            "√(2g/3(R-r))",
+            "2/3",
+            "k_eq/m_eq",
+            "固有圆频率"
+          ],
+          "pitfall": "和光滑滑动小球（$\\omega_n = \\sqrt{\\frac{g}{R-r}}$）对比：因为圆柱还要自转分走能量，等效惯性大了 $\\frac{3}{2}$ 倍，所以摆动频率变慢了（乘了 $\\sqrt{2/3}$）！"
+        }
+      ],
+      "modelAnswer": "第一步（运动学）：质心 $C$ 轨迹半径为 $R-r$，故 $v_C = (R-r)\\dot{\\theta}$；由接触点为速度瞬心，圆柱绝对角速度 $\\omega = \\frac{v_C}{r} = \\frac{R-r}{r}\\dot{\\theta}$。\n第二步（动能与微幅势能）：$T = \\frac{1}{2}mv_C^2 + \\frac{1}{2}(\\frac{1}{2}mr^2)\\omega^2 = \\frac{3}{4}m(R-r)^2\\dot{\\theta}^2$；$V = mg(R-r)(1-\\cos\\theta) \\approx \\frac{1}{2}mg(R-r)\\theta^2$。\n第三步（求固有频率）：由能量法 $m_{\\text{eq}} = \\frac{3}{2}m(R-r)^2$，$k_{\\text{eq}} = mg(R-r)$，得 $\\omega_n = \\sqrt{\\frac{2g}{3(R-r)}}$。",
+      "analogy": "就像把玻璃珠和实心钢柱分别放进大碗底晃动：钢柱一边晃一边还要顾着自己滚，动作比纯滑动的玻璃珠慢一拍，频率正好是 $\\sqrt{2/3}$ 倍！",
+      "solutionSteps": [
+        {
+          "id": "dyn-17-1-s1",
+          "title": "纯滚动几何与运动学：为什么绝对角速度是 $\\omega = \\frac{R-r}{r}\\dot{\\theta}$？",
+          "scope": "kinematics",
+          "targetObject": "运动学关系 · 凹圆弧槽（半径 R）+ 圆柱（半径 r）",
+          "intuition": "这是振动大题里最容易算错的一步！圆柱质心 $C$ 绕大圆心 $O$ 做半径为 $(R-r)$ 的圆周运动，千万别用错 $R$；再用接触瞬心 $I$ 立刻得到圆柱的绝对角速度 $\\omega$！",
+          "derivation": "1. **质心 $C$ 的轨迹与速度**：\n   圆柱紧贴半径为 $R$ 的固定凹圆弧面内侧滚动，圆心连线 $OC$ 长度恒为 $R - r$。\n   当 $OC$ 相对铅垂线偏转 $\\theta$ 时，质心 $C$ 的切向速度大小为：\n   $$v_C = (R - r)\\dot{\\theta}$$\n2. **用速度瞬心 $I$ 求圆柱绝对角速度 $\\omega$**：\n   圆柱与固定凹槽的接触点 $I$ 速度为零（瞬心），且 $C$ 到 $I$ 的距离为 $r$，故圆柱的绝对角速度为：\n   $$\\omega = \\frac{v_C}{r} = \\frac{R - r}{r}\\dot{\\theta}$$\n   （当 $\\theta$ 增大使 $C$ 向右上方滚时，圆柱自身是**逆时针**自转的！）",
+          "keyEquations": [
+            "$$v_C = (R - r)\\dot{\\theta}, \\qquad \\omega = \\frac{v_C}{r} = \\frac{R - r}{r}\\dot{\\theta}$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$O$",
+              "meaning": "固定凹圆弧槽的圆心（大半径 $R$）",
+              "color": "normal"
+            },
+            {
+              "symbol": "$v_C$",
+              "meaning": "圆柱质心切向速度 $(R-r)\\dot{\\theta}$",
+              "color": "motion"
+            },
+            {
+              "symbol": "$\\omega$",
+              "meaning": "圆柱绕瞬心 $I$ 的绝对角速度 $\\frac{R-r}{r}\\dot{\\theta}$",
+              "color": "inertia"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 320 215\" width=\"320\" height=\"215\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-n\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-t\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-f\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-e\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-i\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#E11D48\"/></marker>\n  <marker id=\"arr-m\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#0891B2\"/></marker>\n</defs>\n    <text x=\"18\" y=\"20\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"600\" fill=\"#0891B2\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">凹圆弧纯滚动几何：OC = R − r，接触点 I 为瞬心</text>\n    <path d=\"M 56 122 A 104 104 0 0 0 264 122\" fill=\"none\" stroke=\"#334155\" stroke-width=\"2.6\"/>\n    <circle cx=\"160\" cy=\"62\" r=\"3.4\" fill=\"#059669\"/><text x=\"170\" y=\"60\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>O</tspan></text>\n    <line x1=\"160\" y1=\"62\" x2=\"160\" y2=\"178\" stroke=\"#94A3B8\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"/>\n    <line x1=\"160\" y1=\"62\" x2=\"202\" y2=\"132\" stroke=\"#64748B\" stroke-width=\"1.5\"/>\n    <text x=\"194\" y=\"92\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11.5\" font-weight=\"600\" fill=\"#334155\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">R</tspan><tspan font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\" font-style=\"normal\" font-size=\"9.0\" font-weight=\"500\">−r</tspan></text>\n    <path d=\"M 160 102 A 40 40 0 0 0 180 96\" fill=\"none\" stroke=\"#64748B\" stroke-width=\"1.4\"/>\n    <text x=\"168\" y=\"116\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#334155\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">θ</tspan></text>\n    <circle cx=\"202\" cy=\"132\" r=\"22\" fill=\"#FEF3C7\" stroke=\"#78350F\" stroke-width=\"2.1\"/>\n    <circle cx=\"202\" cy=\"132\" r=\"2.8\" fill=\"#1E293B\"/><text x=\"190\" y=\"134\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11.5\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>C</tspan></text>\n    <circle cx=\"213\" cy=\"151\" r=\"3.2\" fill=\"#059669\"/><text x=\"222\" y=\"164\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>I</tspan></text>\n    <line x1=\"202\" y1=\"132\" x2=\"242\" y2=\"108\" stroke=\"#0891B2\" stroke-width=\"2.5\" stroke-linecap=\"round\" marker-end=\"url(#arr-m)\"/>\n    <text x=\"248\" y=\"108\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#0891B2\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">v</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">C</tspan><tspan dy=\"-3.8\"></tspan></text>\n    <path d=\"M 188 115 A 20 20 0 0 0 186 146\" fill=\"none\" stroke=\"#E11D48\" stroke-width=\"1.9\" stroke-dasharray=\"3.5 2\" marker-end=\"url(#arr-i)\"/>\n    <text x=\"174\" y=\"152\" text-anchor=\"end\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#E11D48\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">ω</tspan></text>\n  </svg>",
+          "pitfall": "不要把绝对角速度错算成 $\\frac{R}{r}\\dot{\\theta}$！质心运动半径是 $R-r$，直接用瞬心公式 $\\omega = v_C / r$ 最稳妥，永远不会丢掉牵连转动项！"
+        },
+        {
+          "id": "dyn-17-1-s2",
+          "title": "隔离均质圆柱 $m$ 受力分析：看清重力切向回复力与静摩擦力",
+          "scope": "isolated",
+          "targetObject": "隔离体：仅看均质圆柱 m",
+          "intuition": "把均质圆柱单独隔离出来画受力图，你会一眼看懂两件事：① 为什么纯滚动时可以用机械能守恒（支持力 $N$ 垂直于轨迹不做功，静摩擦力 $F_f$ 作用在瞬心 $I$ 也不做功）；② 如果用动静法/转动定理，直接对瞬心 $I$ 取矩也能消掉 $N$ 和 $F_f$！",
+          "derivation": "1. **圆柱受力清单**：\n   - 竖直向下的重力 $mg$：可分解为沿圆弧切线指向最低点的**回复分量 $mg\\sin\\theta$**，以及沿半径向外的法向分量 $mg\\cos\\theta$；\n   - 凹槽表面指向大圆心 $O$ 的法向支持力 $N$；\n   - 接触点 $I$ 处沿切线方向的静摩擦力 $F_f$（维持无滑动纯滚动）。\n2. **确认保守系统**：$N$ 始终垂直于运动方向，$F_f$ 作用在瞬心 $I$（$v_I = 0$），两者均不做功，系统严格机械能守恒！",
+          "keyEquations": [
+            "$$\\text{法向支持力 } N \\text{ 与纯滚动静摩擦力 } F_f \\text{ 均不做功} \\implies T + V = \\text{const}$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$mg$",
+              "meaning": "重力（切向分量 $mg\\sin\\theta$ 提供回复力矩）",
+              "color": "gravity"
+            },
+            {
+              "symbol": "$N$",
+              "meaning": "凹槽指向圆心 $O$ 的法向支持力",
+              "color": "normal"
+            },
+            {
+              "symbol": "$F_f$",
+              "meaning": "接触点 $I$ 沿切线方向的静摩擦力（纯滚动不做功）",
+              "color": "friction"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 320 215\" width=\"320\" height=\"215\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-n\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-t\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-f\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-e\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-i\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#E11D48\"/></marker>\n  <marker id=\"arr-m\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6.5\" markerHeight=\"6.5\" orient=\"auto-start-reverse\"><path d=\"M 0 1.2 L 9.5 5 L 0 8.8 z\" fill=\"#0891B2\"/></marker>\n</defs>\n    <text x=\"18\" y=\"20\" text-anchor=\"start\" font-size=\"10.5\" font-weight=\"600\" fill=\"#B45309\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3\" stroke-linejoin=\"round\">隔离体 · 仅看均质圆柱 m（局部放大）</text>\n    <path d=\"M 76 184 Q 176 170 256 102\" fill=\"none\" stroke=\"#CBD5E1\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/>\n    <circle cx=\"158\" cy=\"108\" r=\"44\" fill=\"#FEF3C7\" stroke=\"#78350F\" stroke-width=\"2.4\"/>\n    <circle cx=\"158\" cy=\"108\" r=\"3.4\" fill=\"#1E293B\"/><text x=\"144\" y=\"104\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>C</tspan></text>\n    <circle cx=\"184\" cy=\"144\" r=\"3.5\" fill=\"#059669\"/><text x=\"196\" y=\"156\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan>I</tspan></text>\n    <line x1=\"158\" y1=\"111\" x2=\"158\" y2=\"192\" stroke=\"#2563EB\" stroke-width=\"2.7\" stroke-linecap=\"round\" marker-end=\"url(#arr-g)\"/>\n    <text x=\"146\" y=\"184\" text-anchor=\"end\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">mg</tspan></text>\n    <line x1=\"184\" y1=\"144\" x2=\"118\" y2=\"52\" stroke=\"#059669\" stroke-width=\"2.6\" stroke-linecap=\"round\" marker-end=\"url(#arr-n)\"/>\n    <text x=\"110\" y=\"56\" text-anchor=\"end\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">N</tspan></text>\n    <line x1=\"184\" y1=\"144\" x2=\"242\" y2=\"102\" stroke=\"#7C3AED\" stroke-width=\"2.6\" stroke-linecap=\"round\" marker-end=\"url(#arr-f)\"/>\n    <text x=\"248\" y=\"100\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"13.5\" font-weight=\"600\" fill=\"#7C3AED\" paint-order=\"stroke\" stroke=\"#FCFCFB\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">F</tspan><tspan dy=\"3.8\" font-size=\"9.2\" font-style=\"italic\">f</tspan><tspan dy=\"-3.8\"></tspan></text>\n  </svg>",
+          "pitfall": "画受力图时，$N$ 一定沿 $IO$ 连线指向大圆弧圆心 $O$，并穿过圆柱质心 $C$！"
+        },
+        {
+          "id": "dyn-17-1-s3",
+          "title": "能量法微幅线性化：读出等效质量与等效刚度，秒出固有频率 $\\omega_n$",
+          "scope": "energy",
+          "targetObject": "能量法 · 机械能守恒求导",
+          "intuition": "求单自由度保守系统的固有频率，能量法永远是最快、最不容易算错的大杀器：把 $T = \\frac{1}{2}m_{\\text{eq}}\\dot{\\theta}^2$ 和 $V \\approx \\frac{1}{2}k_{\\text{eq}}\\theta^2$ 写出来，直接套 $\\omega_n = \\sqrt{k_{\\text{eq}}/m_{\\text{eq}}}$！",
+          "derivation": "1. **计算系统总动能 $T$**（$J_C = \\frac{1}{2}mr^2$）：\n   $$T = \\frac{1}{2}m v_C^2 + \\frac{1}{2}J_C \\omega^2 = \\frac{1}{2}m(R-r)^2\\dot{\\theta}^2 + \\frac{1}{2}\\left(\\frac{1}{2}mr^2\\right)\\left(\\frac{R-r}{r}\\dot{\\theta}\\right)^2$$\n   合并同类项（注意 $\\frac{1}{2} + \\frac{1}{4} = \\frac{3}{4}$）：\n   $$T = \\frac{3}{4}m(R-r)^2\\dot{\\theta}^2 = \\frac{1}{2}\\underbrace{\\left[\\frac{3}{2}m(R-r)^2\\right]}_{m_{\\text{eq}}}\\dot{\\theta}^2$$\n2. **计算重力势能 $V$ 并做微幅泰勒展开**（取最低平衡位置为零势能面）：\n   质心 $C$ 升高的高度 $\\Delta h = (R-r)(1 - \\cos\\theta)$；当 $\\theta$ 很小时，$1 - \\cos\\theta \\approx \\frac{1}{2}\\theta^2$：\n   $$V = mg(R-r)(1 - \\cos\\theta) \\approx \\frac{1}{2}\\underbrace{\\left[mg(R-r)\\right]}_{k_{\\text{eq}}}\\theta^2$$\n3. **对机械能 $T + V = \\text{const}$ 求导或直接套公式**：\n   $$\\frac{3}{2}m(R-r)^2\\ddot{\\theta} + mg(R-r)\\theta = 0 \\implies \\omega_n = \\sqrt{\\frac{k_{\\text{eq}}}{m_{\\text{eq}}}} = \\sqrt{\\frac{mg(R-r)}{\\frac{3}{2}m(R-r)^2}} = \\sqrt{\\frac{2g}{3(R-r)}}$$",
+          "keyEquations": [
+            "$$T = \\frac{1}{2}\\left[\\frac{3}{2}m(R-r)^2\\right]\\dot{\\theta}^2, \\qquad V \\approx \\frac{1}{2}\\left[mg(R-r)\\right]\\theta^2$$",
+            "$$\\omega_n = \\sqrt{\\frac{2g}{3(R-r)}}$$"
+          ],
+          "pitfall": "如果把系数 $\\frac{1}{2}$ 漏提出来，很容易错算成少了一个 2！记住标准形式：$T = \\frac{1}{2}m_{\\text{eq}}\\dot{\\theta}^2$、$V = \\frac{1}{2}k_{\\text{eq}}\\theta^2$，一定要先提出 $\\frac{1}{2}$ 再读 $m_{\\text{eq}}$ 和 $k_{\\text{eq}}$。"
+        }
+      ]
+    }
+  ],
+  "subjectGuide": "工科大学《理论力学》（哈工大教材第3篇动力学）期末计算与推导综合大题，涵盖质点运动微分方程、非惯性系、动量与质心运动定理、动量矩与平面运动、动能定理、碰撞与碰撞中心、达朗贝尔原理（动静法）、虚位移原理、拉格朗日方程与线性振动。",
+  "chapters": [
+    {
+      "id": "random",
+      "label": "全篇随机（第9–17章）",
+      "focus": "从理论力学动力学第9章至第17章中任选一个期末高频压轴考点出综合大题"
+    },
+    {
+      "id": "ch9",
+      "label": "第9章 质点动力学 / 非惯性系",
+      "focus": "自然轴系变力积分，或转动非惯性系中的牵连惯性力与科氏惯性力"
+    },
+    {
+      "id": "ch10",
+      "label": "第10章 动量与质心运动定理",
+      "focus": "无水平外力多体系统的质心运动守恒位移，或偏心旋转机械的支座动反力与跳离临界条件"
+    },
+    {
+      "id": "ch11",
+      "label": "第11章 动量矩与刚体平面运动",
+      "focus": "平行移轴定理、刚体定轴转动铰链反力、或粗糙斜面/平面纯滚动与临界打滑条件"
+    },
+    {
+      "id": "ch12",
+      "label": "第12章 动能定理与综合大题",
+      "focus": "滚轮+滑轮+重物多刚体单自由度系统：用动能定理求速度、功率方程求导求加速度、再隔离求摩擦力/内力"
+    },
+    {
+      "id": "ch13",
+      "label": "第13章 碰撞与碰撞中心",
+      "focus": "刚体定轴转动或平面运动碰撞：动量矩守恒、恢复因数、铰链碰撞冲量与碰撞中心计算"
+    },
+    {
+      "id": "ch14",
+      "label": "第14章 达朗贝尔原理（动静法）",
+      "focus": "剪断绳/杆瞬时加速度与内力、双杆/多体动静法、动静法+动能定理联立、或定轴转动轴承动约束力"
+    },
+    {
+      "id": "ch15",
+      "label": "第15章 虚位移原理与稳定性",
+      "focus": "多杆机构用虚位移原理求静平衡力/内力，或带弹簧重力系统的势能驻值与平衡稳定性临界刚度"
+    },
+    {
+      "id": "ch16",
+      "label": "第16章 拉格朗日方程与初积分",
+      "focus": "两自由度完整系统（如小车单摆、弹簧摆、楔块滚轮）建立拉格朗日方程、非有势广义力及循环/能量初积分"
+    },
+    {
+      "id": "ch17",
+      "label": "第17章 线性振动与两自由度",
+      "focus": "单自由度微幅自由振动固有频率与临界阻尼、隔振条件、或两自由度无阻尼自由振动主频率/主振型/动力吸振器"
+    }
+  ]
+}

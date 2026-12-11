@@ -6,46 +6,53 @@ import {
   AlertTriangle,
   XCircle,
   Lightbulb,
-  SkipForward,
   Volume2,
   VolumeX,
-  Sparkles,
   Loader2,
   MessageCircleQuestion,
+  BookOpenCheck,
+  Flag,
 } from 'lucide-react';
 import type {
   AppSettings,
-  CatMood,
   Deck,
   DialogueTurn,
   FeedbackResult,
   Question,
   QuestionAttempt,
+  SolutionStep,
 } from '../types';
-import { evaluateExplanation } from '../services/evaluator';
+import { evaluateExplanation, generateDetailedSolution } from '../services/evaluator';
 import { speakText, stopSpeaking } from '../services/speech';
-import { CatMascot } from './CatMascot';
 import { VoiceRecorder } from './VoiceRecorder';
+import { MathText } from './MathText';
+import { SolutionWalkthrough } from './SolutionWalkthrough';
 
 interface TeachViewProps {
   deck: Deck;
   questions: Question[];
   settings: AppSettings;
+  mistakeIds: Set<string>;
+  onGiveUpQuestion: (question: Question) => void;
+  onSaveSolutionSteps?: (deckId: string, questionId: string, steps: SolutionStep[]) => void;
   onUpdateSpeechLang: (lang: 'zh-CN' | 'en-US') => void;
   onCompleteRound: (attempts: QuestionAttempt[], totalDurationSec: number) => void;
   onExit: () => void;
 }
 
-const DIFFICULTY_LABEL = {
-  easy: { text: '基础直觉', cls: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300' },
-  medium: { text: '核心进阶', cls: 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300' },
-  hard: { text: '深度挑战', cls: 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300' },
+const DIFFICULTY_TEXT = {
+  easy: '基础',
+  medium: '标准',
+  hard: '压轴',
 };
 
 export const TeachView: React.FC<TeachViewProps> = ({
   deck,
   questions,
   settings,
+  mistakeIds,
+  onGiveUpQuestion,
+  onSaveSolutionSteps,
   onUpdateSpeechLang,
   onCompleteRound,
   onExit,
@@ -55,16 +62,24 @@ export const TeachView: React.FC<TeachViewProps> = ({
   const [turns, setTurns] = useState<DialogueTurn[]>([]);
   const [latestFeedback, setLatestFeedback] = useState<FeedbackResult | null>(null);
   const [isEvaluating, setIsEvaluating] = useState(false);
-  const [isListening, setIsListening] = useState(false);
   const [showHint, setShowHint] = useState(false);
+  const [showFullSolution, setShowFullSolution] = useState(false);
+  const [gaveUpCurrent, setGaveUpCurrent] = useState(false);
   const [warningMsg, setWarningMsg] = useState<string | null>(null);
   const [attempts, setAttempts] = useState<QuestionAttempt[]>([]);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [generatedStepsMap, setGeneratedStepsMap] = useState<Record<string, SolutionStep[]>>({});
+  const [isGeneratingSolution, setIsGeneratingSolution] = useState(false);
+  const [solutionGenError, setSolutionGenError] = useState<string | null>(null);
 
   const roundStartRef = useRef<number>(0);
   const questionStartRef = useRef<number>(0);
+  const solutionRef = useRef<HTMLDivElement | null>(null);
 
-  const currentQuestion = questions[currentIdx];
+  const rawQuestion = questions[currentIdx];
+  const currentQuestion: Question = generatedStepsMap[rawQuestion.id]
+    ? { ...rawQuestion, solutionSteps: generatedStepsMap[rawQuestion.id] }
+    : rawQuestion;
   const isLastQuestion = currentIdx === questions.length - 1;
 
   useEffect(() => {
@@ -77,26 +92,6 @@ export const TeachView: React.FC<TeachViewProps> = ({
       stopSpeaking();
     };
   }, [currentIdx]);
-
-  const catMood: CatMood = isListening
-    ? 'listening'
-    : isEvaluating
-      ? 'thinking'
-      : latestFeedback
-        ? latestFeedback.score >= 85
-          ? 'proud'
-          : latestFeedback.score >= 60
-            ? 'happy'
-            : 'comfort'
-        : 'idle';
-
-  const catStatusText = isListening
-    ? '竖起耳朵听你讲题中，慢慢说不着急喵~'
-    : isEvaluating
-      ? '猫猫正在整理笔记、思考你的讲解…'
-      : latestFeedback
-        ? latestFeedback.praise
-        : '准备好了吗？点下方麦克风，把这道题讲给猫猫听吧！';
 
   const handleSpeak = (text: string) => {
     if (isSpeaking) {
@@ -149,7 +144,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
     setIsEvaluating(false);
 
     if (settings.autoSpeakFeedback) {
-      speakText(`${feedback.praise} ${mentorSummary}`, settings.speechLang, settings.speechRate);
+      speakText(`${feedback.summary} ${feedback.followUpQuestion ?? ''}`, settings.speechLang, settings.speechRate);
     }
   };
 
@@ -165,15 +160,15 @@ export const TeachView: React.FC<TeachViewProps> = ({
         accuracyScore: 0,
         completenessScore: 0,
         clarityScore: 0,
-        praise: '先记进本轮盲区本，等下猫猫给你讲透！',
-        summary: skipped ? '本题已跳过，已自动加入本轮盲区梳理清单。' : '未提交讲解。',
+        praise: '',
+        summary: skipped ? '本题已记入错题本，下一轮将再次出现。' : '未提交讲解。',
         pointAssessments: currentQuestion.keyPoints.map((kp) => ({
           pointId: kp.id,
           label: kp.label,
           status: 'missed',
-          comment: '本题暂未讲解，本轮结束后重点梳理。',
+          comment: '本题暂未完成讲解，请参考完整推导。',
         })),
-        suggestions: ['本轮结束后仔细看猫猫的白话梳理，再尝试口头复述一遍。'],
+        suggestions: ['对照完整分步解答理清思路，下一轮重新口述。'],
         engine: 'local',
       } satisfies FeedbackResult);
 
@@ -182,6 +177,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
       questionTitle: currentQuestion.title,
       questionPrompt: currentQuestion.prompt,
       skipped,
+      gaveUp: gaveUpCurrent,
       durationSec,
       turns,
       finalFeedback,
@@ -199,58 +195,88 @@ export const TeachView: React.FC<TeachViewProps> = ({
       setTurns([]);
       setLatestFeedback(null);
       setShowHint(false);
+      setShowFullSolution(false);
+      setGaveUpCurrent(false);
       setWarningMsg(null);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
-  const diff = DIFFICULTY_LABEL[currentQuestion.difficulty];
+  const handleRevealSolution = (asGiveUp: boolean) => {
+    stopSpeaking();
+    setIsSpeaking(false);
+    setSolutionGenError(null);
+    if (asGiveUp) {
+      setGaveUpCurrent(true);
+      onGiveUpQuestion(currentQuestion);
+    }
+    setShowFullSolution(true);
+    setTimeout(() => {
+      solutionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  };
+
+  const handleGenerateAIWalkthrough = async () => {
+    setSolutionGenError(null);
+    setIsGeneratingSolution(true);
+    try {
+      const steps = await generateDetailedSolution(currentQuestion, settings);
+      setGeneratedStepsMap((prev) => ({ ...prev, [currentQuestion.id]: steps }));
+      onSaveSolutionSteps?.(deck.id, currentQuestion.id, steps);
+    } catch (err) {
+      setSolutionGenError(err instanceof Error ? err.message : '生成分步详解失败，请稍后重试。');
+    } finally {
+      setIsGeneratingSolution(false);
+    }
+  };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6 pb-10">
-      {/* Top Bar */}
-      <div className="flex items-center justify-between gap-4">
+    <div className={`${showFullSolution ? 'max-w-4xl' : 'max-w-3xl'} mx-auto space-y-8 pb-14 transition-all`}>
+      {/* Top Progress Bar */}
+      <div className="flex items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-zinc-800">
         <button
           type="button"
           onClick={() => {
             stopSpeaking();
             onExit();
           }}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4" />
-          退出本轮
+          <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
+          返回题库
         </button>
 
         <div className="flex items-center gap-3 flex-1 max-w-xs">
-          <div className="h-2 flex-1 rounded-full bg-stone-200 dark:bg-stone-800 overflow-hidden">
+          <div className="h-1 flex-1 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
             <div
-              className="h-full rounded-full bg-orange-500 transition-all duration-300"
+              className="h-full bg-zinc-900 dark:bg-zinc-100 transition-all duration-300"
               style={{ width: `${((currentIdx + 1) / questions.length) * 100}%` }}
             />
           </div>
-          <span className="text-xs font-semibold text-stone-600 dark:text-stone-300 shrink-0">
-            第 {currentIdx + 1} / {questions.length} 题
+          <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400 tabular-nums shrink-0">
+            {currentIdx + 1} / {questions.length}
           </span>
         </div>
 
-        <span className="hidden sm:inline-block text-xs text-stone-400 truncate max-w-[140px]">
+        <span className="hidden sm:inline-block text-xs text-zinc-400 dark:text-zinc-500 truncate max-w-[180px]">
           {deck.title}
         </span>
       </div>
 
-      {/* Question Card */}
-      <section className="rounded-3xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 p-6 shadow-sm space-y-4">
+      {/* Problem Statement */}
+      <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${diff.cls}`}>
-              {diff.text}
-            </span>
-            {currentQuestion.tags.map((tag) => (
-              <span
-                key={tag}
-                className="text-xs px-2.5 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300"
-              >
-                #{tag}
+          <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+            {mistakeIds.has(currentQuestion.id) && (
+              <span className="inline-flex items-center gap-1 font-medium text-rose-600 dark:text-rose-400">
+                <Flag className="w-3.5 h-3.5" strokeWidth={1.75} />
+                错题重练
+              </span>
+            )}
+            <span>{DIFFICULTY_TEXT[currentQuestion.difficulty]}</span>
+            {currentQuestion.tags.slice(0, 4).map((tag) => (
+              <span key={tag} className="text-zinc-400 dark:text-zinc-500">
+                · {tag}
               </span>
             ))}
           </div>
@@ -260,172 +286,157 @@ export const TeachView: React.FC<TeachViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowHint((v) => !v)}
-                className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
               >
-                <Lightbulb className="w-3.5 h-3.5" />
-                {showHint ? '收起提示' : '卡壳提示'}
+                <Lightbulb className="w-3.5 h-3.5" strokeWidth={1.75} />
+                {showHint ? '收起提示' : '思路提示'}
               </button>
             )}
-            {!latestFeedback && (
+            {!showFullSolution && (
               <button
                 type="button"
-                onClick={() => commitAttemptAndAdvance(true)}
-                className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg text-stone-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                onClick={() => handleRevealSolution(true)}
+                className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
               >
-                <SkipForward className="w-3.5 h-3.5" />
-                讲不出来，记入盲区
+                <Flag className="w-3.5 h-3.5" strokeWidth={1.75} />
+                我放弃
               </button>
             )}
           </div>
         </div>
 
-        <h2 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-50 leading-snug">
-          {currentQuestion.title}
-        </h2>
-        <p className="text-sm sm:text-base text-stone-600 dark:text-stone-300 leading-relaxed whitespace-pre-line">
-          {currentQuestion.prompt}
-        </p>
+        <h1 className="text-xl sm:text-2xl font-semibold text-zinc-900 dark:text-zinc-50 leading-snug tracking-tight">
+          <MathText text={currentQuestion.title} />
+        </h1>
+
+        <div className="flex flex-col md:flex-row gap-6 items-start">
+          <p className="flex-1 text-sm sm:text-base text-zinc-700 dark:text-zinc-300 leading-7 whitespace-pre-line">
+            <MathText text={currentQuestion.prompt} />
+          </p>
+
+          {currentQuestion.diagramSvg && (
+            <figure className="shrink-0 w-full md:w-auto flex flex-col items-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white p-3">
+              <div
+                className="max-w-full overflow-x-auto [&>svg]:mx-auto [&>svg]:max-w-full [&>svg]:h-auto"
+                dangerouslySetInnerHTML={{ __html: currentQuestion.diagramSvg }}
+              />
+              <figcaption className="mt-1.5 text-[11px] text-zinc-400">示意图</figcaption>
+            </figure>
+          )}
+        </div>
 
         {showHint && currentQuestion.hint && (
-          <div className="rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-900 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
-            <span className="font-semibold">💡 思路小提示：</span>
-            {currentQuestion.hint}
+          <div className="flex items-start gap-2.5 pt-3 border-t border-zinc-100 dark:border-zinc-800/80 text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
+            <Lightbulb className="w-4 h-4 text-zinc-400 shrink-0 mt-1" strokeWidth={1.75} />
+            <div>
+              <span className="font-medium text-zinc-900 dark:text-zinc-100 mr-1.5">思路提示：</span>
+              <MathText text={currentQuestion.hint} />
+            </div>
           </div>
         )}
       </section>
 
-      {/* Cat Mentor Live Status */}
-      <div className="flex items-center gap-4 px-5 py-3.5 rounded-2xl bg-amber-50/70 dark:bg-stone-800/80 border border-amber-200/60 dark:border-stone-700">
-        <CatMascot mood={catMood} size="sm" className="shrink-0" />
-        <div className="flex-1 text-sm text-stone-700 dark:text-stone-200 leading-relaxed">
-          {isEvaluating ? (
-            <span className="inline-flex items-center gap-2 font-medium text-orange-600 dark:text-orange-400">
-              <Loader2 className="w-4 h-4 animate-spin" />
-              {catStatusText}
-            </span>
-          ) : (
-            catStatusText
-          )}
-        </div>
-        {latestFeedback && (
-          <button
-            type="button"
-            onClick={() =>
-              handleSpeak(
-                `${latestFeedback.praise} ${latestFeedback.summary} ${latestFeedback.followUpQuestion ?? ''}`
-              )
-            }
-            className="p-2 rounded-xl bg-white dark:bg-stone-700 text-stone-600 dark:text-stone-200 hover:text-orange-600 border border-stone-200 dark:border-stone-600 cursor-pointer"
-            title="朗读猫猫点评"
-          >
-            {isSpeaking ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-          </button>
-        )}
-      </div>
-
       {warningMsg && (
-        <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-300">
-          {warningMsg}
+        <div className="flex items-center gap-2 rounded-lg border border-rose-200 dark:border-rose-900 bg-rose-50/50 dark:bg-rose-950/30 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-400">
+          <AlertTriangle className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+          <span>{warningMsg}</span>
         </div>
       )}
 
-      {/* Dialogue & Feedback History */}
+      {/* Evaluating Indicator */}
+      {isEvaluating && (
+        <div className="flex items-center gap-2.5 py-3 border-y border-zinc-200 dark:border-zinc-800 text-sm text-zinc-600 dark:text-zinc-300">
+          <Loader2 className="w-4 h-4 animate-spin text-zinc-500" strokeWidth={1.75} />
+          <span>正在评估你的讲解…</span>
+        </div>
+      )}
+
+      {/* Dialogue & Evaluation History */}
       {turns.length > 0 && (
-        <div className="space-y-4">
+        <section className="space-y-6 pt-4 border-t border-zinc-200 dark:border-zinc-800">
           {turns.map((turn, idx) =>
             turn.role === 'user' ? (
-              <div key={idx} className="flex justify-end">
-                <div className="max-w-[88%] rounded-2xl rounded-tr-sm bg-stone-900 dark:bg-orange-600 text-white px-4 py-3 text-sm leading-relaxed shadow-xs">
-                  <div className="text-[11px] uppercase tracking-wider opacity-70 mb-1">
-                    你的讲解
-                  </div>
-                  <p className="whitespace-pre-wrap">{turn.content}</p>
-                </div>
+              <div key={idx} className="space-y-1">
+                <div className="text-xs font-medium text-zinc-400 dark:text-zinc-500">你的讲解</div>
+                <p className="text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed whitespace-pre-wrap pl-3 border-l-2 border-zinc-300 dark:border-zinc-700">
+                  {turn.content}
+                </p>
               </div>
             ) : (
               turn.feedback && (
-                <div
-                  key={idx}
-                  className="rounded-2xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 p-5 shadow-sm space-y-4"
-                >
-                  {/* Score Header */}
-                  <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-stone-100 dark:border-stone-800">
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`w-14 h-14 rounded-2xl flex flex-col items-center justify-center font-bold ${
+                <div key={idx} className="space-y-5 pt-2">
+                  {/* Score Summary Row */}
+                  <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-zinc-800">
+                    <div className="flex items-baseline gap-3">
+                      <span
+                        className={`text-3xl font-semibold tabular-nums ${
                           turn.feedback.score >= 80
-                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                            ? 'text-emerald-700 dark:text-emerald-400'
                             : turn.feedback.score >= 60
-                              ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300'
-                              : 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300'
+                              ? 'text-amber-700 dark:text-amber-400'
+                              : 'text-rose-600 dark:text-rose-400'
                         }`}
                       >
-                        <span className="text-xl leading-none">{turn.feedback.score}</span>
-                        <span className="text-[10px] font-medium mt-0.5">总评</span>
-                      </div>
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-1.5 text-xs text-stone-400">
-                          <Sparkles className="w-3.5 h-3.5 text-orange-500" />
-                          {turn.feedback.engine === 'ai' ? 'AI 导师深度点评' : '本地智能语义点评'}
-                        </div>
-                        <p className="text-sm font-medium text-stone-800 dark:text-stone-100">
-                          {turn.feedback.summary}
-                        </p>
-                      </div>
+                        {turn.feedback.score}
+                      </span>
+                      <span className="text-xs text-zinc-400 dark:text-zinc-500 tabular-nums">
+                        准确 {turn.feedback.accuracyScore} · 完整 {turn.feedback.completenessScore} · 清晰 {turn.feedback.clarityScore}
+                      </span>
                     </div>
 
-                    <div className="flex items-center gap-3 text-xs">
-                      <div className="text-center px-2.5 py-1 rounded-lg bg-stone-50 dark:bg-stone-800">
-                        <div className="font-bold text-stone-800 dark:text-stone-100">{turn.feedback.accuracyScore}</div>
-                        <div className="text-stone-400">准确性</div>
-                      </div>
-                      <div className="text-center px-2.5 py-1 rounded-lg bg-stone-50 dark:bg-stone-800">
-                        <div className="font-bold text-stone-800 dark:text-stone-100">{turn.feedback.completenessScore}</div>
-                        <div className="text-stone-400">完整性</div>
-                      </div>
-                      <div className="text-center px-2.5 py-1 rounded-lg bg-stone-50 dark:bg-stone-800">
-                        <div className="font-bold text-stone-800 dark:text-stone-100">{turn.feedback.clarityScore}</div>
-                        <div className="text-stone-400">清晰度</div>
-                      </div>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleSpeak(
+                          `${turn.feedback!.summary} ${turn.feedback!.followUpQuestion ?? ''}`
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 border border-zinc-200 dark:border-zinc-800 cursor-pointer"
+                      title="朗读点评"
+                    >
+                      {isSpeaking ? (
+                        <VolumeX className="w-3.5 h-3.5" strokeWidth={1.75} />
+                      ) : (
+                        <Volume2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                      )}
+                      {isSpeaking ? '停止朗读' : '朗读'}
+                    </button>
                   </div>
 
-                  {/* Key Point Assessments */}
-                  <div className="space-y-2">
-                    <div className="text-xs font-semibold text-stone-500 dark:text-stone-400">
-                      核心要点掌握情况
-                    </div>
+                  <p className="text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed">
+                    <MathText text={turn.feedback.summary} />
+                  </p>
+
+                  {/* Key Point Assessments — flat 1px divided list */}
+                  <div className="divide-y divide-zinc-100 dark:divide-zinc-800/80 border-y border-zinc-200 dark:border-zinc-800">
                     {turn.feedback.pointAssessments.map((pa) => (
-                      <div
-                        key={pa.pointId}
-                        className="flex items-start gap-2.5 rounded-xl px-3.5 py-2.5 bg-stone-50/80 dark:bg-stone-800/60"
-                      >
+                      <div key={pa.pointId} className="flex items-start gap-2.5 py-3">
                         {pa.status === 'mastered' ? (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" strokeWidth={1.75} />
                         ) : pa.status === 'partial' ? (
-                          <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                          <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" strokeWidth={1.75} />
                         ) : (
-                          <XCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                          <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" strokeWidth={1.75} />
                         )}
-                        <div className="text-sm">
-                          <span className="font-semibold text-stone-800 dark:text-stone-100">
-                            {pa.label}
-                          </span>
-                          <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-                            {pa.comment}
+                        <div className="text-sm space-y-0.5">
+                          <div className="font-medium text-zinc-900 dark:text-zinc-100">
+                            <MathText text={pa.label} />
+                          </div>
+                          <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                            <MathText text={pa.comment} />
                           </p>
                         </div>
                       </div>
                     ))}
                   </div>
 
-                  {/* Socratic Follow-up */}
+                  {/* Follow-up Question */}
                   {turn.feedback.followUpQuestion && (
-                    <div className="rounded-xl bg-orange-50/80 dark:bg-orange-950/30 border border-orange-200/70 dark:border-orange-900 px-4 py-3 flex items-start gap-2.5">
-                      <MessageCircleQuestion className="w-5 h-5 text-orange-600 dark:text-orange-400 shrink-0 mt-0.5" />
-                      <div className="text-sm text-orange-950 dark:text-orange-200 leading-relaxed">
-                        <span className="font-semibold">猫猫追问：</span>
-                        {turn.feedback.followUpQuestion}
+                    <div className="flex items-start gap-2.5 pl-3 border-l-2 border-zinc-900 dark:border-zinc-100 text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed">
+                      <MessageCircleQuestion className="w-4 h-4 shrink-0 mt-0.5 text-zinc-500" strokeWidth={1.75} />
+                      <div>
+                        <span className="font-medium text-zinc-900 dark:text-zinc-100 mr-1">追问：</span>
+                        <MathText text={turn.feedback.followUpQuestion} />
                       </div>
                     </div>
                   )}
@@ -433,38 +444,83 @@ export const TeachView: React.FC<TeachViewProps> = ({
               )
             )
           )}
+        </section>
+      )}
+
+      {/* Voice & Text Composer (hidden once full solution is revealed) */}
+      {!showFullSolution && (
+        <VoiceRecorder
+          value={inputText}
+          onChange={setInputText}
+          onSubmit={handleSubmitExplanation}
+          lang={settings.speechLang}
+          onLangChange={onUpdateSpeechLang}
+          disabled={isEvaluating}
+          placeholder={
+            latestFeedback
+              ? '回答上方追问补充漏掉的步骤，或点击下方结束本题查看完整解答…'
+              : '点击麦克风直接口述解题思路与核心方程，也可在此打字编辑…'
+          }
+          submitLabel={latestFeedback ? '提交补充' : '提交讲解'}
+        />
+      )}
+
+      {/* Post-Evaluation Action Row */}
+      {latestFeedback && !showFullSolution && (
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button
+            type="button"
+            onClick={() => handleRevealSolution(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+          >
+            <Flag className="w-4 h-4" strokeWidth={1.75} />
+            我放弃（入错题本并看完整推导）
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleRevealSolution(false)}
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-xs sm:text-sm font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-90 transition-opacity cursor-pointer"
+          >
+            <BookOpenCheck className="w-4 h-4" strokeWidth={1.75} />
+            结束讲解，查看完整解答
+          </button>
         </div>
       )}
 
-      {/* Voice & Text Input Studio */}
-      <VoiceRecorder
-        value={inputText}
-        onChange={setInputText}
-        onSubmit={handleSubmitExplanation}
-        onListeningChange={setIsListening}
-        lang={settings.speechLang}
-        onLangChange={onUpdateSpeechLang}
-        disabled={isEvaluating}
-        placeholder={
-          latestFeedback
-            ? '可以点击麦克风继续回答猫猫的追问，把漏掉的点补上；或者直接点击下方进入下一题~'
-            : '点上方大麦克风直接开口给猫猫讲题，也可以在这里随时打字修改或补充…'
-        }
-        submitLabel={latestFeedback ? '提交补充讲解' : '讲完了，请猫猫点评'}
-      />
+      {/* Full Step-by-Step Solution Section — flat editorial layout, zero card-in-card */}
+      {showFullSolution && (
+        <section
+          ref={solutionRef}
+          className="pt-8 border-t-2 border-zinc-900 dark:border-zinc-100 space-y-6"
+        >
+          {gaveUpCurrent && (
+            <div className="flex items-start gap-2.5 rounded-lg border border-rose-200 dark:border-rose-900 bg-rose-50/40 dark:bg-rose-950/20 px-4 py-3 text-xs sm:text-sm text-rose-800 dark:text-rose-300">
+              <Flag className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.75} />
+              <span>已加入错题本，下一轮练习本题库时将自动重新出现。</span>
+            </div>
+          )}
 
-      {/* Advance to Next Question / Finish Round */}
-      {latestFeedback && (
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={() => commitAttemptAndAdvance(false)}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md transition-all cursor-pointer"
-          >
-            {isLastQuestion ? '完成本轮，查看盲区梳理报告' : '已了解，进入下一题'}
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
+          <SolutionWalkthrough
+            key={currentQuestion.id}
+            question={currentQuestion}
+            settings={settings}
+            onGenerateAIWalkthrough={handleGenerateAIWalkthrough}
+            isGeneratingAI={isGeneratingSolution}
+            aiGenError={solutionGenError}
+          />
+
+          <div className="flex justify-end pt-2">
+            <button
+              type="button"
+              onClick={() => commitAttemptAndAdvance(gaveUpCurrent && !latestFeedback)}
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-sm font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-90 transition-opacity cursor-pointer"
+            >
+              {isLastQuestion ? '查看本轮复盘' : '下一题'}
+              <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
+            </button>
+          </div>
+        </section>
       )}
     </div>
   );

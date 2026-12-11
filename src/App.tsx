@@ -1,18 +1,39 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, History, Moon, Settings, Sun } from 'lucide-react';
-import type { ActiveTab, AppSettings, Deck, Question, QuestionAttempt, RoundReport } from './types';
+import { BookOpen, Clock, History, Moon, Settings, Square, Sun, GraduationCap } from 'lucide-react';
+import type {
+  AIProvider,
+  ActiveTab,
+  AppSettings,
+  Deck,
+  MistakeItem,
+  Question,
+  QuestionAttempt,
+  RoundReport,
+} from './types';
 import {
+  addMistake,
+  addStudySessionSec,
   deleteReport,
   getMasteryByQuestion,
   loadDecks,
+  loadMistakes,
   loadReports,
   loadSettings,
+  loadTotalStudySec,
+  removeMistake,
   saveDecks,
   saveReport,
   saveSettings,
+  switchProviderProfile,
 } from './services/storage';
 import { buildRoundReport } from './services/synthesis';
-import { CatMascot } from './components/CatMascot';
+import { speakText, stopSpeaking } from './services/speech';
+import { WelcomeScreen } from './components/WelcomeScreen';
+import {
+  StudySummaryModal,
+  formatClockTimer,
+  formatStudyDurationChinese,
+} from './components/StudySummaryModal';
 import { HomeView } from './components/HomeView';
 import { TeachView } from './components/TeachView';
 import { ReviewView } from './components/ReviewView';
@@ -24,6 +45,7 @@ export default function App() {
   const [decks, setDecks] = useState<Deck[]>(() => loadDecks());
   const [reports, setReports] = useState<RoundReport[]>(() => loadReports());
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
+  const [mistakes, setMistakes] = useState<MistakeItem[]>(() => loadMistakes());
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('home');
   const [activeDeck, setActiveDeck] = useState<Deck | null>(null);
@@ -33,7 +55,16 @@ export default function App() {
   const [isNewDeckOpen, setIsNewDeckOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
+  // Welcome screen & study session timer state
+  const [hasEnteredStudy, setHasEnteredStudy] = useState(false);
+  const [isStudying, setIsStudying] = useState(false);
+  const [sessionSec, setSessionSec] = useState(0);
+  const [totalStudySec, setTotalStudySec] = useState<number>(() => loadTotalStudySec());
+  const [isSummaryOpen, setIsSummaryOpen] = useState(false);
+  const [lastEndedSessionSec, setLastEndedSessionSec] = useState(0);
+
   const masteryMap = useMemo(() => getMasteryByQuestion(reports), [reports]);
+  const mistakeIds = useMemo(() => new Set(mistakes.map((m) => m.questionId)), [mistakes]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -43,6 +74,14 @@ export default function App() {
       root.classList.remove('dark');
     }
   }, [settings.theme]);
+
+  useEffect(() => {
+    if (!isStudying) return;
+    const timer = window.setInterval(() => {
+      setSessionSec((s) => s + 1);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [isStudying]);
 
   const handleSaveSettings = (next: AppSettings) => {
     setSettings(next);
@@ -54,15 +93,71 @@ export default function App() {
     handleSaveSettings({ ...settings, theme: nextTheme });
   };
 
+  const handleQuickSwitchProvider = (target: AIProvider) => {
+    const next = switchProviderProfile(settings, target);
+    handleSaveSettings(next);
+    if (target !== 'local' && !next.apiKey.trim()) {
+      setIsSettingsOpen(true);
+    }
+  };
+
+  const handleStartStudy = () => {
+    setHasEnteredStudy(true);
+    setSessionSec(0);
+    setIsStudying(true);
+    setIsSummaryOpen(false);
+  };
+
+  const announceStudyDuration = (sec: number) => {
+    const text = `辛苦啦！本次学习时长为 ${formatStudyDurationChinese(sec)}，你的学习进度已全部保留。`;
+    speakText(text, 'zh-CN', settings.speechRate);
+  };
+
+  const handleEndStudy = () => {
+    setIsStudying(false);
+    const endedSec = sessionSec;
+    setLastEndedSessionSec(endedSec);
+    const nextTotal = addStudySessionSec(endedSec);
+    setTotalStudySec(nextTotal);
+    setSessionSec(0);
+    setIsSummaryOpen(true);
+    announceStudyDuration(endedSec);
+  };
+
+  const handleContinueStudy = () => {
+    stopSpeaking();
+    setIsSummaryOpen(false);
+    setIsStudying(true);
+  };
+
+  const handleReturnWelcome = () => {
+    stopSpeaking();
+    setIsSummaryOpen(false);
+    setHasEnteredStudy(false);
+  };
+
   const handleStartDeck = (deck: Deck, specificQuestionIds?: string[]) => {
-    let selected = deck.questions;
+    const limit = Math.max(1, settings.questionsPerRound);
+    let selected: Question[];
+
     if (specificQuestionIds && specificQuestionIds.length > 0) {
       const idSet = new Set(specificQuestionIds);
       selected = deck.questions.filter((q) => idSet.has(q.id));
     } else {
-      selected = deck.questions.slice(0, Math.max(1, settings.questionsPerRound));
+      // 1. Prioritize any pending mistake-book questions for this deck so they resurface next round
+      const deckMistakes = mistakes
+        .filter((m) => m.deckId === deck.id)
+        .map((m) => deck.questions.find((q) => q.id === m.questionId) ?? m.question);
+      const pickedIds = new Set(deckMistakes.map((q) => q.id));
+
+      // 2. Fill remaining slots with unmastered questions first, then mastered ones
+      const remaining = deck.questions.filter((q) => !pickedIds.has(q.id));
+      const unmastered = remaining.filter((q) => (masteryMap[q.id] ?? 0) < 80);
+      const mastered = remaining.filter((q) => (masteryMap[q.id] ?? 0) >= 80);
+
+      selected = [...deckMistakes, ...unmastered, ...mastered].slice(0, limit);
     }
-    if (selected.length === 0) selected = deck.questions;
+    if (selected.length === 0) selected = deck.questions.slice(0, limit);
 
     setActiveDeck(deck);
     setActiveQuestions(selected);
@@ -70,8 +165,78 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleStartMistakeRound = () => {
+    if (mistakes.length === 0) return;
+    const mistakeQuestions = mistakes.map((m) => m.question);
+    const virtualDeck: Deck = {
+      id: 'deck-mistake-book',
+      title: '错题本专项重练',
+      description: '此前放弃或卡壳的题目，逐个攻克！',
+      category: '错题本',
+      icon: 'Atom',
+      color: 'rose',
+      isBuiltIn: true,
+      createdAt: Date.now(),
+      questions: mistakeQuestions,
+    };
+    setActiveDeck(virtualDeck);
+    setActiveQuestions(mistakeQuestions);
+    setActiveTab('teach');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleGiveUpQuestion = (question: Question) => {
+    if (!activeDeck) return;
+    const updated = addMistake(activeDeck, question);
+    setMistakes(updated);
+  };
+
+  const handleStartGeneratedProblem = (targetDeckId: string, question: Question) => {
+    let targetDeck = decks.find((d) => d.id === targetDeckId) ?? decks[0];
+    let updatedDecks: Deck[];
+
+    if (targetDeck) {
+      targetDeck = {
+        ...targetDeck,
+        questions: [question, ...targetDeck.questions],
+      };
+      updatedDecks = decks.map((d) => (d.id === targetDeck.id ? targetDeck : d));
+    } else {
+      targetDeck = {
+        id: targetDeckId || `deck-ai-${Date.now()}`,
+        title: 'AI 综合大题库',
+        description: 'AI 现出的综合大题库。',
+        category: '综合大题',
+        icon: 'Atom',
+        color: 'rose',
+        isBuiltIn: false,
+        createdAt: Date.now(),
+        questions: [question],
+      };
+      updatedDecks = [targetDeck, ...decks];
+    }
+
+    setDecks(updatedDecks);
+    saveDecks(updatedDecks);
+    setActiveDeck(targetDeck);
+    setActiveQuestions([question]);
+    setActiveTab('teach');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleCompleteRound = (attempts: QuestionAttempt[], totalDurationSec: number) => {
     if (!activeDeck) return;
+    // Graduate questions from mistake book if completed without giving up and scored >= 75
+    let nextMistakes = mistakes;
+    for (const a of attempts) {
+      if (!a.gaveUp && !a.skipped && a.finalFeedback.score >= 75 && mistakeIds.has(a.questionId)) {
+        nextMistakes = removeMistake(a.questionId);
+      }
+    }
+    if (nextMistakes !== mistakes) {
+      setMistakes(nextMistakes);
+    }
+
     const report = buildRoundReport(activeDeck, attempts, totalDurationSec);
     const updatedReports = saveReport(report);
     setReports(updatedReports);
@@ -106,93 +271,164 @@ export default function App() {
     setReports(updated);
   };
 
-  return (
-    <div className="min-h-screen flex flex-col bg-[#FDFBF7] dark:bg-[#141519] text-stone-900 dark:text-stone-100 transition-colors">
-      {/* Sticky Navigation */}
-      <header className="sticky top-0 z-30 backdrop-blur-md bg-[#FDFBF7]/85 dark:bg-[#141519]/85 border-b border-stone-200/70 dark:border-stone-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={() => setActiveTab('home')}
-            className="flex items-center gap-2.5 cursor-pointer group"
-          >
-            <CatMascot mood="idle" size="sm" className="w-9 h-9" />
-            <div className="text-left">
-              <div className="text-base font-extrabold tracking-tight text-stone-900 dark:text-stone-50 leading-none">
-                喵讲堂 <span className="text-orange-500 font-semibold text-xs">MeowTeach</span>
-              </div>
-              <div className="text-[11px] text-stone-400 hidden sm:block mt-0.5">
-                费曼语音讲题学习助手
-              </div>
-            </div>
-          </button>
+  const handleSaveSolutionSteps = (
+    deckId: string,
+    questionId: string,
+    steps: NonNullable<Question['solutionSteps']>
+  ) => {
+    const updatedDecks = decks.map((d) =>
+      d.id !== deckId
+        ? d
+        : {
+            ...d,
+            questions: d.questions.map((q) =>
+              q.id !== questionId ? q : { ...q, solutionSteps: steps }
+            ),
+          }
+    );
+    setDecks(updatedDecks);
+    saveDecks(updatedDecks);
+  };
 
-          <nav className="flex items-center gap-1 sm:gap-2">
+  if (!hasEnteredStudy) {
+    return (
+      <WelcomeScreen
+        theme={settings.theme}
+        onToggleTheme={handleToggleTheme}
+        onStartStudy={handleStartStudy}
+      />
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col bg-white dark:bg-[#0E0F12] text-zinc-900 dark:text-zinc-100 transition-colors">
+      {/* Top Navigation */}
+      <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#0E0F12]/95 backdrop-blur-xs border-b border-zinc-200 dark:border-zinc-800">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setActiveTab('home')}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+              className="flex items-center gap-2 cursor-pointer text-zinc-900 dark:text-zinc-100 shrink-0"
+            >
+              <GraduationCap className="w-5 h-5" strokeWidth={1.75} />
+              <span className="text-sm font-semibold tracking-tight">喵讲堂</span>
+            </button>
+
+            {/* Quick AI Engine Switcher (Gemini / DeepSeek / 离线) */}
+            <div className="hidden md:inline-flex items-center rounded-lg border border-zinc-200 dark:border-zinc-800 p-0.5 bg-zinc-50 dark:bg-zinc-900 text-[11px]">
+              {(
+                [
+                  { id: 'gemini', label: 'Gemini' },
+                  { id: 'deepseek', label: 'DeepSeek' },
+                  { id: 'local', label: '离线' },
+                ] as Array<{ id: AIProvider; label: string }>
+              ).map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleQuickSwitchProvider(item.id)}
+                  className={`px-2 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                    settings.provider === item.id
+                      ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'
+                      : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <nav className="flex items-center gap-1 sm:gap-1.5">
+            <button
+              type="button"
+              onClick={() => setActiveTab('home')}
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
                 activeTab === 'home'
-                  ? 'bg-orange-100/80 dark:bg-orange-950/50 text-orange-700 dark:text-orange-300'
-                  : 'text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800'
+                  ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100'
+                  : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
               }`}
             >
-              <BookOpen className="w-4 h-4" />
-              <span>题库</span>
+              <BookOpen className="w-4 h-4" strokeWidth={1.75} />
+              <span className="hidden sm:inline">题库</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('history')}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
                 activeTab === 'history'
-                  ? 'bg-orange-100/80 dark:bg-orange-950/50 text-orange-700 dark:text-orange-300'
-                  : 'text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800'
+                  ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100'
+                  : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
               }`}
             >
-              <History className="w-4 h-4" />
-              <span>复盘本</span>
+              <History className="w-4 h-4" strokeWidth={1.75} />
+              <span className="hidden sm:inline">复盘本</span>
               {reports.length > 0 && (
-                <span className="text-[11px] px-1.5 py-0.2 rounded-full bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200">
+                <span className="text-[11px] text-zinc-400 dark:text-zinc-500 tabular-nums">
                   {reports.length}
                 </span>
               )}
             </button>
 
-            <div className="w-px h-5 bg-stone-200 dark:bg-stone-700 mx-1" />
+            <div className="w-px h-4 bg-zinc-200 dark:bg-zinc-800 mx-1" />
+
+            {/* Live Study Timer + End Study Button */}
+            <div className="inline-flex items-center gap-1.5 pl-2.5 pr-1 py-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-900/80">
+              <Clock className="w-3.5 h-3.5 text-zinc-400 shrink-0" strokeWidth={1.75} />
+              <span className="text-xs font-mono font-medium text-zinc-700 dark:text-zinc-300 tabular-nums">
+                {formatClockTimer(sessionSec)}
+              </span>
+              <button
+                type="button"
+                onClick={handleEndStudy}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-90 transition-opacity cursor-pointer"
+              >
+                <Square className="w-2.5 h-2.5 fill-current" />
+                结束学习
+              </button>
+            </div>
 
             <button
               type="button"
               onClick={handleToggleTheme}
-              className="p-2 rounded-xl text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
-              title="切换深色/浅色主题"
+              className="p-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+              title="切换白日 / 黑夜模式"
               aria-label="切换主题"
             >
-              {settings.theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {settings.theme === 'dark' ? (
+                <Sun className="w-4 h-4" strokeWidth={1.75} />
+              ) : (
+                <Moon className="w-4 h-4" strokeWidth={1.75} />
+              )}
             </button>
 
             <button
               type="button"
               onClick={() => setIsSettingsOpen(true)}
-              className="p-2 rounded-xl text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
+              className="p-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
               title="设置"
               aria-label="打开设置"
             >
-              <Settings className="w-4 h-4" />
+              <Settings className="w-4 h-4" strokeWidth={1.75} />
             </button>
           </nav>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8">
         {activeTab === 'home' && (
           <HomeView
             decks={decks}
             reports={reports}
             masteryMap={masteryMap}
             settings={settings}
+            mistakes={mistakes}
             onStartDeck={handleStartDeck}
+            onStartGeneratedProblem={handleStartGeneratedProblem}
+            onStartMistakeRound={handleStartMistakeRound}
             onOpenNewDeck={() => setIsNewDeckOpen(true)}
             onDeleteDeck={handleDeleteDeck}
             onOpenSettings={() => setIsSettingsOpen(true)}
@@ -204,6 +440,9 @@ export default function App() {
             deck={activeDeck}
             questions={activeQuestions}
             settings={settings}
+            mistakeIds={mistakeIds}
+            onGiveUpQuestion={handleGiveUpQuestion}
+            onSaveSolutionSteps={handleSaveSolutionSteps}
             onUpdateSpeechLang={(lang) => handleSaveSettings({ ...settings, speechLang: lang })}
             onCompleteRound={handleCompleteRound}
             onExit={() => setActiveTab('home')}
@@ -213,6 +452,7 @@ export default function App() {
         {activeTab === 'review' && currentReport && (
           <ReviewView
             report={currentReport}
+            decks={decks}
             onRetryWeak={handleRetryWeak}
             onGoHome={() => setActiveTab('home')}
           />
@@ -232,9 +472,9 @@ export default function App() {
         )}
       </main>
 
-      {/* Subtle Footer */}
-      <footer className="py-5 text-center text-xs text-stone-400 dark:text-stone-500 border-t border-stone-200/50 dark:border-stone-800/70">
-        喵讲堂 MeowTeach · 费曼学习法语音讲题助手 · 数据纯本地存储，支持离线 PWA 安装
+      {/* Minimal Footer */}
+      <footer className="py-6 text-center text-xs text-zinc-400 dark:text-zinc-600 border-t border-zinc-100 dark:border-zinc-900">
+        喵讲堂 · 费曼口述练习工作台
       </footer>
 
       {/* Modals */}
@@ -250,6 +490,15 @@ export default function App() {
         settings={settings}
         onClose={() => setIsSettingsOpen(false)}
         onSave={handleSaveSettings}
+      />
+
+      <StudySummaryModal
+        isOpen={isSummaryOpen}
+        sessionSec={lastEndedSessionSec}
+        totalSec={totalStudySec}
+        onContinue={handleContinueStudy}
+        onReturnWelcome={handleReturnWelcome}
+        onReplayVoice={() => announceStudyDuration(lastEndedSessionSec)}
       />
     </div>
   );

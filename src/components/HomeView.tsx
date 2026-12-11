@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Atom,
   BookOpen,
@@ -6,21 +6,25 @@ import {
   Plus,
   Play,
   Sigma,
-  Sparkles,
   Trash2,
-  Trophy,
-  Mic,
-  CheckCircle2,
+  Loader2,
+  AlertCircle,
+  Flag,
+  SlidersHorizontal,
+  ArrowUpRight,
 } from 'lucide-react';
-import type { AppSettings, Deck, RoundReport } from '../types';
-import { CatMascot } from './CatMascot';
+import type { AppSettings, Deck, MistakeItem, Question, RoundReport } from '../types';
+import { generateComprehensiveProblem } from '../services/evaluator';
 
 interface HomeViewProps {
   decks: Deck[];
   reports: RoundReport[];
   masteryMap: Record<string, number>;
   settings: AppSettings;
+  mistakes: MistakeItem[];
   onStartDeck: (deck: Deck, questionIds?: string[]) => void;
+  onStartGeneratedProblem: (deckId: string, question: Question) => void;
+  onStartMistakeRound: () => void;
   onOpenNewDeck: () => void;
   onDeleteDeck: (deckId: string) => void;
   onOpenSettings: () => void;
@@ -39,45 +43,57 @@ function getDeckIcon(iconName: string) {
   }
 }
 
-function getAccentClasses(color: string) {
-  switch (color) {
-    case 'indigo':
-      return {
-        bg: 'bg-indigo-50 dark:bg-indigo-950/40',
-        text: 'text-indigo-600 dark:text-indigo-400',
-        border: 'border-indigo-200/70 dark:border-indigo-900',
-      };
-    case 'emerald':
-      return {
-        bg: 'bg-emerald-50 dark:bg-emerald-950/40',
-        text: 'text-emerald-600 dark:text-emerald-400',
-        border: 'border-emerald-200/70 dark:border-emerald-900',
-      };
-    case 'rose':
-      return {
-        bg: 'bg-rose-50 dark:bg-rose-950/40',
-        text: 'text-rose-600 dark:text-rose-400',
-        border: 'border-rose-200/70 dark:border-rose-900',
-      };
-    default:
-      return {
-        bg: 'bg-amber-50 dark:bg-amber-950/40',
-        text: 'text-amber-600 dark:text-amber-400',
-        border: 'border-amber-200/70 dark:border-amber-900',
-      };
-  }
-}
-
 export const HomeView: React.FC<HomeViewProps> = ({
   decks,
   reports,
   masteryMap,
   settings,
+  mistakes,
   onStartDeck,
+  onStartGeneratedProblem,
+  onStartMistakeRound,
   onOpenNewDeck,
   onDeleteDeck,
   onOpenSettings,
 }) => {
+  const [selectedDeckId, setSelectedDeckId] = useState<string>(decks[0]?.id ?? '');
+  const [selectedChapter, setSelectedChapter] = useState<string>('random');
+  const [calcDifficulty, setCalcDifficulty] = useState<'medium' | 'hard'>('medium');
+  const [activeCategory, setActiveCategory] = useState<string>('ALL');
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [genError, setGenError] = useState<string | null>(null);
+
+  const selectedDeck = decks.find((d) => d.id === selectedDeckId) ?? decks[0];
+  const chapterOptions =
+    selectedDeck?.chapters && selectedDeck.chapters.length > 0
+      ? selectedDeck.chapters
+      : [{ id: 'random', label: '全课程核心考点随机', focus: '' }];
+
+  const categories = Array.from(new Set(decks.map((d) => d.category)));
+  const filteredDecks =
+    activeCategory === 'ALL' ? decks : decks.filter((d) => d.category === activeCategory);
+
+  const hasAiConfigured = settings.provider !== 'local' && settings.apiKey.trim().length > 0;
+
+  const handleGenerateCalcProblem = async () => {
+    if (!selectedDeck) return;
+    setGenError(null);
+    setIsGenerating(true);
+    try {
+      const q = await generateComprehensiveProblem(
+        selectedDeck,
+        selectedChapter,
+        calcDifficulty,
+        settings
+      );
+      onStartGeneratedProblem(selectedDeck.id, q);
+    } catch (err) {
+      setGenError(err instanceof Error ? err.message : '出题失败，请检查网络或模型设置');
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   const totalQuestions = decks.reduce((sum, d) => sum + d.questions.length, 0);
   const masteredCount = Object.values(masteryMap).filter((s) => s >= 80).length;
   const avgScore =
@@ -86,101 +102,221 @@ export const HomeView: React.FC<HomeViewProps> = ({
       : null;
 
   return (
-    <div className="space-y-8">
-      {/* Hero Banner */}
-      <section className="relative overflow-hidden rounded-3xl border border-amber-200/80 dark:border-stone-700 bg-gradient-to-br from-amber-50 via-[#FFF9EE] to-orange-50 dark:from-stone-900 dark:via-stone-900 dark:to-stone-800 p-6 sm:p-8 shadow-sm">
-        <div className="flex flex-col md:flex-row items-center gap-6 justify-between">
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
-            <CatMascot mood="happy" size="lg" className="shrink-0" />
-            <div className="space-y-2 max-w-xl">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-orange-100/80 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300">
-                <Mic className="w-3.5 h-3.5" />
-                费曼学习法 · 你来讲，猫猫听
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-50">
-                以教促学，把知识点真正讲透
-              </h1>
-              <p className="text-sm sm:text-base text-stone-600 dark:text-stone-300 leading-relaxed">
-                选一个题库，直接开口给猫猫讲题。猫猫会实时点评、苏格拉底追问，并在一轮结束后把你
-                <strong className="text-stone-900 dark:text-stone-100 font-semibold">讲不出来的盲区</strong>
-                整理成白话复盘笔记。
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={onOpenNewDeck}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-semibold bg-stone-900 dark:bg-orange-500 hover:bg-stone-800 dark:hover:bg-orange-600 text-white shadow-sm transition-all cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              自定义 / AI 出题
-            </button>
-            <button
-              type="button"
-              onClick={onOpenSettings}
-              className="inline-flex items-center gap-2 px-4 py-3 rounded-2xl text-sm font-medium bg-white/90 dark:bg-stone-800 hover:bg-white dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 border border-stone-200 dark:border-stone-700 transition-all cursor-pointer"
-            >
-              <Sparkles className="w-4 h-4 text-orange-500" />
-              {settings.provider === 'local' ? '本地模式（可接入 AI）' : `AI: ${settings.model}`}
-            </button>
+    <div className="space-y-10">
+      {/* Workspace Header */}
+      <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-zinc-200 dark:border-zinc-800">
+        <div className="space-y-1.5">
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+            口述讲题工作台
+          </h1>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
+            <span>已完成 {reports.length} 轮</span>
+            <span>·</span>
+            <span>
+              已掌握 {masteredCount} / {totalQuestions} 题
+            </span>
+            <span>·</span>
+            <span>历史均分 {avgScore !== null ? `${avgScore} 分` : '—'}</span>
           </div>
         </div>
 
-        {/* Quick Stats Strip */}
-        <div className="grid grid-cols-3 gap-3 mt-6 pt-5 border-t border-amber-200/60 dark:border-stone-700/80">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-white/80 dark:bg-stone-800 flex items-center justify-center text-orange-500 shadow-xs">
-              <Trophy className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-lg font-bold text-stone-900 dark:text-stone-100">{reports.length}</div>
-              <div className="text-xs text-stone-500 dark:text-stone-400">已完成轮次</div>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenSettings}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" strokeWidth={1.75} />
+            {hasAiConfigured ? settings.model : '配置模型'}
+          </button>
+          <button
+            type="button"
+            onClick={onOpenNewDeck}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-90 transition-opacity cursor-pointer"
+          >
+            <Plus className="w-4 h-4" strokeWidth={1.75} />
+            新建题库
+          </button>
+        </div>
+      </section>
+
+      {/* Mistake Queue Strip — shown only when unresolved mistakes exist */}
+      {mistakes.length > 0 && (
+        <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 rounded-xl border border-rose-200 dark:border-rose-900/70 bg-rose-50/40 dark:bg-rose-950/20">
+          <div className="flex items-start sm:items-center gap-2.5 text-sm">
+            <Flag className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5 sm:mt-0" strokeWidth={1.75} />
+            <div className="text-zinc-800 dark:text-zinc-200">
+              <span className="font-medium">待重练错题：{mistakes.length} 道</span>
+              <span className="text-xs text-zinc-500 dark:text-zinc-400 ml-2">
+                下一轮对应题库会自动优先出现，讲透（≥75分）后自动移出
+              </span>
             </div>
           </div>
+          <button
+            type="button"
+            onClick={onStartMistakeRound}
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-rose-600 hover:bg-rose-700 text-white shrink-0 transition-colors cursor-pointer"
+          >
+            <Play className="w-3.5 h-3.5" strokeWidth={1.75} />
+            立即重练
+          </button>
+        </section>
+      )}
 
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-white/80 dark:bg-stone-800 flex items-center justify-center text-emerald-500 shadow-xs">
-              <CheckCircle2 className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-lg font-bold text-stone-900 dark:text-stone-100">
-                {masteredCount} <span className="text-xs font-normal text-stone-400">/ {totalQuestions}</span>
-              </div>
-              <div className="text-xs text-stone-500 dark:text-stone-400">已讲透题目</div>
-            </div>
+      {/* On-Demand Problem Generator Toolbar */}
+      <section className="space-y-3">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            按章节现出综合大题
+          </h2>
+          <span className="text-xs text-zinc-400 dark:text-zinc-500">
+            自动避开题库原题，生成新变式并立即开讲
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 py-3.5 border-y border-zinc-200 dark:border-zinc-800">
+          <select
+            value={selectedDeck?.id ?? ''}
+            onChange={(e) => {
+              setSelectedDeckId(e.target.value);
+              setSelectedChapter('random');
+            }}
+            disabled={isGenerating}
+            className="px-3 py-2 rounded-lg text-xs sm:text-sm bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-100 focus:outline-none focus:border-zinc-500 cursor-pointer max-w-full sm:max-w-[260px]"
+            aria-label="选择课程题库"
+          >
+            {decks.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.title}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={selectedChapter}
+            onChange={(e) => setSelectedChapter(e.target.value)}
+            disabled={isGenerating}
+            className="px-3 py-2 rounded-lg text-xs sm:text-sm bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-100 focus:outline-none focus:border-zinc-500 cursor-pointer max-w-full sm:max-w-[230px]"
+            aria-label="选择章节"
+          >
+            {chapterOptions.map((ch) => (
+              <option key={ch.id} value={ch.id}>
+                {ch.label}
+              </option>
+            ))}
+          </select>
+
+          <div className="inline-flex rounded-lg border border-zinc-200 dark:border-zinc-800 p-0.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setCalcDifficulty('medium')}
+              disabled={isGenerating}
+              className={`px-2.5 py-1.5 rounded-md font-medium transition-colors cursor-pointer ${
+                calcDifficulty === 'medium'
+                  ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+              }`}
+            >
+              期末标准
+            </button>
+            <button
+              type="button"
+              onClick={() => setCalcDifficulty('hard')}
+              disabled={isGenerating}
+              className={`px-2.5 py-1.5 rounded-md font-medium transition-colors cursor-pointer ${
+                calcDifficulty === 'hard'
+                  ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+              }`}
+            >
+              期末压轴
+            </button>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-white/80 dark:bg-stone-800 flex items-center justify-center text-indigo-500 shadow-xs">
-              <Sparkles className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-lg font-bold text-stone-900 dark:text-stone-100">
-                {avgScore !== null ? `${avgScore}分` : '--'}
-              </div>
-              <div className="text-xs text-stone-500 dark:text-stone-400">历史均分</div>
-            </div>
+          <div className="sm:ml-auto">
+            {hasAiConfigured ? (
+              <button
+                type="button"
+                onClick={handleGenerateCalcProblem}
+                disabled={isGenerating}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer"
+              >
+                {isGenerating ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.75} />
+                    出题中…
+                  </>
+                ) : (
+                  <>
+                    <ArrowUpRight className="w-4 h-4" strokeWidth={1.75} />
+                    生成并开讲
+                  </>
+                )}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onOpenSettings}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
+              >
+                配置模型后使用
+              </button>
+            )}
           </div>
         </div>
+
+        {genError && (
+          <div className="flex items-center gap-2 text-xs text-rose-700 dark:text-rose-400 px-3 py-2 rounded-lg border border-rose-200 dark:border-rose-900 bg-rose-50/50 dark:bg-rose-950/30">
+            <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+            <span>{genError}</span>
+          </div>
+        )}
       </section>
 
       {/* Deck List */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">选择题库开始讲题</h2>
-            <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-              每轮默认练习 {settings.questionsPerRound} 题，可在右上角设置调整
-            </p>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-baseline gap-3">
+            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">课程题库</h2>
+            <span className="text-xs text-zinc-400 dark:text-zinc-500">
+              每轮 {settings.questionsPerRound} 题
+            </span>
           </div>
+
+          {categories.length > 1 && (
+            <div className="flex flex-wrap items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setActiveCategory('ALL')}
+                className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                  activeCategory === 'ALL'
+                    ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'
+                    : 'text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                }`}
+              >
+                全部
+              </button>
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setActiveCategory(cat)}
+                  className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                    activeCategory === cat
+                      ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'
+                      : 'text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {decks.map((deck) => {
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filteredDecks.map((deck) => {
             const Icon = getDeckIcon(deck.icon);
-            const accent = getAccentClasses(deck.color);
             const deckMastered = deck.questions.filter(
               (q) => (masteryMap[q.id] ?? 0) >= 80
             ).length;
@@ -188,56 +324,58 @@ export const HomeView: React.FC<HomeViewProps> = ({
               deck.questions.length > 0
                 ? Math.round((deckMastered / deck.questions.length) * 100)
                 : 0;
+            const deckMistakeCount = mistakes.filter((m) => m.deckId === deck.id).length;
 
             return (
               <div
                 key={deck.id}
-                className="group flex flex-col justify-between rounded-2xl border border-stone-200/90 dark:border-stone-700 bg-white dark:bg-stone-900 p-5 shadow-xs hover:shadow-md hover:border-orange-300 dark:hover:border-orange-500/60 transition-all"
+                className="flex flex-col justify-between rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-5 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors"
               >
                 <div className="space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className={`w-11 h-11 rounded-2xl ${accent.bg} ${accent.text} border ${accent.border} flex items-center justify-center`}>
-                      <Icon className="w-5 h-5" />
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400">
+                      <Icon className="w-4 h-4" strokeWidth={1.75} />
+                      <span className="text-xs">{deck.category}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">
-                        {deck.category}
-                      </span>
+                      {deckMistakeCount > 0 && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                          <Flag className="w-3 h-3" strokeWidth={1.75} />
+                          {deckMistakeCount} 错题
+                        </span>
+                      )}
                       {!deck.isBuiltIn && (
                         <button
                           type="button"
                           onClick={() => onDeleteDeck(deck.id)}
-                          className="p-1.5 rounded-lg text-stone-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
-                          title="删除自定义题库"
+                          className="p-1 rounded-md text-zinc-400 hover:text-rose-600 transition-colors cursor-pointer"
+                          title="删除题库"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
                         </button>
                       )}
                     </div>
                   </div>
 
                   <div>
-                    <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
+                    <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 leading-snug">
                       {deck.title}
                     </h3>
-                    <p className="text-xs text-stone-500 dark:text-stone-400 mt-1 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 line-clamp-2 leading-relaxed">
                       {deck.description}
                     </p>
                   </div>
 
-                  {/* Mastery bar */}
-                  <div className="space-y-1.5 pt-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-stone-500 dark:text-stone-400">
-                        共 {deck.questions.length} 题
-                      </span>
-                      <span className="font-medium text-stone-700 dark:text-stone-300">
-                        已讲透 {deckMastered}/{deck.questions.length}
+                  <div className="space-y-1.5 pt-2">
+                    <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
+                      <span>{deck.questions.length} 题</span>
+                      <span>
+                        已掌握 {deckMastered}/{deck.questions.length}
                       </span>
                     </div>
-                    <div className="h-1.5 w-full rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden">
+                    <div className="h-1 w-full rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-orange-400 to-emerald-500 transition-all duration-500"
+                        className="h-full bg-zinc-900 dark:bg-zinc-100 transition-all duration-300"
                         style={{ width: `${progressPct}%` }}
                       />
                     </div>
@@ -247,10 +385,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onStartDeck(deck)}
-                  className="mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-orange-50 dark:bg-stone-800 hover:bg-orange-500 hover:text-white text-orange-700 dark:text-orange-300 border border-orange-200/70 dark:border-stone-700 hover:border-orange-500 transition-all cursor-pointer"
+                  className="mt-5 w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-900 hover:text-white dark:hover:bg-zinc-100 dark:hover:text-zinc-900 hover:border-zinc-900 dark:hover:border-zinc-100 transition-colors cursor-pointer"
                 >
-                  <Play className="w-4 h-4 fill-current" />
-                  开始这一轮讲题
+                  <Play className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  开始讲题
                 </button>
               </div>
             );

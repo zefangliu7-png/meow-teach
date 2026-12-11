@@ -1,7 +1,6 @@
 import React from 'react';
 import { Calendar, ChevronRight, RotateCcw, Trash2, BookOpen } from 'lucide-react';
 import type { RoundReport } from '../types';
-import { CatMascot } from './CatMascot';
 
 interface HistoryViewProps {
   reports: RoundReport[];
@@ -20,38 +19,35 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
 }) => {
   if (reports.length === 0) {
     return (
-      <div className="max-w-lg mx-auto py-16 text-center space-y-4">
-        <CatMascot mood="curious" size="lg" />
-        <h2 className="text-xl font-bold text-stone-900 dark:text-stone-100">
-          还没有复盘记录喵~
-        </h2>
-        <p className="text-sm text-stone-500 dark:text-stone-400">
-          完成任意一轮费曼讲题后，你的成绩、讲解记录和盲区梳理都会自动保存在这里，方便随时二刷！
+      <div className="max-w-md mx-auto py-20 text-center space-y-4">
+        <BookOpen className="w-8 h-8 mx-auto text-zinc-400" strokeWidth={1.5} />
+        <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">暂无复盘记录</h2>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">
+          完成任意一轮讲题后，成绩与待补强要点会自动整理在此。
         </p>
         <button
           type="button"
           onClick={onGoHome}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-orange-500 hover:bg-orange-600 text-white cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-90 cursor-pointer"
         >
-          <BookOpen className="w-4 h-4" />
-          去选题讲一轮
+          开始讲题
         </button>
       </div>
     );
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-10">
-      <div>
-        <h1 className="text-2xl font-bold text-stone-900 dark:text-stone-100">
-          复盘历史与错题本
+    <div className="max-w-3xl mx-auto space-y-6 pb-12">
+      <div className="pb-4 border-b border-zinc-200 dark:border-zinc-800">
+        <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50 tracking-tight">
+          复盘本
         </h1>
-        <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
-          共保存 {reports.length} 份复盘报告，所有数据安全保存在你的本地浏览器中
+        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 tabular-nums">
+          共 {reports.length} 份练习记录
         </p>
       </div>
 
-      <div className="space-y-3">
+      <div className="divide-y divide-zinc-200 dark:divide-zinc-800 border-b border-zinc-200 dark:border-zinc-800">
         {reports.map((report) => {
           const dateStr = new Date(report.completedAt).toLocaleString('zh-CN', {
             month: '2-digit',
@@ -63,34 +59,34 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           return (
             <div
               key={report.id}
-              className="rounded-2xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 p-5 shadow-xs hover:border-orange-300 dark:hover:border-orange-500/60 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             >
-              <div className="space-y-1.5 min-w-0">
-                <div className="flex items-center gap-2.5 flex-wrap">
+              <div className="space-y-1 min-w-0">
+                <div className="flex items-baseline gap-3">
                   <span
-                    className={`text-sm font-bold px-2.5 py-0.5 rounded-lg ${
+                    className={`text-sm font-semibold tabular-nums shrink-0 ${
                       report.averageScore >= 80
-                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                        ? 'text-emerald-700 dark:text-emerald-400'
                         : report.averageScore >= 60
-                          ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300'
-                          : 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300'
+                          ? 'text-amber-700 dark:text-amber-400'
+                          : 'text-rose-600 dark:text-rose-400'
                     }`}
                   >
                     {report.averageScore} 分
                   </span>
-                  <h3 className="font-bold text-stone-900 dark:text-stone-100 truncate">
+                  <h3 className="font-medium text-sm sm:text-base text-zinc-900 dark:text-zinc-100 truncate">
                     {report.deckTitle}
                   </h3>
                 </div>
-                <div className="flex items-center gap-3 text-xs text-stone-500 dark:text-stone-400">
+                <div className="flex items-center gap-2.5 text-xs text-zinc-400 dark:text-zinc-500 tabular-nums">
                   <span className="inline-flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5" />
+                    <Calendar className="w-3.5 h-3.5" strokeWidth={1.75} />
                     {dateStr}
                   </span>
                   <span>·</span>
                   <span>{report.attempts.length} 题</span>
                   <span>·</span>
-                  <span>{report.gaps.length} 个盲区要点</span>
+                  <span>{report.gaps.length} 个待补强点</span>
                 </div>
               </div>
 
@@ -99,27 +95,27 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onRetryWeak(report.deckId, report.weakQuestionIds)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-300 hover:bg-orange-100 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
                   >
-                    <RotateCcw className="w-3.5 h-3.5" />
+                    <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} />
                     重练薄弱题
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={() => onViewReport(report)}
-                  className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-semibold bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 hover:opacity-90 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-90 cursor-pointer"
                 >
-                  查看梳理
-                  <ChevronRight className="w-3.5 h-3.5" />
+                  查看详情
+                  <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.75} />
                 </button>
                 <button
                   type="button"
                   onClick={() => onDeleteReport(report.id)}
-                  className="p-2 rounded-xl text-stone-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-600 transition-colors cursor-pointer"
                   title="删除记录"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-4 h-4" strokeWidth={1.75} />
                 </button>
               </div>
             </div>

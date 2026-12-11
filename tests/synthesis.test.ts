@@ -5,16 +5,16 @@ import { buildRoundReport, exportReportToMarkdown } from '../src/services/synthe
 import type { QuestionAttempt } from '../src/types';
 
 describe('buildRoundReport & exportReportToMarkdown', () => {
-  const deck = DEFAULT_DECKS[1]; // CS deck
+  const deck = DEFAULT_DECKS[0];
 
   it('collects missed and partial key points into focused gap review items', () => {
     const q1 = deck.questions[0];
     const q2 = deck.questions[1];
 
-    const fb1 = evaluateLocally(q1, 'TCP三次握手是为了确认双方的发送和接收能力正常。', [], 'standard');
+    const fb1 = evaluateLocally(q1, '只记得弹簧弹力不变。', [], 'standard');
     const fb2 = evaluateLocally(
       q2,
-      '进程是资源分配的基本单位，拥有独立虚拟地址空间；线程是CPU调度的基本单位，共享地址空间但有独立栈。因为线程切换不用切换页表和刷新TLB缓存，所以开销小得多。',
+      q2.keyPoints.map((kp) => `因为${kp.keywords.slice(0, 3).join('、')}`).join('；'),
       [],
       'standard'
     );

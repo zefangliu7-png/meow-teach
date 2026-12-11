@@ -1,12 +1,21 @@
 import type {
+  AnalysisScope,
   AppSettings,
+  Deck,
   DialogueTurn,
   FeedbackResult,
+  ForceColorKind,
   KeyPointAssessment,
   PointStatus,
   Question,
+  SolutionStep,
   Strictness,
 } from '../types';
+import {
+  MECHANICS_SOLUTION_SYSTEM_GUIDE,
+  buildDetailedSolutionUserPrompt,
+} from './deepseekGuide';
+import { parseAndRenderFbdSpec } from './fbdRenderer';
 
 function normalizeText(text: string): string {
   return text
@@ -175,8 +184,24 @@ function buildEvaluationPrompt(
     .map((kp, i) => `${i + 1}. [id=${kp.id}] ${kp.label}：${kp.explanation}`)
     .join('\n');
 
-  return `你是一位精通费曼学习法的 AI 听众“猫猫”。学习者正在用口语给你讲题，你需要认真倾听、评估，并给出精准反馈。
-${strictnessText}
+  const isCalcProblem =
+    question.tags.some((t) => /综合计算|大题|计算|动静法|拉格朗日|碰撞|振动|非惯性系|纯滚动/.test(t)) ||
+    /求：|试求|求\(|微分方程|角加速度|约束力|固有圆频率/.test(question.prompt);
+
+  const calcGuidance = isCalcProblem
+    ? `
+【综合计算大题专项评估规则（非常重要！）】
+1. 这是一道工科理论力学综合计算大题，不要只用“概念大白话/打比方”的标准评判，请重点核查学习者的：
+   - ① 自由度与定理/方法选择是否合理（如动能定理求导、动静法取矩、拉格朗日方程等）；
+   - ② 运动学与约束关系有没有漏（如纯滚动 a_C=αR、剪断瞬时 ω=0、绝对速度合成等）；
+   - ③ 核心方程的列写、取矩点/投影方向选择、惯性力方向与正负号是否正确。
+2. 学习者是通过语音/口语讲题的，类似“二分之一 m R 平方”“m g sin theta”“对质心 C 取矩”等口语化数学表达完全合法，请按物理和数学实质给分，不要苛求书面排版符号。
+3. 你输出的所有数学公式和物理量（如 $m_1$、$a_C$、$\\alpha$、$\\frac{1}{2}mR^2$、$\\ddot{\\theta}$）请一律用标准 LaTeX \`$...$\` 包裹，绝不要使用容易乱码的 Unicode 组合字符（如 ẋ、θ̈）。注意：因为最终输出是 JSON，所有 LaTeX 反斜杠必须双写转义（如 \`\\\\alpha\`、\`\\\\frac{1}{2}\`、\`\\\\theta\`）。
+4. 追问（followUpQuestion）请采用“分步脚手架式追问”，直接针对他漏掉或卡壳的那一步引导（例如：“你已经找到了两个自由度，那接下来隔离圆轮对哪个点取矩才能直接消去未知摩擦力呢？”）。`
+    : '';
+
+  return `你是一位精通费曼学习法与工科《理论力学》的 AI 听众“猫猫”。学习者正在用口语给你讲题，你需要认真倾听、评估，并给出精准反馈。
+${strictnessText}${calcGuidance}
 
 【题目】
 标题：${question.title}
@@ -213,73 +238,327 @@ ${userExplanation}
 }`;
 }
 
-function extractJsonObject(raw: string): Record<string, unknown> {
+/**
+ * Repairs unescaped LaTeX backslashes (e.g. \alpha, \frac, \theta, \ddot) and
+ * raw control characters inside JSON string literals so JSON.parse succeeds
+ * without corrupting LaTeX commands like \frac or \theta into \f / \t.
+ */
+export function repairJsonLatexEscapes(jsonStr: string): string {
+  let out = '';
+  let inString = false;
+  let i = 0;
+  const len = jsonStr.length;
+
+  while (i < len) {
+    const ch = jsonStr[i];
+
+    if (!inString) {
+      if (ch === '"') {
+        inString = true;
+      }
+      out += ch;
+      i += 1;
+      continue;
+    }
+
+    // Inside a JSON string literal
+    if (ch === '"') {
+      inString = false;
+      out += ch;
+      i += 1;
+      continue;
+    }
+
+    if (ch === '\n') {
+      out += '\\n';
+      i += 1;
+      continue;
+    }
+    if (ch === '\r') {
+      out += '\\r';
+      i += 1;
+      continue;
+    }
+    if (ch === '\t') {
+      out += '\\t';
+      i += 1;
+      continue;
+    }
+
+    if (ch === '\\' && i + 1 < len) {
+      const next = jsonStr[i + 1];
+
+      // Already escaped backslash, quote, or slash -> preserve as-is
+      if (next === '\\' || next === '"' || next === '/') {
+        out += ch + next;
+        i += 2;
+        continue;
+      }
+
+      // Valid unicode escape \uXXXX
+      if (next === 'u' && i + 5 < len && /^[0-9a-fA-F]{4}$/.test(jsonStr.slice(i + 2, i + 6))) {
+        out += jsonStr.slice(i, i + 6);
+        i += 6;
+        continue;
+      }
+
+      // Ambiguous JSON escapes (\b, \f, \n, \r, \t):
+      // If followed by ASCII letters, it's almost certainly a LaTeX command like \frac, \theta, \beta, \rho, \neq, \times, \text
+      if (next === 'b' || next === 'f' || next === 'n' || next === 'r' || next === 't') {
+        const afterNext = i + 2 < len ? jsonStr[i + 2] : '';
+        if (/[a-zA-Z]/.test(afterNext)) {
+          out += '\\\\' + next;
+          i += 2;
+          continue;
+        }
+        out += ch + next;
+        i += 2;
+        continue;
+      }
+
+      // Any other escape like \alpha, \sin, \cdot, \ddot, \omega, \{, \} -> invalid in JSON, double-escape it
+      out += '\\\\' + next;
+      i += 2;
+      continue;
+    }
+
+    out += ch;
+    i += 1;
+  }
+
+  return out;
+}
+
+export function extractJsonObject(raw: string): Record<string, unknown> {
   const cleaned = raw.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
   const start = cleaned.indexOf('{');
   const end = cleaned.lastIndexOf('}');
   if (start === -1 || end === -1 || end <= start) {
     throw new Error('AI 响应中未找到有效 JSON');
   }
-  return JSON.parse(cleaned.slice(start, end + 1)) as Record<string, unknown>;
+  const slice = cleaned.slice(start, end + 1);
+  // Always repair LaTeX escapes first so \frac / \theta aren't silently corrupted into formfeed/tab
+  try {
+    return JSON.parse(repairJsonLatexEscapes(slice)) as Record<string, unknown>;
+  } catch {
+    return JSON.parse(slice) as Record<string, unknown>;
+  }
 }
 
-async function callLLM(prompt: string, settings: AppSettings): Promise<string> {
+/**
+ * Fetches available Gemini generateContent models for the user's API key,
+ * prioritizing active Flash models.
+ */
+export async function fetchAvailableGeminiModels(apiKey: string): Promise<string[]> {
+  const key = apiKey.trim();
+  if (!key) throw new Error('请先输入 Gemini API Key');
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`
+  );
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`获取模型列表失败 (${res.status}): ${errText.slice(0, 140)}`);
+  }
+  const data = (await res.json()) as {
+    models?: Array<{ name?: string; supportedGenerationMethods?: string[] }>;
+  };
+  const models = (data.models ?? [])
+    .filter(
+      (m) =>
+        typeof m.name === 'string' &&
+        Array.isArray(m.supportedGenerationMethods) &&
+        m.supportedGenerationMethods.includes('generateContent')
+    )
+    .map((m) => m.name!.replace(/^models\//, ''))
+    .filter(
+      (id) =>
+        id.includes('gemini') &&
+        !/embedding|imagen|veo|tts|audio|live|aqa|robotics|computer-use|image/i.test(id)
+    );
+
+  // Rank: prefer non-retired flash models (latest / higher version numbers first)
+  models.sort((a, b) => {
+    const score = (id: string) => {
+      let s = 0;
+      if (id === 'gemini-flash-latest') s += 1000;
+      if (id.includes('flash')) s += 200;
+      if (id.includes('2.5-flash') && !id.includes('lite')) s -= 150;
+      if (id.includes('lite')) s += 50;
+      const ver = id.match(/gemini-(\d+(?:\.\d+)?)/);
+      if (ver) s += parseFloat(ver[1]) * 30;
+      return s;
+    };
+    return score(b) - score(a);
+  });
+
+  return models;
+}
+
+async function callGeminiOnce(
+  model: string,
+  apiKey: string,
+  prompt: string
+): Promise<{ ok: true; text: string } | { ok: false; status: number; errText: string }> {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: 0.4,
+        responseMimeType: 'application/json',
+      },
+    }),
+  });
+  if (!res.ok) {
+    return { ok: false, status: res.status, errText: await res.text() };
+  }
+  const data = (await res.json()) as {
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+  };
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!text) {
+    return { ok: false, status: 500, errText: 'Gemini API 返回内容为空' };
+  }
+  return { ok: true, text };
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isTransientStatus(status: number): boolean {
+  return status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
+}
+
+function formatFriendlyApiError(providerLabel: string, status: number, errText: string): string {
+  if (status === 503) {
+    return `${providerLabel} 当前请求量过大暂时繁忙（503），已自动重试并尝试切换备用模型仍未成功，请稍后再试或在设置中切换其他模型`;
+  }
+  if (status === 429) {
+    return `${providerLabel} 触发频率或配额限制（429），请稍等片刻再试或更换模型`;
+  }
+  if (status === 401 || status === 403) {
+    return `${providerLabel} API Key 无效或无权限（${status}），请在右上角设置中检查 API Key`;
+  }
+  if (status === 404) {
+    return `${providerLabel} 所选模型不可用或已下线（404），请在设置中刷新并选择可用模型`;
+  }
+  try {
+    const parsed = JSON.parse(errText) as { error?: { message?: string } };
+    if (parsed.error?.message) {
+      return `${providerLabel} 请求失败 (${status}): ${parsed.error.message.slice(0, 160)}`;
+    }
+  } catch {
+    // Not JSON
+  }
+  return `${providerLabel} 请求失败 (${status}): ${errText.slice(0, 160)}`;
+}
+
+async function callLLM(
+  prompt: string,
+  settings: AppSettings,
+  systemPrompt = '你是一个严谨且温柔的费曼学习法 AI 听众，始终严格按要求输出合法 JSON。'
+): Promise<string> {
   if (!settings.apiKey.trim()) {
     throw new Error('未配置 API Key');
   }
 
   if (settings.provider === 'gemini') {
-    const model = settings.model || 'gemini-2.5-flash';
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(settings.apiKey.trim())}`;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.4,
-          responseMimeType: 'application/json',
-        },
-      }),
-    });
-    if (!res.ok) {
-      const errText = await res.text();
-      throw new Error(`Gemini API 请求失败 (${res.status}): ${errText.slice(0, 160)}`);
+    const apiKey = settings.apiKey.trim();
+    const preferredModel = (settings.model || 'gemini-flash-latest').trim();
+    const combinedPrompt = systemPrompt ? `${systemPrompt}\n\n${prompt}` : prompt;
+    let lastResult = await callGeminiOnce(preferredModel, apiKey, combinedPrompt);
+    if (lastResult.ok) return lastResult.text;
+
+    // 1. Brief retry on the same model for transient spikes (503 high demand / 429 / 5xx)
+    if (isTransientStatus(lastResult.status)) {
+      await sleep(800);
+      lastResult = await callGeminiOnce(preferredModel, apiKey, combinedPrompt);
+      if (lastResult.ok) return lastResult.text;
     }
-    const data = (await res.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-    };
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!text) throw new Error('Gemini API 返回内容为空');
-    return text;
+
+    // 2. Auto-recover from 404 (retired model) or 503/429/5xx (overloaded model) by trying fallback models
+    if (lastResult.status === 404 || isTransientStatus(lastResult.status)) {
+      const candidates: string[] = [];
+      const addCandidate = (m: string) => {
+        if (m && m !== preferredModel && !candidates.includes(m)) {
+          candidates.push(m);
+        }
+      };
+
+      try {
+        const discovered = await fetchAvailableGeminiModels(apiKey);
+        for (const m of discovered) {
+          addCandidate(m);
+        }
+      } catch {
+        // Ignore discovery errors and try curated fallback candidates
+      }
+
+      for (const fallback of [
+        'gemini-flash-latest',
+        'gemini-2.5-flash-lite',
+        'gemini-2.0-flash',
+        'gemini-2.0-flash-lite',
+      ]) {
+        addCandidate(fallback);
+      }
+
+      for (const fallbackModel of candidates.slice(0, 4)) {
+        const retry = await callGeminiOnce(fallbackModel, apiKey, combinedPrompt);
+        if (retry.ok) return retry.text;
+        lastResult = retry;
+      }
+    }
+
+    throw new Error(formatFriendlyApiError('Gemini API', lastResult.status, lastResult.errText));
   }
 
-  // OpenAI-compatible (OpenAI, DeepSeek, Moonshot, Qwen, Ollama, etc.)
-  const base = (settings.baseUrl || 'https://api.openai.com/v1').replace(/\/+$/, '');
-  const res = await fetch(`${base}/chat/completions`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${settings.apiKey.trim()}`,
-    },
-    body: JSON.stringify({
-      model: settings.model || 'gpt-4o-mini',
-      temperature: 0.4,
-      messages: [
-        { role: 'system', content: '你是一个严谨且温柔的费曼学习法 AI 听众，始终严格按要求输出合法 JSON。' },
-        { role: 'user', content: prompt },
-      ],
-    }),
-  });
+  // DeepSeek or OpenAI-compatible (OpenAI, DeepSeek, Moonshot, Qwen, Ollama, etc.)
+  const isDeepSeek = settings.provider === 'deepseek';
+  const defaultBase = isDeepSeek ? 'https://api.deepseek.com/v1' : 'https://api.openai.com/v1';
+  const defaultModel = isDeepSeek ? 'deepseek-flash' : 'gpt-4o-mini';
+  const base = (settings.baseUrl || defaultBase).replace(/\/+$/, '');
+  const modelName = (settings.model || defaultModel).trim();
+  const isReasoner = modelName.includes('reasoner');
+
+  const payload: Record<string, unknown> = {
+    model: modelName,
+    messages: [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: prompt },
+    ],
+  };
+  if (!isReasoner) {
+    payload.temperature = 0.4;
+  }
+
+  const doOpenAIRequest = () =>
+    fetch(`${base}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${settings.apiKey.trim()}`,
+      },
+      body: JSON.stringify(payload),
+    });
+
+  let res = await doOpenAIRequest();
+  if (!res.ok && isTransientStatus(res.status)) {
+    await sleep(800);
+    res = await doOpenAIRequest();
+  }
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`LLM API 请求失败 (${res.status}): ${errText.slice(0, 160)}`);
+    throw new Error(formatFriendlyApiError(isDeepSeek ? 'DeepSeek API' : 'LLM API', res.status, errText));
   }
   const data = (await res.json()) as {
     choices?: Array<{ message?: { content?: string } }>;
   };
   const text = data.choices?.[0]?.message?.content;
-  if (!text) throw new Error('LLM API 返回内容为空');
+  if (!text) throw new Error(`${isDeepSeek ? 'DeepSeek' : 'LLM'} API 返回内容为空`);
   return text;
 }
 
@@ -459,4 +738,228 @@ ${topicOrNotes}
     modelAnswer: typeof q.modelAnswer === 'string' ? q.modelAnswer : '',
     analogy: typeof q.analogy === 'string' ? q.analogy : undefined,
   }));
+}
+
+export interface DynamicsChapterOption {
+  id: string;
+  label: string;
+  focus: string;
+}
+
+export const DYNAMICS_CHAPTERS: DynamicsChapterOption[] = [
+  { id: 'random', label: '全篇随机（第9–17章）', focus: '从理论力学动力学第9章至第17章中任选一个期末高频压轴考点出综合大题' },
+  { id: 'ch9', label: '第9章 质点动力学 / 非惯性系', focus: '自然轴系变力积分，或转动非惯性系中的牵连惯性力与科氏惯性力' },
+  { id: 'ch10', label: '第10章 动量与质心运动定理', focus: '无水平外力多体系统的质心运动守恒位移，或偏心旋转机械的支座动反力与跳离临界条件' },
+  { id: 'ch11', label: '第11章 动量矩与刚体平面运动', focus: '平行移轴定理、刚体定轴转动铰链反力、或粗糙斜面/平面纯滚动与临界打滑条件' },
+  { id: 'ch12', label: '第12章 动能定理与综合大题', focus: '滚轮+滑轮+重物多刚体单自由度系统：用动能定理求速度、功率方程求导求加速度、再隔离求摩擦力/内力' },
+  { id: 'ch13', label: '第13章 碰撞与碰撞中心', focus: '刚体定轴转动或平面运动碰撞：动量矩守恒、恢复因数、铰链碰撞冲量与碰撞中心计算' },
+  { id: 'ch14', label: '第14章 达朗贝尔原理（动静法）', focus: '剪断绳/杆瞬时加速度与内力、双杆/多体动静法、动静法+动能定理联立、或定轴转动轴承动约束力' },
+  { id: 'ch15', label: '第15章 虚位移原理与稳定性', focus: '多杆机构用虚位移原理求静平衡力/内力，或带弹簧重力系统的势能驻值与平衡稳定性临界刚度' },
+  { id: 'ch16', label: '第16章 拉格朗日方程与初积分', focus: '两自由度完整系统（如小车单摆、楔块滑块/滚轮、双摆）建立拉格朗日方程、非有势广义力及循环/能量初积分' },
+  { id: 'ch17', label: '第17章 线性振动与两自由度', focus: '单自由度微幅自由振动固有频率与临界阻尼、隔振条件、或两自由度无阻尼自由振动主频率/主振型/动力吸振器' },
+];
+
+function sanitizeSvg(raw: unknown): string | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const trimmed = raw.trim();
+  const start = trimmed.indexOf('<svg');
+  const end = trimmed.lastIndexOf('</svg>');
+  if (start === -1 || end === -1 || end <= start) return undefined;
+  let svg = trimmed.slice(start, end + 6);
+  // Strip any script tags or inline event handlers for safety
+  svg = svg
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*')/gi, '')
+    .replace(/javascript:/gi, '');
+  return svg;
+}
+
+/**
+ * Dynamically generates a brand-new, exam-grade comprehensive problem for ANY
+ * course deck (loaded from decks/*.json or custom decks) via the configured LLM.
+ */
+export async function generateComprehensiveProblem(
+  deck: Deck,
+  chapterId: string,
+  difficulty: 'medium' | 'hard',
+  settings: AppSettings
+): Promise<Question> {
+  if (settings.provider === 'local' || !settings.apiKey.trim()) {
+    throw new Error('请先在右上角「设置」中配置 Google Gemini 或 OpenAI 兼容 API Key，再使用 AI 现出大题功能！');
+  }
+
+  const chapters =
+    deck.chapters && deck.chapters.length > 0
+      ? deck.chapters
+      : [
+          {
+            id: 'random',
+            label: '全课程核心考点随机',
+            focus: `围绕「${deck.title}（${deck.category}）」的核心知识点与期末高频题型出综合大题`,
+          },
+        ];
+  const chapter = chapters.find((c) => c.id === chapterId) ?? chapters[0];
+
+  const existingTitles = deck.questions
+    .slice(0, 12)
+    .map((q, i) => `${i + 1}. ${q.title}`)
+    .join('\n');
+
+  const diffText =
+    difficulty === 'hard'
+      ? '期末压轴/拔高综合难度（多知识点耦合、多步骤推导或综合计算）'
+      : '大学期末考试标准综合大题难度（2~3 个小问，有明确计算、推导或综合分析目标）';
+
+  const subjectContext = deck.subjectGuide
+    ? deck.subjectGuide
+    : `学科：${deck.category}；题库：${deck.title}；简介：${deck.description}`;
+
+  const prompt = `你是一位经验丰富的大学课程命题教授。请根据下面这门课程的背景，现编一道**全新的、举一反三式的综合大题**，用于“费曼讲题法”训练。
+
+【课程背景】${subjectContext}
+【命题章节/范围】${chapter.label} — ${chapter.focus}
+【难度要求】${diffText}
+${existingTitles ? `【题库中已有的题目（请务必避开原题，做同类型举一反三新变式！）】\n${existingTitles}\n` : ''}
+【出题铁律】
+1. **严格举一反三、禁止照搬已有原题**：保留核心考点和方法，但更换具体情境、参数、结构或设问角度！
+2. 必须是**具体的综合计算/推导/案例分析大题**（含清晰已知条件与 2~3 个小问），推导与最终答案必须 100% 严谨正确。
+3. **公式排版规范（杜绝乱码！）**：所有数学公式和物理/专业符号必须用标准 LaTeX \`$...$\` 包裹（例如 \`$m_1$\`、\`$\\frac{1}{2}mR^2$\`、\`$\\ddot{\\theta}$\`），绝不要使用容易乱码的 Unicode 组合字符。注意在 JSON 字符串中反斜杠必须双写（如 \`\\\\frac{1}{2}\`、\`\\\\theta\`）。
+4. **附带清晰简洁的矢量示意图（\`diagramSvg\`）**：
+   - 输出合法自包含的 \`<svg viewBox="0 0 260 140" width="260" height="140" xmlns="http://www.w3.org/2000/svg">...</svg>\`；
+   - 画出题中的核心示意图（如力学结构、电路/信号框图、几何图形、数据流/状态图等），配色清爽（深蓝 #1e3a8a、红 #dc2626、青 #0f766e、灰 #334155），不要有文字遮挡。
+5. \`keyPoints\` 按解题顺序拆成 **3~4 个关键步骤**，\`modelAnswer\` 给出**完整、具体、清晰的逐步骤标准解答**，方便用户结束讲解或放弃后彻底看懂！
+
+严格输出单个 JSON 对象（不要输出 JSON 以外的多余文字）：
+{
+  "title": "【章节·题型】简短响亮的题目名称",
+  "prompt": "完整的综合大题题干（含已知条件与 2~3 个小问，公式用 $...$）+ 引导学习者按步骤口述的一句话",
+  "difficulty": "${difficulty}",
+  "tags": ["综合计算", "举一反三", "AI现出大题", "${chapter.label.split(' ')[0]}"],
+  "diagramSvg": "<svg viewBox=\\"0 0 260 140\\" width=\\"260\\" height=\\"140\\" xmlns=\\"http://www.w3.org/2000/svg\\">...</svg>",
+  "hint": "卡壳时的破题提示（指出该选什么定理/方法、注意什么关键条件）",
+  "keyPoints": [
+    {
+      "label": "步骤1标题",
+      "explanation": "该步骤的详细推导、核心方程（用 $...$）与关键理由",
+      "keywords": ["关键词1", "关键词2", "关键词3", "关键词4"],
+      "pitfall": "这一步最容易踩的期末考场大坑"
+    }
+  ],
+  "modelAnswer": "完整、具体、清晰的分步标准解答（第一步...第二步...第三步...最终答案，公式用 $...$）",
+  "analogy": "一句帮助直觉理解本质的通俗比喻或考场验算技巧"
+}`;
+
+  const raw = await callLLM(prompt, settings);
+  const parsed = extractJsonObject(raw);
+  const now = Date.now();
+
+  const keyPoints = Array.isArray(parsed.keyPoints)
+    ? parsed.keyPoints.map((kp: Record<string, unknown>, kIdx: number) => ({
+        id: `ai-calc-kp-${now}-${kIdx}`,
+        label: typeof kp.label === 'string' ? kp.label : `解题步骤 ${kIdx + 1}`,
+        explanation: typeof kp.explanation === 'string' ? kp.explanation : '',
+        keywords: Array.isArray(kp.keywords)
+          ? kp.keywords.filter((w): w is string => typeof w === 'string')
+          : [],
+        pitfall: typeof kp.pitfall === 'string' ? kp.pitfall : undefined,
+      }))
+    : [];
+
+  return {
+    id: `ai-calc-${now}`,
+    title: typeof parsed.title === 'string' ? parsed.title : `【${chapter.label}】${deck.title} 综合大题`,
+    prompt: typeof parsed.prompt === 'string' ? parsed.prompt : '请按步骤口述这道综合大题的解题思路与推导。',
+    difficulty: parsed.difficulty === 'easy' || parsed.difficulty === 'hard' ? parsed.difficulty : difficulty,
+    tags: Array.isArray(parsed.tags)
+      ? parsed.tags.filter((t): t is string => typeof t === 'string')
+      : ['综合计算', '举一反三', 'AI现出大题'],
+    diagramSvg: sanitizeSvg(parsed.diagramSvg),
+    hint: typeof parsed.hint === 'string' ? parsed.hint : undefined,
+    keyPoints:
+      keyPoints.length > 0
+        ? keyPoints
+        : [
+            {
+              id: `ai-calc-kp-${now}-0`,
+              label: '核心方法选择与推导求解',
+              explanation: typeof parsed.modelAnswer === 'string' ? parsed.modelAnswer : '写出核心推导过程并求解。',
+              keywords: ['方法', '方程', '条件', '结论'],
+            },
+          ],
+    modelAnswer: typeof parsed.modelAnswer === 'string' ? parsed.modelAnswer : '',
+    analogy: typeof parsed.analogy === 'string' ? parsed.analogy : undefined,
+  };
+}
+
+const VALID_SCOPES: AnalysisScope[] = ['system', 'isolated', 'kinematics', 'energy', 'math'];
+const VALID_COLORS: ForceColorKind[] = [
+  'gravity',
+  'normal',
+  'tension',
+  'friction',
+  'inertia',
+  'external',
+  'motion',
+];
+
+/**
+ * Generates a rich, step-by-step illustrated walkthrough with dedicated per-step
+ * Free-Body Diagrams (SVG) tailored to whichever body (whole system vs. isolated
+ * pulley/cylinder/block) is being analyzed in that exact step.
+ */
+export async function generateDetailedSolution(
+  question: Question,
+  settings: AppSettings
+): Promise<SolutionStep[]> {
+  if (settings.provider === 'local' || !settings.apiKey.trim()) {
+    throw new Error('请先在右上角「设置」中配置 DeepSeek / Gemini 或 OpenAI 兼容 API Key，再使用 AI 生成分步受力图详解。');
+  }
+
+  const userPrompt = buildDetailedSolutionUserPrompt(question);
+  const raw = await callLLM(userPrompt, settings, MECHANICS_SOLUTION_SYSTEM_GUIDE);
+  const parsed = extractJsonObject(raw);
+  const rawSteps = Array.isArray(parsed.steps) ? parsed.steps : [];
+  if (rawSteps.length === 0) {
+    throw new Error('AI 未返回有效的分步详解，请稍后重试。');
+  }
+
+  const now = Date.now();
+  return rawSteps.map((s: Record<string, unknown>, idx: number): SolutionStep => {
+    const scope =
+      typeof s.scope === 'string' && VALID_SCOPES.includes(s.scope as AnalysisScope)
+        ? (s.scope as AnalysisScope)
+        : 'math';
+
+    const forceLegend = Array.isArray(s.forceLegend)
+      ? s.forceLegend
+          .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+          .map((item) => ({
+            symbol: typeof item.symbol === 'string' ? item.symbol : '',
+            meaning: typeof item.meaning === 'string' ? item.meaning : '',
+            color:
+              typeof item.color === 'string' && VALID_COLORS.includes(item.color as ForceColorKind)
+                ? (item.color as ForceColorKind)
+                : 'external',
+          }))
+          .filter((item) => item.symbol || item.meaning)
+      : undefined;
+
+    // Prefer deterministic textbook SVG compiler from fbdSpec; fall back to sanitized raw SVG if provided
+    const compiledSvg = parseAndRenderFbdSpec(s.fbdSpec) ?? sanitizeSvg(s.fbdSvg);
+
+    return {
+      id: `ai-step-${now}-${idx}`,
+      title: typeof s.title === 'string' && s.title ? s.title : `第 ${idx + 1} 步`,
+      scope,
+      targetObject: typeof s.targetObject === 'string' && s.targetObject ? s.targetObject : '分析对象',
+      intuition: typeof s.intuition === 'string' ? s.intuition : '',
+      derivation: typeof s.derivation === 'string' ? s.derivation : '',
+      keyEquations: Array.isArray(s.keyEquations)
+        ? s.keyEquations.filter((e): e is string => typeof e === 'string' && e.trim().length > 0)
+        : undefined,
+      forceLegend: forceLegend && forceLegend.length > 0 ? forceLegend : undefined,
+      fbdSvg: compiledSvg,
+      pitfall: typeof s.pitfall === 'string' && s.pitfall.trim() ? s.pitfall.trim() : undefined,
+    };
+  });
 }
