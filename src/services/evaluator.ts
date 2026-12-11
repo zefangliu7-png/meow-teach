@@ -987,3 +987,160 @@ export async function generateDetailedSolution(
     };
   });
 }
+
+/**
+ * Generates structured Feynman teach-back questions directly from uploaded images
+ * (photos of textbook pages, handwritten notes, PPT slides, or WeChat screenshots)
+ * using Gemini Vision or OpenAI Vision. Automatically reuses the user's saved Gemini
+ * key even if DeepSeek is currently selected as the primary text provider!
+ */
+export async function generateQuestionsFromImages(
+  images: Array<{ dataUrl: string; mimeType: string; name: string }>,
+  extraNotes: string,
+  count: number,
+  settings: AppSettings
+): Promise<Question[]> {
+  if (images.length === 0) {
+    throw new Error('请先上传至少一张图片');
+  }
+
+  const geminiKey =
+    settings.provider === 'gemini'
+      ? settings.apiKey.trim()
+      : settings.profiles?.gemini?.apiKey?.trim() || '';
+  const geminiModel =
+    settings.provider === 'gemini'
+      ? settings.model || 'gemini-flash-latest'
+      : settings.profiles?.gemini?.model || 'gemini-flash-latest';
+
+  const openaiKey =
+    settings.provider === 'openai'
+      ? settings.apiKey.trim()
+      : settings.profiles?.openai?.apiKey?.trim() || '';
+  const openaiBase = (
+    settings.provider === 'openai'
+      ? settings.baseUrl
+      : settings.profiles?.openai?.baseUrl || 'https://api.openai.com/v1'
+  ).replace(/\/+$/, '');
+  const openaiModel =
+    settings.provider === 'openai'
+      ? settings.model || 'gpt-4o-mini'
+      : settings.profiles?.openai?.model || 'gpt-4o-mini';
+
+  const promptText = `你是一位擅长把课本照片、PPT 截图和手写笔记转化为高质量“费曼讲题任务”的大学金牌导师。
+请仔细识别图片中的题目、公式、图表或知识点${extraNotes.trim() ? `（用户补充说明：${extraNotes.trim()}）` : ''}，生成 ${count} 道适合学习者口述讲解的题目。
+
+要求：
+1. 所有数学/物理公式一律使用标准 LaTeX \`$...$\` 包裹（JSON 中反斜杠双写，如 \`\\\\frac{1}{2}\`、\`\\\\theta\`）。
+2. 每道题包含 3 个核心要点（\`keyPoints\`）、完整分步标准解答（\`modelAnswer\`）和易错提醒（\`pitfall\`）。
+
+严格输出单个 JSON 对象：
+{
+  "questions": [
+    {
+      "title": "简短清晰的问题标题",
+      "prompt": "完整的题目情境与设问（公式用 $...$）",
+      "difficulty": "easy | medium | hard",
+      "tags": ["图片识题", "标签2"],
+      "hint": "卡壳提示",
+      "keyPoints": [
+        {
+          "label": "核心要点标题",
+          "explanation": "清晰详细的推导或白话解释",
+          "keywords": ["关键词1", "关键词2", "关键词3"],
+          "pitfall": "易错点"
+        }
+      ],
+      "modelAnswer": "完整规范的分步解答",
+      "analogy": "直觉类比或验算技巧"
+    }
+  ]
+}`;
+
+  let rawText = '';
+
+  if (geminiKey) {
+    const parts: Array<Record<string, unknown>> = [{ text: promptText }];
+    for (const img of images.slice(0, 6)) {
+      const base64 = img.dataUrl.includes(',') ? img.dataUrl.split(',')[1] : img.dataUrl;
+      parts.push({
+        inlineData: {
+          mimeType: img.mimeType || 'image/jpeg',
+          data: base64,
+        },
+      });
+    }
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts }],
+        generationConfig: { temperature: 0.35, responseMimeType: 'application/json' },
+      }),
+    });
+    if (!res.ok) {
+      throw new Error(formatFriendlyApiError('Gemini Vision', res.status, await res.text()));
+    }
+    const data = (await res.json()) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    };
+    rawText = data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+  } else if (openaiKey) {
+    const content: Array<Record<string, unknown>> = [{ type: 'text', text: promptText }];
+    for (const img of images.slice(0, 6)) {
+      content.push({ type: 'image_url', image_url: { url: img.dataUrl } });
+    }
+    const res = await fetch(`${openaiBase}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${openaiKey}`,
+      },
+      body: JSON.stringify({
+        model: openaiModel,
+        temperature: 0.35,
+        messages: [{ role: 'user', content }],
+      }),
+    });
+    if (!res.ok) {
+      throw new Error(formatFriendlyApiError('Vision API', res.status, await res.text()));
+    }
+    const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
+    rawText = data.choices?.[0]?.message?.content ?? '';
+  } else {
+    throw new Error(
+      '图片识题需要多模态视觉模型：请在右上角「设置」中为 Google Gemini（或 OpenAI）填入 API Key，之后即使日常切在 DeepSeek 上也能自动调用视觉识题！'
+    );
+  }
+
+  const parsed = extractJsonObject(rawText);
+  const list = Array.isArray(parsed.questions) ? parsed.questions : [];
+  if (list.length === 0) {
+    throw new Error('未能从图片中识别出有效题目，请确保图片清晰后重试。');
+  }
+  const now = Date.now();
+  return list.map((q: Record<string, unknown>, idx: number) => ({
+    id: `ai-img-${now}-${idx}`,
+    title: typeof q.title === 'string' ? q.title : `图片识题 ${idx + 1}`,
+    prompt: typeof q.prompt === 'string' ? q.prompt : '请用自己的话讲清楚这道题的解法。',
+    difficulty: q.difficulty === 'easy' || q.difficulty === 'hard' ? q.difficulty : 'medium',
+    tags: Array.isArray(q.tags)
+      ? q.tags.filter((t): t is string => typeof t === 'string')
+      : ['图片识题'],
+    hint: typeof q.hint === 'string' ? q.hint : undefined,
+    keyPoints: Array.isArray(q.keyPoints)
+      ? q.keyPoints.map((kp: Record<string, unknown>, kIdx: number) => ({
+          id: `ai-img-kp-${now}-${idx}-${kIdx}`,
+          label: typeof kp.label === 'string' ? kp.label : `要点 ${kIdx + 1}`,
+          explanation: typeof kp.explanation === 'string' ? kp.explanation : '',
+          keywords: Array.isArray(kp.keywords)
+            ? kp.keywords.filter((w): w is string => typeof w === 'string')
+            : [],
+          pitfall: typeof kp.pitfall === 'string' ? kp.pitfall : undefined,
+        }))
+      : [],
+    modelAnswer: typeof q.modelAnswer === 'string' ? q.modelAnswer : '',
+    analogy: typeof q.analogy === 'string' ? q.analogy : undefined,
+  }));
+}
