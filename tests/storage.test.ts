@@ -57,6 +57,41 @@ describe('auth & per-account isolated storage', () => {
     expect(badLogin.ok).toBe(false);
   });
 
+  it('migrates legacy decks and Google Gemini API key back to MargarineL while keeping new accounts empty', () => {
+    localStorage.setItem(
+      'meowteach_settings_v1',
+      JSON.stringify({
+        provider: 'gemini',
+        apiKey: 'legacy-google-gemini-key',
+        model: 'gemini-flash-latest',
+      })
+    );
+    localStorage.setItem(
+      'meowteach_decks_v1',
+      JSON.stringify([
+        {
+          id: 'my-old-deck',
+          title: '我原来的题库',
+          description: '',
+          category: '力学',
+          icon: 'Atom',
+          color: 'amber',
+          createdAt: 1000,
+          questions: [],
+        },
+      ])
+    );
+
+    const ownerDecks = loadDecks('MargarineL');
+    expect(ownerDecks.some((d) => d.id === 'my-old-deck')).toBe(true);
+    const ownerSettings = loadSettings('MargarineL');
+    expect(ownerSettings.profiles?.gemini?.apiKey).toBe('legacy-google-gemini-key');
+
+    // Other brand-new accounts still start with 0 decks and no leaked keys
+    expect(loadDecks('FreshUser')).toEqual([]);
+    expect(loadSettings('FreshUser').profiles?.gemini?.apiKey).toBe('');
+  });
+
   it('persists and loads settings cleanly', () => {
     saveSettings({ ...DEFAULT_SETTINGS, strictness: 'strict', questionsPerRound: 5 }, 'Alice');
     const loaded = loadSettings('Alice');
