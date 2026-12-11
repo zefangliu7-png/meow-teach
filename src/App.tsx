@@ -54,6 +54,7 @@ import { ReviewView } from './components/ReviewView';
 import { HistoryView } from './components/HistoryView';
 import { DeckEditorModal } from './components/DeckEditorModal';
 import { SettingsModal } from './components/SettingsModal';
+import { APP_VERSION } from './version';
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState<string | null>(() => getCurrentUsername());
@@ -397,7 +398,7 @@ export default function App() {
       {/* Top Navigation */}
       <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#0E0F12]/95 backdrop-blur-xs border-b border-zinc-200 dark:border-zinc-800">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setActiveTab('home')}
@@ -406,6 +407,13 @@ export default function App() {
               <GraduationCap className="w-5 h-5" strokeWidth={1.75} />
               <span className="text-sm font-semibold tracking-tight">喵讲堂</span>
             </button>
+            <span
+              className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-mono font-medium tracking-tight text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-700/80 select-none shrink-0"
+              title={`当前版本 ${APP_VERSION}`}
+              data-testid="app-version"
+            >
+              {APP_VERSION}
+            </span>
 
             {/* Quick AI Engine Switcher (Gemini / DeepSeek / 离线) */}
             <div className="hidden md:inline-flex items-center rounded-lg border border-zinc-200 dark:border-zinc-800 p-0.5 bg-zinc-50 dark:bg-zinc-900 text-[11px]">
