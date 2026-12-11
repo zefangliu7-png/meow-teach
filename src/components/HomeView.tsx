@@ -26,6 +26,8 @@ interface HomeViewProps {
   onStartGeneratedProblem: (deckId: string, question: Question) => void;
   onStartMistakeRound: () => void;
   onOpenNewDeck: () => void;
+  onImportSampleDeck?: () => void;
+  hasSampleDeckAvailable?: boolean;
   onDeleteDeck: (deckId: string) => void;
   onOpenSettings: () => void;
 }
@@ -53,6 +55,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onStartGeneratedProblem,
   onStartMistakeRound,
   onOpenNewDeck,
+  onImportSampleDeck,
+  hasSampleDeckAvailable = false,
   onDeleteDeck,
   onOpenSettings,
 }) => {
@@ -163,8 +167,45 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </section>
       )}
 
+      {/* Empty State when account has no decks yet */}
+      {decks.length === 0 && (
+        <section className="rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-900/30 px-6 py-14 text-center space-y-5">
+          <div className="space-y-2 max-w-md mx-auto">
+            <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+              当前账号还没有题库
+            </h2>
+            <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+              初始账号默认没有任何题库。你可以新建自定义题库、粘贴笔记让 AI 出题，或导入 JSON；所有题库、错题与 API 密钥均与当前账号独立绑定。
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={onOpenNewDeck}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-90 transition-opacity cursor-pointer"
+            >
+              <Plus className="w-4 h-4" strokeWidth={1.75} />
+              新建 / 导入题库
+            </button>
+
+            {hasSampleDeckAvailable && onImportSampleDeck && (
+              <button
+                type="button"
+                onClick={onImportSampleDeck}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-900 transition-colors cursor-pointer"
+              >
+                <BookOpen className="w-4 h-4" strokeWidth={1.75} />
+                导入示例：理论力学大题库
+              </button>
+            )}
+          </div>
+        </section>
+      )}
+
       {/* On-Demand Problem Generator Toolbar */}
-      <section className="space-y-3">
+      {decks.length > 0 && (
+        <section className="space-y-3">
         <div className="flex items-baseline justify-between">
           <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
             按章节现出综合大题
@@ -272,8 +313,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
         )}
       </section>
+      )}
 
       {/* Deck List */}
+      {decks.length > 0 && (
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-baseline gap-3">
@@ -395,6 +438,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           })}
         </div>
       </section>
+      )}
     </div>
   );
 };

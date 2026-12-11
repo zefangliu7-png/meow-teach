@@ -53,69 +53,70 @@ function safeParse<T>(raw: string | null, fallback: T): T {
 
 const REMOVED_LEGACY_DECK_IDS = new Set(['deck-mechanics', 'deck-cs', 'deck-math']);
 
-export function loadDecks(): Deck[] {
-  if (typeof localStorage === 'undefined') return DEFAULT_DECKS;
-  const saved = safeParse<Deck[] | null>(localStorage.getItem(KEYS.DECKS), null);
-  if (!saved || saved.length === 0) {
-    return DEFAULT_DECKS;
-  }
-  const builtInMap = new Map(DEFAULT_DECKS.map((d) => [d.id, d]));
-
-  // Remove legacy preset demo decks and sync updated local-folder decks while preserving AI-generated questions
-  const syncedSaved = saved
-    .filter((deck) => !REMOVED_LEGACY_DECK_IDS.has(deck.id))
-    .map((deck) => {
-      const latestBuiltIn = builtInMap.get(deck.id);
-      if (!latestBuiltIn) return deck;
-      const latestIds = new Set(latestBuiltIn.questions.map((q) => q.id));
-      const userGenerated = deck.questions.filter(
-        (q) => q.id.startsWith('ai-calc-') && !latestIds.has(q.id)
-      );
-      return {
-        ...latestBuiltIn,
-        questions: [...userGenerated, ...latestBuiltIn.questions],
-      };
-    });
-
-  // Ensure any new local-folder decks are merged at the front
-  const savedIds = new Set(syncedSaved.map((d) => d.id));
-  const missingBuiltIns = DEFAULT_DECKS.filter((d) => !savedIds.has(d.id));
-  return [...missingBuiltIns, ...syncedSaved];
+function scopedKey(baseKey: string, accountId?: string): string {
+  const id = accountId?.trim().toLowerCase();
+  return id ? `meowteach_u_${encodeURIComponent(id)}_${baseKey}` : baseKey;
 }
 
-export function saveDecks(decks: Deck[]): void {
-  if (typeof localStorage === 'undefined') return;
-  localStorage.setItem(KEYS.DECKS, JSON.stringify(decks));
-}
-
-export function loadReports(): RoundReport[] {
+/**
+ * Loads decks scoped strictly to the given account.
+ * New accounts intentionally start with 0 decks (empty array).
+ */
+export function loadDecks(accountId?: string): Deck[] {
   if (typeof localStorage === 'undefined') return [];
-  const saved = safeParse<RoundReport[]>(localStorage.getItem(KEYS.REPORTS), []);
+  const key = scopedKey(KEYS.DECKS, accountId);
+  const saved = safeParse<Deck[] | null>(localStorage.getItem(key), null);
+  if (!saved || !Array.isArray(saved)) {
+    return [];
+  }
+  return saved.filter((deck) => !REMOVED_LEGACY_DECK_IDS.has(deck.id));
+}
+
+export function saveDecks(decks: Deck[], accountId?: string): void {
+  if (typeof localStorage === 'undefined') return;
+  localStorage.setItem(scopedKey(KEYS.DECKS, accountId), JSON.stringify(decks));
+}
+
+export function loadReports(accountId?: string): RoundReport[] {
+  if (typeof localStorage === 'undefined') return [];
+  const saved = safeParse<RoundReport[]>(
+    localStorage.getItem(scopedKey(KEYS.REPORTS, accountId)),
+    []
+  );
   return saved.sort((a, b) => b.completedAt - a.completedAt);
 }
 
-export function saveReport(report: RoundReport): RoundReport[] {
-  const existing = loadReports().filter((r) => r.id !== report.id);
+export function saveReport(report: RoundReport, accountId?: string): RoundReport[] {
+  const existing = loadReports(accountId).filter((r) => r.id !== report.id);
   const updated = [report, ...existing].slice(0, 100);
   if (typeof localStorage !== 'undefined') {
-    localStorage.setItem(KEYS.REPORTS, JSON.stringify(updated));
+    localStorage.setItem(scopedKey(KEYS.REPORTS, accountId), JSON.stringify(updated));
   }
   return updated;
 }
 
-export function deleteReport(reportId: string): RoundReport[] {
-  const updated = loadReports().filter((r) => r.id !== reportId);
+export function deleteReport(reportId: string, accountId?: string): RoundReport[] {
+  const updated = loadReports(accountId).filter((r) => r.id !== reportId);
   if (typeof localStorage !== 'undefined') {
-    localStorage.setItem(KEYS.REPORTS, JSON.stringify(updated));
+    localStorage.setItem(scopedKey(KEYS.REPORTS, accountId), JSON.stringify(updated));
   }
   return updated;
 }
 
-export function loadSettings(): AppSettings {
+export function loadSettings(accountId?: string): AppSettings {
   if (typeof localStorage === 'undefined') return DEFAULT_SETTINGS;
-  const saved = safeParse<Partial<AppSettings>>(localStorage.getItem(KEYS.SETTINGS), {});
-  const mergedProfiles = {
+  const key = scopedKey(KEYS.SETTINGS, accountId);
+  const saved = safeParse<Partial<AppSettings>>(localStorage.getItem(key), {});
+  const isOwnerAccount = !accountId || accountId.trim().toLowerCase() === 'margarinel';
+  const baseProfiles = {
     ...DEFAULT_PROVIDER_PROFILES,
+    deepseek: {
+      ...DEFAULT_PROVIDER_PROFILES.deepseek,
+      apiKey: isOwnerAccount ? ENV_DEEPSEEK_KEY : '',
+    },
+  };
+  const mergedProfiles = {
+    ...baseProfiles,
     ...(saved.profiles ?? {}),
   };
   // Migrate active provider's key/model into its profile if missing
@@ -124,15 +125,15 @@ export function loadSettings(): AppSettings {
     if (!existing?.apiKey) {
       mergedProfiles[saved.provider] = {
         apiKey: saved.apiKey,
-        baseUrl: saved.baseUrl ?? DEFAULT_PROVIDER_PROFILES[saved.provider].baseUrl,
-        model: saved.model ?? DEFAULT_PROVIDER_PROFILES[saved.provider].model,
+        baseUrl: saved.baseUrl ?? baseProfiles[saved.provider].baseUrl,
+        model: saved.model ?? baseProfiles[saved.provider].model,
       };
     }
   }
-  // Auto-fill local .env.local DeepSeek API key and upgrade legacy deepseek-chat default to deepseek-flash (V4.1-Flash)
-  if (ENV_DEEPSEEK_KEY && !mergedProfiles.deepseek?.apiKey?.trim()) {
+  // Auto-fill local .env.local DeepSeek API key for owner account and upgrade legacy deepseek-chat default
+  if (isOwnerAccount && ENV_DEEPSEEK_KEY && !mergedProfiles.deepseek?.apiKey?.trim()) {
     mergedProfiles.deepseek = {
-      ...DEFAULT_PROVIDER_PROFILES.deepseek,
+      ...baseProfiles.deepseek,
       ...(mergedProfiles.deepseek ?? {}),
       apiKey: ENV_DEEPSEEK_KEY,
     };
@@ -141,7 +142,16 @@ export function loadSettings(): AppSettings {
     mergedProfiles.deepseek = { ...mergedProfiles.deepseek, model: 'deepseek-flash' };
   }
 
-  const nextSettings: AppSettings = { ...DEFAULT_SETTINGS, ...saved, profiles: mergedProfiles };
+  const fallbackProvider: AppSettings['provider'] =
+    isOwnerAccount && ENV_DEEPSEEK_KEY ? 'deepseek' : 'local';
+
+  const nextSettings: AppSettings = {
+    ...DEFAULT_SETTINGS,
+    provider: fallbackProvider,
+    apiKey: isOwnerAccount ? ENV_DEEPSEEK_KEY : '',
+    ...saved,
+    profiles: mergedProfiles,
+  };
   if (nextSettings.provider === 'deepseek') {
     if (!nextSettings.apiKey?.trim() && mergedProfiles.deepseek?.apiKey) {
       nextSettings.apiKey = mergedProfiles.deepseek.apiKey;
@@ -153,7 +163,7 @@ export function loadSettings(): AppSettings {
   return nextSettings;
 }
 
-export function saveSettings(settings: AppSettings): void {
+export function saveSettings(settings: AppSettings, accountId?: string): void {
   if (typeof localStorage === 'undefined') return;
   const nextProfiles = {
     ...DEFAULT_PROVIDER_PROFILES,
@@ -167,7 +177,7 @@ export function saveSettings(settings: AppSettings): void {
     };
   }
   localStorage.setItem(
-    KEYS.SETTINGS,
+    scopedKey(KEYS.SETTINGS, accountId),
     JSON.stringify({ ...settings, profiles: nextProfiles })
   );
 }
@@ -205,29 +215,32 @@ export function switchProviderProfile(
   };
 }
 
-export function loadTotalStudySec(): number {
+export function loadTotalStudySec(accountId?: string): number {
   if (typeof localStorage === 'undefined') return 0;
-  const raw = localStorage.getItem(KEYS.STUDY_TOTAL_SEC);
+  const raw = localStorage.getItem(scopedKey(KEYS.STUDY_TOTAL_SEC, accountId));
   const parsed = raw ? Number(raw) : 0;
   return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : 0;
 }
 
-export function addStudySessionSec(sessionSec: number): number {
+export function addStudySessionSec(sessionSec: number, accountId?: string): number {
   const safeAdd = Math.max(0, Math.floor(sessionSec));
-  const nextTotal = loadTotalStudySec() + safeAdd;
+  const nextTotal = loadTotalStudySec(accountId) + safeAdd;
   if (typeof localStorage !== 'undefined') {
-    localStorage.setItem(KEYS.STUDY_TOTAL_SEC, String(nextTotal));
+    localStorage.setItem(scopedKey(KEYS.STUDY_TOTAL_SEC, accountId), String(nextTotal));
   }
   return nextTotal;
 }
 
-export function loadMistakes(): MistakeItem[] {
+export function loadMistakes(accountId?: string): MistakeItem[] {
   if (typeof localStorage === 'undefined') return [];
-  return safeParse<MistakeItem[]>(localStorage.getItem(KEYS.MISTAKES), []);
+  return safeParse<MistakeItem[]>(
+    localStorage.getItem(scopedKey(KEYS.MISTAKES, accountId)),
+    []
+  );
 }
 
-export function addMistake(deck: Deck, question: Question): MistakeItem[] {
-  const existing = loadMistakes().filter((m) => m.questionId !== question.id);
+export function addMistake(deck: Deck, question: Question, accountId?: string): MistakeItem[] {
+  const existing = loadMistakes(accountId).filter((m) => m.questionId !== question.id);
   const item: MistakeItem = {
     questionId: question.id,
     deckId: deck.id,
@@ -237,17 +250,21 @@ export function addMistake(deck: Deck, question: Question): MistakeItem[] {
   };
   const updated = [item, ...existing];
   if (typeof localStorage !== 'undefined') {
-    localStorage.setItem(KEYS.MISTAKES, JSON.stringify(updated));
+    localStorage.setItem(scopedKey(KEYS.MISTAKES, accountId), JSON.stringify(updated));
   }
   return updated;
 }
 
-export function removeMistake(questionId: string): MistakeItem[] {
-  const updated = loadMistakes().filter((m) => m.questionId !== questionId);
+export function removeMistake(questionId: string, accountId?: string): MistakeItem[] {
+  const updated = loadMistakes(accountId).filter((m) => m.questionId !== questionId);
   if (typeof localStorage !== 'undefined') {
-    localStorage.setItem(KEYS.MISTAKES, JSON.stringify(updated));
+    localStorage.setItem(scopedKey(KEYS.MISTAKES, accountId), JSON.stringify(updated));
   }
   return updated;
+}
+
+export function getOfficialSampleDecks(): Deck[] {
+  return DEFAULT_DECKS;
 }
 
 export function getMasteryByQuestion(reports: RoundReport[]): Record<string, number> {

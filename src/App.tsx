@@ -1,5 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Clock, History, Moon, Settings, Square, Sun, GraduationCap } from 'lucide-react';
+import {
+  BookOpen,
+  Clock,
+  History,
+  LogOut,
+  Moon,
+  Settings,
+  Square,
+  Sun,
+  User,
+  GraduationCap,
+} from 'lucide-react';
 import type {
   AIProvider,
   ActiveTab,
@@ -15,6 +26,7 @@ import {
   addStudySessionSec,
   deleteReport,
   getMasteryByQuestion,
+  getOfficialSampleDecks,
   loadDecks,
   loadMistakes,
   loadReports,
@@ -26,9 +38,11 @@ import {
   saveSettings,
   switchProviderProfile,
 } from './services/storage';
+import { getCurrentUsername, logoutAccount } from './services/auth';
 import { buildRoundReport } from './services/synthesis';
 import { speakText, stopSpeaking } from './services/speech';
 import { WelcomeScreen } from './components/WelcomeScreen';
+import { AuthScreen } from './components/AuthScreen';
 import {
   StudySummaryModal,
   formatClockTimer,
@@ -42,10 +56,19 @@ import { DeckEditorModal } from './components/DeckEditorModal';
 import { SettingsModal } from './components/SettingsModal';
 
 export default function App() {
-  const [decks, setDecks] = useState<Deck[]>(() => loadDecks());
-  const [reports, setReports] = useState<RoundReport[]>(() => loadReports());
-  const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
-  const [mistakes, setMistakes] = useState<MistakeItem[]>(() => loadMistakes());
+  const [currentUser, setCurrentUser] = useState<string | null>(() => getCurrentUsername());
+  const [decks, setDecks] = useState<Deck[]>(() =>
+    currentUser ? loadDecks(currentUser) : []
+  );
+  const [reports, setReports] = useState<RoundReport[]>(() =>
+    currentUser ? loadReports(currentUser) : []
+  );
+  const [settings, setSettings] = useState<AppSettings>(() =>
+    loadSettings(currentUser ?? undefined)
+  );
+  const [mistakes, setMistakes] = useState<MistakeItem[]>(() =>
+    currentUser ? loadMistakes(currentUser) : []
+  );
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('home');
   const [activeDeck, setActiveDeck] = useState<Deck | null>(null);
@@ -55,16 +78,32 @@ export default function App() {
   const [isNewDeckOpen, setIsNewDeckOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
-  // Welcome screen & study session timer state
-  const [hasEnteredStudy, setHasEnteredStudy] = useState(false);
+  // Welcome -> Auth -> Study workspace flow & study timer state
+  const [screen, setScreen] = useState<'welcome' | 'auth' | 'app'>('welcome');
   const [isStudying, setIsStudying] = useState(false);
   const [sessionSec, setSessionSec] = useState(0);
-  const [totalStudySec, setTotalStudySec] = useState<number>(() => loadTotalStudySec());
+  const [totalStudySec, setTotalStudySec] = useState<number>(() =>
+    currentUser ? loadTotalStudySec(currentUser) : 0
+  );
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
   const [lastEndedSessionSec, setLastEndedSessionSec] = useState(0);
 
+  const accountId = currentUser ?? undefined;
   const masteryMap = useMemo(() => getMasteryByQuestion(reports), [reports]);
   const mistakeIds = useMemo(() => new Set(mistakes.map((m) => m.questionId)), [mistakes]);
+
+  const hydrateAccountState = (username: string) => {
+    setCurrentUser(username);
+    setDecks(loadDecks(username));
+    setReports(loadReports(username));
+    setMistakes(loadMistakes(username));
+    setSettings(loadSettings(username));
+    setTotalStudySec(loadTotalStudySec(username));
+    setActiveTab('home');
+    setActiveDeck(null);
+    setActiveQuestions([]);
+    setCurrentReport(null);
+  };
 
   useEffect(() => {
     const root = document.documentElement;
@@ -85,7 +124,7 @@ export default function App() {
 
   const handleSaveSettings = (next: AppSettings) => {
     setSettings(next);
-    saveSettings(next);
+    saveSettings(next, accountId);
   };
 
   const handleToggleTheme = () => {
@@ -102,10 +141,39 @@ export default function App() {
   };
 
   const handleStartStudy = () => {
-    setHasEnteredStudy(true);
+    if (!currentUser) {
+      setScreen('auth');
+      return;
+    }
+    hydrateAccountState(currentUser);
+    setScreen('app');
     setSessionSec(0);
     setIsStudying(true);
     setIsSummaryOpen(false);
+  };
+
+  const handleAuthenticated = (username: string) => {
+    hydrateAccountState(username);
+    setScreen('app');
+    setSessionSec(0);
+    setIsStudying(true);
+    setIsSummaryOpen(false);
+  };
+
+  const handleLogout = () => {
+    stopSpeaking();
+    if (isStudying && sessionSec > 0 && currentUser) {
+      addStudySessionSec(sessionSec, currentUser);
+    }
+    setIsStudying(false);
+    setSessionSec(0);
+    setIsSummaryOpen(false);
+    logoutAccount();
+    setCurrentUser(null);
+    setDecks([]);
+    setReports([]);
+    setMistakes([]);
+    setScreen('auth');
   };
 
   const announceStudyDuration = (sec: number) => {
@@ -117,7 +185,7 @@ export default function App() {
     setIsStudying(false);
     const endedSec = sessionSec;
     setLastEndedSessionSec(endedSec);
-    const nextTotal = addStudySessionSec(endedSec);
+    const nextTotal = addStudySessionSec(endedSec, accountId);
     setTotalStudySec(nextTotal);
     setSessionSec(0);
     setIsSummaryOpen(true);
@@ -133,7 +201,7 @@ export default function App() {
   const handleReturnWelcome = () => {
     stopSpeaking();
     setIsSummaryOpen(false);
-    setHasEnteredStudy(false);
+    setScreen('welcome');
   };
 
   const handleStartDeck = (deck: Deck, specificQuestionIds?: string[]) => {
@@ -187,7 +255,7 @@ export default function App() {
 
   const handleGiveUpQuestion = (question: Question) => {
     if (!activeDeck) return;
-    const updated = addMistake(activeDeck, question);
+    const updated = addMistake(activeDeck, question, accountId);
     setMistakes(updated);
   };
 
@@ -217,7 +285,7 @@ export default function App() {
     }
 
     setDecks(updatedDecks);
-    saveDecks(updatedDecks);
+    saveDecks(updatedDecks, accountId);
     setActiveDeck(targetDeck);
     setActiveQuestions([question]);
     setActiveTab('teach');
@@ -230,7 +298,7 @@ export default function App() {
     let nextMistakes = mistakes;
     for (const a of attempts) {
       if (!a.gaveUp && !a.skipped && a.finalFeedback.score >= 75 && mistakeIds.has(a.questionId)) {
-        nextMistakes = removeMistake(a.questionId);
+        nextMistakes = removeMistake(a.questionId, accountId);
       }
     }
     if (nextMistakes !== mistakes) {
@@ -238,7 +306,7 @@ export default function App() {
     }
 
     const report = buildRoundReport(activeDeck, attempts, totalDurationSec);
-    const updatedReports = saveReport(report);
+    const updatedReports = saveReport(report, accountId);
     setReports(updatedReports);
     setCurrentReport(report);
     setActiveTab('review');
@@ -257,17 +325,30 @@ export default function App() {
   const handleSaveNewDeck = (deck: Deck) => {
     const updated = [deck, ...decks];
     setDecks(updated);
-    saveDecks(updated);
+    saveDecks(updated, accountId);
+  };
+
+  const handleImportSampleDeck = () => {
+    const samples = getOfficialSampleDecks();
+    if (samples.length === 0) return;
+    const existingIds = new Set(decks.map((d) => d.id));
+    const toAdd = samples
+      .filter((d) => !existingIds.has(d.id))
+      .map((d) => ({ ...d, isBuiltIn: false }));
+    if (toAdd.length === 0) return;
+    const updated = [...toAdd, ...decks];
+    setDecks(updated);
+    saveDecks(updated, accountId);
   };
 
   const handleDeleteDeck = (deckId: string) => {
     const updated = decks.filter((d) => d.id !== deckId);
     setDecks(updated);
-    saveDecks(updated);
+    saveDecks(updated, accountId);
   };
 
   const handleDeleteReport = (reportId: string) => {
-    const updated = deleteReport(reportId);
+    const updated = deleteReport(reportId, accountId);
     setReports(updated);
   };
 
@@ -287,15 +368,26 @@ export default function App() {
           }
     );
     setDecks(updatedDecks);
-    saveDecks(updatedDecks);
+    saveDecks(updatedDecks, accountId);
   };
 
-  if (!hasEnteredStudy) {
+  if (screen === 'welcome') {
     return (
       <WelcomeScreen
         theme={settings.theme}
         onToggleTheme={handleToggleTheme}
         onStartStudy={handleStartStudy}
+      />
+    );
+  }
+
+  if (screen === 'auth' || !currentUser) {
+    return (
+      <AuthScreen
+        theme={settings.theme}
+        onToggleTheme={handleToggleTheme}
+        onBack={() => setScreen('welcome')}
+        onAuthenticated={handleAuthenticated}
       />
     );
   }
@@ -413,6 +505,20 @@ export default function App() {
             >
               <Settings className="w-4 h-4" strokeWidth={1.75} />
             </button>
+
+            <div className="hidden sm:inline-flex items-center gap-1 pl-2 pr-1 py-1 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-600 dark:text-zinc-300">
+              <User className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.75} />
+              <span className="max-w-[84px] truncate font-medium">{currentUser}</span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="p-1 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 hover:text-rose-600 transition-colors cursor-pointer"
+                title="退出 / 切换账号"
+                aria-label="退出登录"
+              >
+                <LogOut className="w-3.5 h-3.5" strokeWidth={1.75} />
+              </button>
+            </div>
           </nav>
         </div>
       </header>
@@ -430,6 +536,8 @@ export default function App() {
             onStartGeneratedProblem={handleStartGeneratedProblem}
             onStartMistakeRound={handleStartMistakeRound}
             onOpenNewDeck={() => setIsNewDeckOpen(true)}
+            onImportSampleDeck={handleImportSampleDeck}
+            hasSampleDeckAvailable={getOfficialSampleDecks().length > 0}
             onDeleteDeck={handleDeleteDeck}
             onOpenSettings={() => setIsSettingsOpen(true)}
           />

@@ -6,34 +6,60 @@ import {
   loadReports,
   loadSettings,
   loadTotalStudySec,
+  saveDecks,
   saveReport,
   saveSettings,
   switchProviderProfile,
 } from '../src/services/storage';
-import type { RoundReport } from '../src/types';
+import { loginAccount, registerAccount } from '../src/services/auth';
+import type { Deck, RoundReport } from '../src/types';
 
-describe('storage service', () => {
+describe('auth & per-account isolated storage', () => {
   beforeEach(() => {
     localStorage.clear();
   });
 
-  it('loads local folder decks and strips removed legacy demo decks', () => {
-    localStorage.setItem(
-      'meowteach_decks_v1',
-      JSON.stringify([
-        { id: 'deck-mechanics', title: 'Old', description: '', category: '', icon: '', color: '', createdAt: 1, questions: [] },
-        { id: 'deck-cs', title: 'Old CS', description: '', category: '', icon: '', color: '', createdAt: 1, questions: [] },
-        { id: 'deck-math', title: 'Old Math', description: '', category: '', icon: '', color: '', createdAt: 1, questions: [] },
-      ])
-    );
-    const decks = loadDecks();
-    expect(decks.length).toBeGreaterThanOrEqual(1);
-    expect(decks.some((d) => ['deck-mechanics', 'deck-cs', 'deck-math'].includes(d.id))).toBe(false);
+  it('starts every new account with 0 decks and isolates decks & API keys across accounts', async () => {
+    const r1 = await registerAccount('Alice', '1234');
+    const r2 = await registerAccount('Bob', '5678');
+    expect(r1.ok).toBe(true);
+    expect(r2.ok).toBe(true);
+
+    // Initial accounts have 0 decks
+    expect(loadDecks('Alice')).toEqual([]);
+    expect(loadDecks('Bob')).toEqual([]);
+
+    // Saving a deck and API key for Alice does NOT leak into Bob
+    const aliceDeck: Deck = {
+      id: 'alice-deck-1',
+      title: 'Alice 专属题库',
+      description: '',
+      category: '物理',
+      icon: 'BookOpen',
+      color: 'amber',
+      createdAt: 1000,
+      questions: [],
+    };
+    saveDecks([aliceDeck], 'Alice');
+    saveSettings({ ...DEFAULT_SETTINGS, provider: 'gemini', apiKey: 'alice-gemini-key' }, 'Alice');
+
+    expect(loadDecks('Alice')).toHaveLength(1);
+    expect(loadDecks('Bob')).toEqual([]);
+    expect(loadSettings('Alice').apiKey).toBe('alice-gemini-key');
+    expect(loadSettings('Bob').apiKey).toBe('');
+  });
+
+  it('authenticates the pre-provisioned MargarineL account and rejects wrong passwords', async () => {
+    const okLogin = await loginAccount('MargarineL', 'Liu106605');
+    expect(okLogin.ok).toBe(true);
+
+    const badLogin = await loginAccount('MargarineL', 'wrongpass');
+    expect(badLogin.ok).toBe(false);
   });
 
   it('persists and loads settings cleanly', () => {
-    saveSettings({ ...DEFAULT_SETTINGS, strictness: 'strict', questionsPerRound: 5 });
-    const loaded = loadSettings();
+    saveSettings({ ...DEFAULT_SETTINGS, strictness: 'strict', questionsPerRound: 5 }, 'Alice');
+    const loaded = loadSettings('Alice');
     expect(loaded.strictness).toBe('strict');
     expect(loaded.questionsPerRound).toBe(5);
   });
@@ -56,11 +82,12 @@ describe('storage service', () => {
     expect(backToGemini.profiles?.deepseek?.apiKey).toBe('sk-deepseek-secret');
   });
 
-  it('tracks cumulative study duration cleanly', () => {
-    expect(loadTotalStudySec()).toBe(0);
-    expect(addStudySessionSec(125)).toBe(125);
-    expect(addStudySessionSec(75)).toBe(200);
-    expect(loadTotalStudySec()).toBe(200);
+  it('tracks cumulative study duration per account cleanly', () => {
+    expect(loadTotalStudySec('Alice')).toBe(0);
+    expect(addStudySessionSec(125, 'Alice')).toBe(125);
+    expect(addStudySessionSec(75, 'Alice')).toBe(200);
+    expect(loadTotalStudySec('Alice')).toBe(200);
+    expect(loadTotalStudySec('Bob')).toBe(0);
   });
 
   it('saves and retrieves round reports in reverse chronological order', () => {
@@ -79,10 +106,11 @@ describe('storage service', () => {
     };
     const r2: RoundReport = { ...r1, id: 'r2', completedAt: 2000, averageScore: 90 };
 
-    saveReport(r1);
-    saveReport(r2);
+    saveReport(r1, 'Alice');
+    saveReport(r2, 'Alice');
 
-    const loaded = loadReports();
+    const loaded = loadReports('Alice');
     expect(loaded.map((r) => r.id)).toEqual(['r2', 'r1']);
+    expect(loadReports('Bob')).toEqual([]);
   });
 });
