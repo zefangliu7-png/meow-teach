@@ -11,12 +11,13 @@ import {
   saveSettings,
   switchProviderProfile,
 } from '../src/services/storage';
-import { loginAccount, registerAccount } from '../src/services/auth';
+import { getCurrentUsername, loginAccount, registerAccount } from '../src/services/auth';
 import type { Deck, RoundReport } from '../src/types';
 
 describe('auth & per-account isolated storage', () => {
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   it('starts every new account with 0 decks and isolates decks & API keys across accounts', async () => {
@@ -55,6 +56,25 @@ describe('auth & per-account isolated storage', () => {
 
     const badLogin = await loginAccount('MargarineL', 'wrongpass');
     expect(badLogin.ok).toBe(false);
+  });
+
+  it('supports 30-day persistent login and rejects expired or non-remembered sessions', async () => {
+    await loginAccount('MargarineL', 'Liu106605', true);
+    sessionStorage.clear(); // simulate closing and reopening browser
+    expect(getCurrentUsername()).toBe('MargarineL');
+
+    // Simulate expired 30-day session
+    localStorage.setItem(
+      'meowteach_session_v1',
+      JSON.stringify({ username: 'MargarineL', expiresAt: Date.now() - 1000, remember30Days: true })
+    );
+    expect(getCurrentUsername()).toBeNull();
+
+    // Non-remembered login clears after browser closes (sessionStorage cleared)
+    await loginAccount('MargarineL', 'Liu106605', false);
+    expect(getCurrentUsername()).toBe('MargarineL');
+    sessionStorage.clear();
+    expect(getCurrentUsername()).toBeNull();
   });
 
   it('migrates legacy decks and Google Gemini API key back to MargarineL while keeping new accounts empty', () => {

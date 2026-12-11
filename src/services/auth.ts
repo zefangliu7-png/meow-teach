@@ -4,8 +4,16 @@ export interface UserAccount {
   createdAt: number;
 }
 
+export interface AuthSession {
+  username: string;
+  expiresAt: number;
+  remember30Days: boolean;
+}
+
 const ACCOUNTS_KEY = 'meowteach_accounts_v1';
-const CURRENT_USER_KEY = 'meowteach_current_user_v1';
+const LEGACY_CURRENT_USER_KEY = 'meowteach_current_user_v1';
+const SESSION_KEY = 'meowteach_session_v1';
+export const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
 /**
  * Default pre-provisioned account (stores only one-way salted SHA-256 hash, never plaintext).
@@ -63,24 +71,97 @@ function saveAccounts(accounts: UserAccount[]): void {
   localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
 }
 
-export function getCurrentUsername(): string | null {
-  if (typeof localStorage === 'undefined') return null;
-  const u = localStorage.getItem(CURRENT_USER_KEY)?.trim();
-  return u || null;
+function parseSession(raw: string | null): AuthSession | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as Partial<AuthSession>;
+    if (
+      typeof parsed.username === 'string' &&
+      parsed.username.trim() &&
+      typeof parsed.expiresAt === 'number'
+    ) {
+      return {
+        username: parsed.username.trim(),
+        expiresAt: parsed.expiresAt,
+        remember30Days: Boolean(parsed.remember30Days),
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
-export function setCurrentUsername(username: string | null): void {
-  if (typeof localStorage === 'undefined') return;
-  if (username) {
-    localStorage.setItem(CURRENT_USER_KEY, username);
-  } else {
-    localStorage.removeItem(CURRENT_USER_KEY);
+export function getCurrentUsername(): string | null {
+  const now = Date.now();
+
+  // 1. Check active tab/window sessionStorage first
+  if (typeof sessionStorage !== 'undefined') {
+    const tabSession = parseSession(sessionStorage.getItem(SESSION_KEY));
+    if (tabSession && tabSession.expiresAt > now) {
+      return tabSession.username;
+    }
+  }
+
+  // 2. Check persistent 30-day localStorage session
+  if (typeof localStorage !== 'undefined') {
+    const persisted = parseSession(localStorage.getItem(SESSION_KEY));
+    if (persisted) {
+      if (persisted.expiresAt > now) {
+        return persisted.username;
+      }
+      // Expired — clean up
+      localStorage.removeItem(SESSION_KEY);
+    }
+
+    // Legacy fallback migration (treat as 30-day session if present)
+    const legacy = localStorage.getItem(LEGACY_CURRENT_USER_KEY)?.trim();
+    if (legacy) {
+      setCurrentUsername(legacy, true);
+      localStorage.removeItem(LEGACY_CURRENT_USER_KEY);
+      return legacy;
+    }
+  }
+
+  return null;
+}
+
+export function setCurrentUsername(username: string | null, remember30Days = true): void {
+  if (!username) {
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.removeItem(SESSION_KEY);
+    }
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(LEGACY_CURRENT_USER_KEY);
+    }
+    return;
+  }
+
+  const session: AuthSession = {
+    username: username.trim(),
+    expiresAt: Date.now() + (remember30Days ? THIRTY_DAYS_MS : 12 * 60 * 60 * 1000),
+    remember30Days,
+  };
+  const serialized = JSON.stringify(session);
+
+  if (typeof sessionStorage !== 'undefined') {
+    sessionStorage.setItem(SESSION_KEY, serialized);
+  }
+  if (typeof localStorage !== 'undefined') {
+    localStorage.removeItem(LEGACY_CURRENT_USER_KEY);
+    if (remember30Days) {
+      localStorage.setItem(SESSION_KEY, serialized);
+    } else {
+      localStorage.removeItem(SESSION_KEY);
+    }
   }
 }
 
 export async function registerAccount(
   usernameInput: string,
-  password: string
+  password: string,
+  remember30Days = true
 ): Promise<{ ok: true; username: string } | { ok: false; error: string }> {
   const username = usernameInput.trim();
   if (username.length < 2 || username.length > 24) {
@@ -102,13 +183,14 @@ export async function registerAccount(
     { username, passwordHash, createdAt: Date.now() },
   ];
   saveAccounts(next);
-  setCurrentUsername(username);
+  setCurrentUsername(username, remember30Days);
   return { ok: true, username };
 }
 
 export async function loginAccount(
   usernameInput: string,
-  password: string
+  password: string,
+  remember30Days = true
 ): Promise<{ ok: true; username: string } | { ok: false; error: string }> {
   const username = usernameInput.trim();
   if (!username || !password) {
@@ -127,7 +209,7 @@ export async function loginAccount(
     return { ok: false, error: '密码不正确，请重新输入' };
   }
 
-  setCurrentUsername(found.username);
+  setCurrentUsername(found.username, remember30Days);
   return { ok: true, username: found.username };
 }
 

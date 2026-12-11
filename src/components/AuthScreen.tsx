@@ -19,6 +19,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [remember30Days, setRemember30Days] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -36,8 +37,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     try {
       const res =
         mode === 'register'
-          ? await registerAccount(username, password)
-          : await loginAccount(username, password);
+          ? await registerAccount(username, password, remember30Days)
+          : await loginAccount(username, password, remember30Days);
       if (!res.ok) {
         setErrorMsg(res.error);
         return;
@@ -193,6 +194,16 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 </div>
               </div>
             )}
+
+            <label className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400 select-none cursor-pointer pt-0.5">
+              <input
+                type="checkbox"
+                checked={remember30Days}
+                onChange={(e) => setRemember30Days(e.target.checked)}
+                className="w-4 h-4 rounded accent-zinc-900 dark:accent-zinc-100 cursor-pointer"
+              />
+              <span>30 天内免账密自动登录（仅本设备生效）</span>
+            </label>
 
             <button
               type="submit"
