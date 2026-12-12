@@ -1,55 +1,30 @@
-import React from 'react';
-import { ArrowRight, Moon, Sun } from 'lucide-react';
+import { ArrowRight, Cat, Moon, Sun } from 'lucide-react';
+import { StudyArt } from './StudyArt';
+import { APP_VERSION } from '../version';
 
 interface WelcomeScreenProps {
   theme: 'light' | 'dark' | 'system';
   onToggleTheme: () => void;
   onStartStudy: () => void;
+  returning: boolean;
 }
 
-export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
-  theme,
-  onToggleTheme,
-  onStartStudy,
-}) => {
-  return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-[#0E0F12] text-zinc-900 dark:text-zinc-100 transition-colors">
-      {/* Minimal top-right theme toggle */}
-      <div className="flex justify-end px-6 py-5">
-        <button
-          type="button"
-          onClick={onToggleTheme}
-          className="p-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-          title="切换白日 / 黑夜模式"
-          aria-label="切换主题"
-        >
-          {theme === 'dark' ? (
-            <Sun className="w-4 h-4" strokeWidth={1.75} />
-          ) : (
-            <Moon className="w-4 h-4" strokeWidth={1.75} />
-          )}
-        </button>
+export function WelcomeScreen({theme, onToggleTheme, onStartStudy, returning}: WelcomeScreenProps) {
+  return <div className="welcome min-h-dvh flex flex-col">
+    <header className="max-w-6xl w-full mx-auto flex items-center gap-3 p-6">
+      <Cat className="brand-cat"/><strong>喵讲堂</strong><small>{APP_VERSION}</small>
+      <button className="ml-auto p-3 cursor-pointer" onClick={onToggleTheme} aria-label="切换主题">
+        {theme === 'dark' ? <Sun size={20}/> : <Moon size={20}/>}
+      </button>
+    </header>
+    <main className="m-auto w-full max-w-5xl px-6 pb-16 flex flex-col-reverse md:flex-row items-center justify-between gap-6 text-center md:text-left">
+      <div>
+        <p className="eyebrow">费曼学习法 · 语音讲题</p>
+        <h1 className="text-4xl sm:text-5xl lg:text-6xl leading-[1.3] font-bold my-5">把学过的知识，<br/><em>讲给猫猫听。</em></h1>
+        <p className="leading-7 text-zinc-600 dark:text-zinc-300">选一道题，用语音或文字讲出思路。<br/>对照反馈，找出漏掉的知识点，再讲一遍。</p>
+        <button onClick={onStartStudy} className="primary mt-8">{returning ? '进入我的题库' : '开始学习'} <ArrowRight size={18}/></button>
       </div>
-
-      {/* Centered Welcome Copy + Single Start CTA */}
-      <main className="flex-1 flex flex-col items-center justify-center px-6 pb-20 text-center">
-        <div className="max-w-xl space-y-10">
-          <h1 className="text-2xl sm:text-4xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 leading-snug">
-            欢迎来到喵讲堂，准备好用自己的话讲透知识了吗？
-          </h1>
-
-          <div>
-            <button
-              type="button"
-              onClick={onStartStudy}
-              className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-xl text-sm sm:text-base font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-90 active:scale-[0.99] transition-all shadow-sm cursor-pointer"
-            >
-              <span>开始学习</span>
-              <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
-            </button>
-          </div>
-        </div>
-      </main>
-    </div>
-  );
-};
+      <StudyArt/>
+    </main>
+  </div>;
+}

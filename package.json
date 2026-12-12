@@ -1,7 +1,7 @@
 {
   "name": "meow-teach",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "喵讲堂 MeowTeach — 费曼学习法语音讲题助手 (Feynman Teach-Back Voice Learning App)",
   "license": "MIT",
   "type": "module",

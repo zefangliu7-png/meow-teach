@@ -22,6 +22,7 @@ interface ReviewViewProps {
   decks?: Deck[];
   onRetryWeak: (deckId: string, weakQuestionIds: string[]) => void;
   onGoHome: () => void;
+  onNextRound: (deck: Deck) => void;
 }
 
 export const ReviewView: React.FC<ReviewViewProps> = ({
@@ -29,6 +30,7 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
   decks = [],
   onRetryWeak,
   onGoHome,
+  onNextRound,
 }) => {
   const [copied, setCopied] = useState(false);
   const [expandedAttemptId, setExpandedAttemptId] = useState<string | null>(null);
@@ -63,7 +65,7 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
   return (
     <div className="max-w-3xl mx-auto space-y-10 pb-14">
       {/* Report Header */}
-      <section className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-zinc-200 dark:border-zinc-800">
+      <section className="paper flex flex-col gap-5 p-5 sm:p-7">
         <div className="space-y-2">
           <div className="text-xs text-zinc-500 dark:text-zinc-400">{report.deckTitle}</div>
           <div className="flex items-baseline gap-3">
@@ -263,7 +265,10 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
                       </div>
                     )}
                     {questionById.get(a.questionId)?.solutionSteps && (
-                      <div className="pt-2">
+                      <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
+        {deck && deck.questions.length > 0 && (
+          <button className="primary" onClick={() => onNextRound(deck)}>继续下一轮</button>
+        )}
                         <SolutionWalkthrough
                           question={questionById.get(a.questionId)!}
                           deck={{ title: report.deckTitle, category: '' }}
@@ -279,7 +284,10 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
         </div>
       </section>
 
-      <div className="pt-2">
+      <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
+        {deck && deck.questions.length > 0 && (
+          <button className="primary" onClick={() => onNextRound(deck)}>继续下一轮</button>
+        )}
         <button
           type="button"
           onClick={onGoHome}

@@ -1,3 +1,5 @@
+import { StudyArt } from './StudyArt';
+import { QuestionPicker } from './QuestionPicker';
 import React, { useState } from 'react';
 import {
   Atom,
@@ -10,7 +12,7 @@ import {
   Loader2,
   AlertCircle,
   Flag,
-  SlidersHorizontal,
+  ListChecks,
   ArrowUpRight,
 } from 'lucide-react';
 import type { AppSettings, Deck, MistakeItem, Question, RoundReport } from '../types';
@@ -60,10 +62,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onDeleteDeck,
   onOpenSettings,
 }) => {
+  const [picking, setPicking] = useState<Deck | null>(null);
   const [selectedDeckId, setSelectedDeckId] = useState<string>(decks[0]?.id ?? '');
   const [selectedChapter, setSelectedChapter] = useState<string>('random');
   const [calcDifficulty, setCalcDifficulty] = useState<'medium' | 'hard'>('medium');
-  const [activeCategory, setActiveCategory] = useState<string>('ALL');
+  const [category, setActiveCategory] = useState<string>('ALL');
   const [isGenerating, setIsGenerating] = useState(false);
   const [genError, setGenError] = useState<string | null>(null);
 
@@ -74,10 +77,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
       : [{ id: 'random', label: '全课程核心考点随机', focus: '' }];
 
   const categories = Array.from(new Set(decks.map((d) => d.category)));
+  const activeCategory = categories.includes(category) ? category : 'ALL';
   const filteredDecks =
     activeCategory === 'ALL' ? decks : decks.filter((d) => d.category === activeCategory);
 
   const hasAiConfigured = settings.provider !== 'local' && settings.apiKey.trim().length > 0;
+
+  const mounted = React.useRef(false);
+  React.useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   const handleGenerateCalcProblem = async () => {
     if (!selectedDeck) return;
@@ -90,7 +100,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         calcDifficulty,
         settings
       );
-      onStartGeneratedProblem(selectedDeck.id, q);
+      if (mounted.current) onStartGeneratedProblem(selectedDeck.id, q);
     } catch (err) {
       setGenError(err instanceof Error ? err.message : '出题失败，请检查网络或模型设置');
     } finally {
@@ -99,49 +109,36 @@ export const HomeView: React.FC<HomeViewProps> = ({
   };
 
   const totalQuestions = decks.reduce((sum, d) => sum + d.questions.length, 0);
-  const masteredCount = Object.values(masteryMap).filter((s) => s >= 80).length;
-  const avgScore =
-    reports.length > 0
-      ? Math.round(reports.reduce((s, r) => s + r.averageScore, 0) / reports.length)
-      : null;
+  const masteredCount = decks.reduce((sum, deck) =>
+    sum + deck.questions.filter(q => masteryMap[q.id] >= 80).length, 0);
+  const available = decks.filter(d => d.questions.length);
+  const next = available.find(d => d.id === reports[0]?.deckId) ?? available[0];
+  const count = Math.min(settings.questionsPerRound, next?.questions.length ?? 0);
 
   return (
-    <div className="space-y-10">
-      {/* Workspace Header */}
-      <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-zinc-200 dark:border-zinc-800">
-        <div className="space-y-1.5">
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-            口述讲题工作台
-          </h1>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
-            <span>已完成 {reports.length} 轮</span>
-            <span>·</span>
-            <span>
-              已掌握 {masteredCount} / {totalQuestions} 题
-            </span>
-            <span>·</span>
-            <span>历史均分 {avgScore !== null ? `${avgScore} 分` : '—'}</span>
-          </div>
+    <div className="space-y-6">
+      {picking && <QuestionPicker deck={picking} scores={masteryMap}
+        onClose={() => setPicking(null)} onStart={onStartDeck}/>}
+      <section className="focus-panel">
+        <div className="min-w-0 relative z-10">
+          <p className="eyebrow">{next ? next.id === reports[0]?.deckId ? '接着上次的课程练' : '推荐练习' : '第一次讲题'}</p>
+          <h1 className="my-3 text-xl sm:text-2xl font-bold leading-snug break-words">{next?.title ?? '从一道熟悉的题开始'}</h1>
+          {next ? <>
+            <p className="text-sm leading-6">全部课程 · {reports.length} 轮　·　已掌握 {masteredCount} / {totalQuestions} 题</p>
+            <div className="flex flex-wrap items-center gap-4 mt-5">
+              <button className="primary" onClick={() => onStartDeck(next)}><Play size={16}/> 开讲 {count} 题</button>
+              <button className="pick" onClick={() => setPicking(next)}><ListChecks size={18}/> 自主选题</button>
+            </div>
+          </> : <>
+            <p className="text-sm leading-6">导入课程资料，用自己的话解释解题思路。<br/>离线模式也能练习，完成一轮就能查看复盘。</p>
+            <div className="mt-5 flex flex-wrap gap-4">
+              <button className="primary" onClick={onOpenNewDeck}><Plus size={16}/>新建或导入题库</button>
+              {hasSampleDeckAvailable && onImportSampleDeck &&
+                <button className="pick" onClick={onImportSampleDeck}>导入示例题库 <ArrowUpRight size={16}/></button>}
+            </div>
+          </>}
         </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5" strokeWidth={1.75} />
-            {hasAiConfigured ? settings.model : '配置模型'}
-          </button>
-          <button
-            type="button"
-            onClick={onOpenNewDeck}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-90 transition-opacity cursor-pointer"
-          >
-            <Plus className="w-4 h-4" strokeWidth={1.75} />
-            新建题库
-          </button>
-        </div>
+        <StudyArt/>
       </section>
 
       {/* Mistake Queue Strip — shown only when unresolved mistakes exist */}
@@ -162,60 +159,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
             className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-rose-600 hover:bg-rose-700 text-white shrink-0 transition-colors cursor-pointer"
           >
             <Play className="w-3.5 h-3.5" strokeWidth={1.75} />
-            立即重练
+            重练 {Math.min(settings.questionsPerRound, mistakes.length)} 题
           </button>
-        </section>
-      )}
-
-      {/* Empty State when account has no decks yet */}
-      {decks.length === 0 && (
-        <section className="rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-900/30 px-6 py-14 text-center space-y-5">
-          <div className="space-y-2 max-w-md mx-auto">
-            <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-              当前账号还没有题库
-            </h2>
-            <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-              初始账号默认没有任何题库。你可以新建自定义题库、粘贴笔记让 AI 出题，或导入 JSON；所有题库、错题与 API 密钥均与当前账号独立绑定。
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={onOpenNewDeck}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-90 transition-opacity cursor-pointer"
-            >
-              <Plus className="w-4 h-4" strokeWidth={1.75} />
-              新建 / 导入题库
-            </button>
-
-            {hasSampleDeckAvailable && onImportSampleDeck && (
-              <button
-                type="button"
-                onClick={onImportSampleDeck}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-900 transition-colors cursor-pointer"
-              >
-                <BookOpen className="w-4 h-4" strokeWidth={1.75} />
-                导入内置示例题库
-              </button>
-            )}
-          </div>
         </section>
       )}
 
       {/* On-Demand Problem Generator Toolbar */}
       {decks.length > 0 && (
-        <section className="space-y-3">
-        <div className="flex items-baseline justify-between">
-          <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-            按章节现出综合大题
-          </h2>
-          <span className="text-xs text-zinc-400 dark:text-zinc-500">
-            自动避开题库原题，生成新变式并立即开讲
-          </span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 py-3.5 border-y border-zinc-200 dark:border-zinc-800">
+        <details className="paper px-5 py-4">
+          <summary className="cursor-pointer text-sm font-semibold">AI 出题　<span className="font-normal opacity-75">按章节生成综合题</span></summary>
+        <div className="flex flex-wrap items-center gap-2.5 py-3.5 mt-3 border-t border-zinc-200 dark:border-zinc-800">
           <select
             value={selectedDeck?.id ?? ''}
             onChange={(e) => {
@@ -312,17 +265,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <span>{genError}</span>
           </div>
         )}
-      </section>
+      </details>
       )}
 
       {/* Deck List */}
       {decks.length > 0 && (
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-baseline gap-3">
-            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">课程题库</h2>
+          <div className="flex flex-wrap items-baseline gap-3">
+            <h2 className="text-lg font-semibold">课程题库</h2>
+            <button className="pick" onClick={onOpenNewDeck}><Plus size={16}/>新建题库</button>
             <span className="text-xs text-zinc-400 dark:text-zinc-500">
-              每轮 {settings.questionsPerRound} 题
+              自动抽题 · 每轮 {settings.questionsPerRound} 题
             </span>
           </div>
 
@@ -357,7 +311,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className={`grid gap-4 ${filteredDecks.length > 1 ? 'md:grid-cols-2' : ''} ${filteredDecks.length > 2 ? 'xl:grid-cols-3' : ''}` }>
           {filteredDecks.map((deck) => {
             const Icon = getDeckIcon(deck.icon);
             const deckMastered = deck.questions.filter(
@@ -372,12 +326,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
             return (
               <div
                 key={deck.id}
-                className="flex flex-col justify-between rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-5 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors"
+                className="paper course flex flex-col justify-between p-5 min-w-0"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400">
-                      <Icon className="w-4 h-4" strokeWidth={1.75} />
+                      <Icon className="subject-icon" strokeWidth={1.75} />
                       <span className="text-xs">{deck.category}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -418,21 +372,21 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     </div>
                     <div className="h-1 w-full rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
                       <div
-                        className="h-full bg-zinc-900 dark:bg-zinc-100 transition-all duration-300"
+                        className="h-full bg-teal-600 transition-all duration-300"
                         style={{ width: `${progressPct}%` }}
                       />
                     </div>
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => onStartDeck(deck)}
-                  className="mt-5 w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-900 hover:text-white dark:hover:bg-zinc-100 dark:hover:text-zinc-900 hover:border-zinc-900 dark:hover:border-zinc-100 transition-colors cursor-pointer"
-                >
-                  <Play className="w-3.5 h-3.5" strokeWidth={1.75} />
-                  开始讲题
-                </button>
+                <div className="flex items-center justify-between mt-5 gap-2">
+                  <button className="pick" disabled={!deck.questions.length} onClick={() => setPicking(deck)}>
+                    <ListChecks size={16}/>选题
+                  </button>
+                  <button className="start" disabled={!deck.questions.length} onClick={() => onStartDeck(deck)}>
+                    {deck.questions.length ? '开始讲题' : '暂无题目'} <ArrowUpRight size={16}/>
+                  </button>
+                </div>
               </div>
             );
           })}

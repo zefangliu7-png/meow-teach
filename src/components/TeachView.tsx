@@ -237,10 +237,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
       <div className="flex items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-zinc-800">
         <button
           type="button"
-          onClick={() => {
-            stopSpeaking();
-            onExit();
-          }}
+          onClick={onExit}
           className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
@@ -265,7 +262,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
       </div>
 
       {/* Problem Statement */}
-      <section className="space-y-4">
+      <section className="paper p-5 sm:p-7 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
             {mistakeIds.has(currentQuestion.id) && (
@@ -293,14 +290,14 @@ export const TeachView: React.FC<TeachViewProps> = ({
                 {showHint ? '收起提示' : '思路提示'}
               </button>
             )}
-            {!showFullSolution && (
+            {!showFullSolution && !latestFeedback && !isEvaluating && (
               <button
                 type="button"
                 onClick={() => handleRevealSolution(true)}
                 className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
               >
                 <Flag className="w-3.5 h-3.5" strokeWidth={1.75} />
-                我放弃
+                看解析并记错题
               </button>
             )}
           </div>
@@ -311,7 +308,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
         </h1>
 
         <div className="flex flex-col md:flex-row gap-6 items-start">
-          <p className="flex-1 text-sm sm:text-base text-zinc-700 dark:text-zinc-300 leading-7 whitespace-pre-line">
+          <p className="flex-1 min-w-0 max-w-full overflow-x-auto text-sm sm:text-base text-zinc-700 dark:text-zinc-300 leading-7 whitespace-pre-line">
             <MathText text={currentQuestion.prompt} />
           </p>
 
@@ -469,7 +466,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
       )}
 
       {/* Post-Evaluation Action Row */}
-      {latestFeedback && !showFullSolution && (
+      {latestFeedback && !showFullSolution && !isEvaluating && (
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           <button
             type="button"
@@ -477,7 +474,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
           >
             <Flag className="w-4 h-4" strokeWidth={1.75} />
-            我放弃（入错题本并看完整推导）
+            记入错题本并看解析
           </button>
 
           <button
@@ -486,7 +483,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
             className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-xs sm:text-sm font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-90 transition-opacity cursor-pointer"
           >
             <BookOpenCheck className="w-4 h-4" strokeWidth={1.75} />
-            结束讲解，查看完整解答
+            看完整解答
           </button>
         </div>
       )}

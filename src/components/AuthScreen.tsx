@@ -50,7 +50,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-[#0E0F12] text-zinc-900 dark:text-zinc-100 transition-colors">
+    <div className="welcome min-h-screen flex flex-col bg-white dark:bg-[#0E0F12] text-zinc-900 dark:text-zinc-100 transition-colors">
       {/* Top Bar */}
       <div className="flex items-center justify-between px-6 py-5">
         <button
@@ -79,14 +79,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
       {/* Centered Auth Card */}
       <main className="flex-1 flex flex-col items-center justify-center px-6 pb-20">
-        <div className="w-full max-w-sm space-y-6">
+        <div className="w-full max-w-md space-y-6 paper p-6 sm:p-9">
           <div className="text-center space-y-1.5">
             <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
               {mode === 'login' ? '登录喵讲堂' : '创建学习账号'}
             </h1>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
               {mode === 'login'
-                ? '题库、错题本与复盘记录将按账号独立保存'
+                ? '题库和学习记录保存在当前浏览器，按账号分开'
                 : '新账号默认从空白题库开始，自由打造专属知识库'}
             </p>
           </div>
@@ -202,7 +202,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 onChange={(e) => setRemember30Days(e.target.checked)}
                 className="w-4 h-4 rounded accent-zinc-900 dark:accent-zinc-100 cursor-pointer"
               />
-              <span>30 天内免账密自动登录（仅本设备生效）</span>
+              <span>在此设备保持登录 30 天</span>
             </label>
 
             <button

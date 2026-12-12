@@ -2,15 +2,15 @@
   "name": "喵讲堂 MeowTeach - 费曼语音讲题助手",
   "short_name": "喵讲堂",
   "description": "费曼学习法语音讲题应用：你来讲题，猫猫倾听点评、苏格拉底追问，并在每轮结束后梳理讲不出来的知识盲区。",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
-  "background_color": "#FDFBF7",
-  "theme_color": "#E06D3E",
+  "background_color": "#f6f8f4",
+  "theme_color": "#116c5a",
   "orientation": "portrait-primary",
   "categories": ["education", "productivity"],
   "icons": [
     {
-      "src": "/icons/icon.svg",
+      "src": "./icons/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

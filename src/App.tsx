@@ -1,3 +1,4 @@
+import { planRound } from './services/practice';
 import { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
@@ -9,7 +10,7 @@ import {
   Square,
   Sun,
   User,
-  GraduationCap,
+  Cat,
 } from 'lucide-react';
 import type {
   AIProvider,
@@ -162,7 +163,28 @@ export default function App() {
     setIsSummaryOpen(false);
   };
 
+  const canLeave = () => activeTab !== 'teach' ||
+    window.confirm('本轮还没完成，离开后将丢失本轮作答。确定离开吗？');
+
+  useEffect(() => {
+    if (activeTab !== 'teach' || screen !== 'app') return;
+    const protectRound = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = true;
+    };
+    window.addEventListener('beforeunload', protectRound);
+    return () => window.removeEventListener('beforeunload', protectRound);
+  }, [activeTab, screen]);
+
+  const navigate = (tab: ActiveTab) => {
+    if (!canLeave()) return;
+    stopSpeaking();
+    setActiveTab(tab);
+    window.scrollTo(0, 0);
+  };
+
   const handleLogout = () => {
+    if (!canLeave()) return;
     stopSpeaking();
     if (isStudying && sessionSec > 0 && currentUser) {
       addStudySessionSec(sessionSec, currentUser);
@@ -179,11 +201,13 @@ export default function App() {
   };
 
   const announceStudyDuration = (sec: number) => {
-    const text = `辛苦啦！本次学习时长为 ${formatStudyDurationChinese(sec)}，你的学习进度已全部保留。`;
+    const text = `辛苦啦！本次学习时长为 ${formatStudyDurationChinese(sec)}，已完成的练习可在复盘本查看。`;
     speakText(text, 'zh-CN', settings.speechRate);
   };
 
   const handleEndStudy = () => {
+    if (!canLeave()) return;
+    if (activeTab === 'teach') setActiveTab('home');
     setIsStudying(false);
     const endedSec = sessionSec;
     setLastEndedSessionSec(endedSec);
@@ -214,20 +238,9 @@ export default function App() {
       const idSet = new Set(specificQuestionIds);
       selected = deck.questions.filter((q) => idSet.has(q.id));
     } else {
-      // 1. Prioritize any pending mistake-book questions for this deck so they resurface next round
-      const deckMistakes = mistakes
-        .filter((m) => m.deckId === deck.id)
-        .map((m) => deck.questions.find((q) => q.id === m.questionId) ?? m.question);
-      const pickedIds = new Set(deckMistakes.map((q) => q.id));
-
-      // 2. Fill remaining slots with unmastered questions first, then mastered ones
-      const remaining = deck.questions.filter((q) => !pickedIds.has(q.id));
-      const unmastered = remaining.filter((q) => (masteryMap[q.id] ?? 0) < 80);
-      const mastered = remaining.filter((q) => (masteryMap[q.id] ?? 0) >= 80);
-
-      selected = [...deckMistakes, ...unmastered, ...mastered].slice(0, limit);
+      selected = planRound(deck.questions, reports, mistakeIds, limit);
     }
-    if (selected.length === 0) selected = deck.questions.slice(0, limit);
+    if (!selected.length) return;
 
     setActiveDeck(deck);
     setActiveQuestions(selected);
@@ -235,9 +248,9 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleStartMistakeRound = () => {
+  const handleStartMistakeRound = (subset?: Question[]) => {
     if (mistakes.length === 0) return;
-    const mistakeQuestions = mistakes.map((m) => m.question);
+    const mistakeQuestions = subset ?? planRound(mistakes.map(m => m.question), reports, mistakeIds, settings.questionsPerRound);
     const virtualDeck: Deck = {
       id: 'deck-mistake-book',
       title: '错题本专项重练',
@@ -318,7 +331,12 @@ export default function App() {
   const handleRetryWeak = (deckId: string, weakQuestionIds: string[]) => {
     const deck = decks.find((d) => d.id === deckId);
     if (!deck) {
-      setActiveTab('home');
+      const remaining = mistakes.filter(m => weakQuestionIds.includes(m.questionId));
+      if (deckId === 'deck-mistake-book' && remaining.length) {
+        handleStartMistakeRound(remaining.map(m => m.question));
+      } else {
+        window.alert('原题已不在题库或错题本中。');
+      }
       return;
     }
     handleStartDeck(deck, weakQuestionIds);
@@ -344,6 +362,7 @@ export default function App() {
   };
 
   const handleDeleteDeck = (deckId: string) => {
+    if (!window.confirm('确定删除「' + decks.find(d => d.id === deckId)?.title + '」？复盘记录会保留。')) return;
     markBuiltInDeckDismissed(deckId, accountId);
     const updated = decks.filter((d) => d.id !== deckId);
     setDecks(updated);
@@ -351,6 +370,7 @@ export default function App() {
   };
 
   const handleDeleteReport = (reportId: string) => {
+    if (!window.confirm('确定删除这轮复盘？掌握进度将重新计算。')) return;
     const updated = deleteReport(reportId, accountId);
     setReports(updated);
   };
@@ -377,6 +397,7 @@ export default function App() {
   if (screen === 'welcome') {
     return (
       <WelcomeScreen
+        returning={!!currentUser}
         theme={settings.theme}
         onToggleTheme={handleToggleTheme}
         onStartStudy={handleStartStudy}
@@ -396,17 +417,17 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-[#0E0F12] text-zinc-900 dark:text-zinc-100 transition-colors">
+    <div className="studio min-h-screen flex flex-col bg-white dark:bg-[#0E0F12] text-zinc-900 dark:text-zinc-100 transition-colors">
       {/* Top Navigation */}
       <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#0E0F12]/95 backdrop-blur-xs border-b border-zinc-200 dark:border-zinc-800">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"
-              onClick={() => setActiveTab('home')}
+              onClick={() => navigate('home')}
               className="flex items-center gap-2 cursor-pointer text-zinc-900 dark:text-zinc-100 shrink-0"
             >
-              <GraduationCap className="w-5 h-5" strokeWidth={1.75} />
+              <Cat className="brand-cat" strokeWidth={1.75} />
               <span className="text-sm font-semibold tracking-tight">喵讲堂</span>
             </button>
             <span
@@ -418,7 +439,7 @@ export default function App() {
             </span>
 
             {/* Quick AI Engine Switcher (Gemini / DeepSeek / 离线) */}
-            <div className="hidden md:inline-flex items-center rounded-lg border border-zinc-200 dark:border-zinc-800 p-0.5 bg-zinc-50 dark:bg-zinc-900 text-[11px]">
+            <div className="hidden lg:inline-flex items-center rounded-lg border border-zinc-200 dark:border-zinc-800 p-0.5 bg-zinc-50 dark:bg-zinc-900 text-[11px]">
               {(
                 [
                   { id: 'gemini', label: 'Gemini' },
@@ -442,10 +463,11 @@ export default function App() {
             </div>
           </div>
 
-          <nav className="flex items-center gap-1 sm:gap-1.5">
+          <nav aria-label="学习导航" className="flex items-center gap-1 sm:gap-1.5">
             <button
               type="button"
-              onClick={() => setActiveTab('home')}
+              aria-label="题库"
+              onClick={() => navigate('home')}
               className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
                 activeTab === 'home'
                   ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100'
@@ -458,7 +480,7 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => setActiveTab('history')}
+              aria-label="复盘本" onClick={() => navigate('history')}
               className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
                 activeTab === 'history'
                   ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100'
@@ -516,7 +538,7 @@ export default function App() {
               <Settings className="w-4 h-4" strokeWidth={1.75} />
             </button>
 
-            <div className="hidden sm:inline-flex items-center gap-1 pl-2 pr-1 py-1 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-600 dark:text-zinc-300">
+            <div className="inline-flex items-center gap-1 pl-2 pr-1 py-1 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-600 dark:text-zinc-300">
               <User className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.75} />
               <span className="max-w-[84px] truncate font-medium">{currentUser}</span>
               <button
@@ -534,7 +556,7 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
         {activeTab === 'home' && (
           <HomeView
             decks={decks}
@@ -544,7 +566,7 @@ export default function App() {
             mistakes={mistakes}
             onStartDeck={handleStartDeck}
             onStartGeneratedProblem={handleStartGeneratedProblem}
-            onStartMistakeRound={handleStartMistakeRound}
+            onStartMistakeRound={() => handleStartMistakeRound()}
             onOpenNewDeck={() => setIsNewDeckOpen(true)}
             onImportSampleDeck={handleImportSampleDeck}
             hasSampleDeckAvailable={getOfficialSampleDecks().length > 0}
@@ -563,16 +585,17 @@ export default function App() {
             onSaveSolutionSteps={handleSaveSolutionSteps}
             onUpdateSpeechLang={(lang) => handleSaveSettings({ ...settings, speechLang: lang })}
             onCompleteRound={handleCompleteRound}
-            onExit={() => setActiveTab('home')}
+            onExit={() => navigate('home')}
           />
         )}
 
         {activeTab === 'review' && currentReport && (
           <ReviewView
             report={currentReport}
+            onNextRound={handleStartDeck}
             decks={decks}
             onRetryWeak={handleRetryWeak}
-            onGoHome={() => setActiveTab('home')}
+            onGoHome={() => navigate('home')}
           />
         )}
 
@@ -581,11 +604,11 @@ export default function App() {
             reports={reports}
             onViewReport={(r) => {
               setCurrentReport(r);
-              setActiveTab('review');
+              navigate('review');
             }}
             onRetryWeak={handleRetryWeak}
             onDeleteReport={handleDeleteReport}
-            onGoHome={() => setActiveTab('home')}
+            onGoHome={() => navigate('home')}
           />
         )}
       </main>
