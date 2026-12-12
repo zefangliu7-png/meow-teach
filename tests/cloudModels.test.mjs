@@ -19,7 +19,7 @@ it.each([
   expect(await response.json()).toEqual({[field]:[]});
   const [url,options]=send.mock.calls[0];
   expect(new URL(url).hostname).toBe(host);
-  expect(options.redirect).toBe('error');
+  expect(options.redirect).toBe('manual');
   expect(options.headers[path.startsWith('gemini')?'x-goog-api-key':'Authorization']).toContain('fixture-token');
 });
 it('requires an active account and restricts operations',async()=>{
@@ -37,5 +37,15 @@ it('does not echo provider errors or retry billing failures',async()=>{
   const data=await response.json();
   expect(data.error.kind).toBe('billing');
   expect(data.error.message).not.toContain('fixture-token');
+  expect(send).toHaveBeenCalledTimes(1);
+});
+
+it.each([301,302,307,308])('stops at a provider redirect (%i) without relaying the target',async status=>{
+  const send=vi.fn(async()=>new Response(null,{status,headers:{Location:'https://example.test/next'}}));
+  vi.stubGlobal('fetch',send);
+  const response=await call('gemini/test:generateContent');
+  expect(response.status).toBe(502);
+  expect(response.headers.has('Location')).toBe(false);
+  expect(await response.text()).not.toContain('example.test');
   expect(send).toHaveBeenCalledTimes(1);
 });

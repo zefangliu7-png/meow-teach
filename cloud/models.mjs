@@ -17,9 +17,11 @@ export async function forwardModel(request,path,reply,upstream=fetch) {
     : {model:body.model,messages:body.messages,temperature:body.temperature};
   const result = await upstream(url, {
     method:op === 'models' ? 'GET' : 'POST', headers:{...headers,'Content-Type':'application/json'},
-    body:op === 'models' ? undefined : JSON.stringify(payload), redirect:'error', signal:AbortSignal.timeout(120000),
+    body:op === 'models' ? undefined : JSON.stringify(payload), redirect:'manual', signal:AbortSignal.timeout(120000),
   }).catch(()=>null);
   if (!result) return fail(502,'无法连接模型服务，请稍后重试');
+  // Workers may reject redirect: 'error'. Never follow a redirect with a provider key.
+  if (result.status >= 300 && result.status < 400) return fail(502,'模型服务地址异常，已停止请求');
   if (result.status === 429) return reply(429,JSON.stringify({error:await classifyLimit(result,provider)}));
   if (!result.ok) return fail(result.status,[401,403].includes(result.status)
     ? '请检查密钥和模型权限' : '模型请求失败，请检查模型名称和额度');
