@@ -1,12 +1,13 @@
 {
   "name": "meow-teach",
   "private": true,
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "喵讲堂 MeowTeach — 费曼学习法语音讲题助手 (Feynman Teach-Back Voice Learning App)",
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --port 5174",
+    "start": "node server/start.mjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test": "vitest run",

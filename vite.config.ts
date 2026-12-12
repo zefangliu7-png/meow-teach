@@ -8,6 +8,8 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 };
 
 export default defineConfig({
+  // Only explicitly public variables may be exposed to browser code.
+  envPrefix: 'MEOW_PUBLIC_',
   base: process.env.GITHUB_PAGES === 'true' ? '/meow-teach/' : '/',
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),

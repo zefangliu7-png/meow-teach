@@ -173,8 +173,7 @@ export interface RoundReport {
 export type AIProvider = 'local' | 'gemini' | 'deepseek' | 'openai';
 
 export interface ProviderProfile {
-  apiKey: string;
-  baseUrl?: string;
+
   model: string;
 }
 
@@ -182,11 +181,9 @@ export type Strictness = 'gentle' | 'standard' | 'strict';
 
 export interface AppSettings {
   provider: AIProvider;
-  apiKey: string;
-  /** For OpenAI-compatible endpoints (OpenAI, DeepSeek, Moonshot, Ollama, etc.) */
-  baseUrl: string;
+  configured: AIProvider[];
   model: string;
-  /** Saved per-provider credentials so users can one-click switch between Gemini & DeepSeek without re-entering keys */
+  /** Only non-sensitive model preferences are stored in the browser. */
   profiles?: Partial<Record<'gemini' | 'deepseek' | 'openai', ProviderProfile>>;
   strictness: Strictness;
   speechLang: 'zh-CN' | 'en-US';

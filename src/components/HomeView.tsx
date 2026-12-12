@@ -81,7 +81,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const filteredDecks =
     activeCategory === 'ALL' ? decks : decks.filter((d) => d.category === activeCategory);
 
-  const hasAiConfigured = settings.provider !== 'local' && settings.apiKey.trim().length > 0;
+  const hasAiConfigured = settings.provider !== 'local' && settings.configured.includes(settings.provider);
 
   const mounted = React.useRef(false);
   React.useEffect(() => {

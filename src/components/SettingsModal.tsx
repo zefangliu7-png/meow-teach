@@ -1,5 +1,7 @@
+import { desktop, updateSession, type KeyChanges } from '../services/gateway';
+import { EngineSwitch } from './EngineSwitch';
 import React, { useState } from 'react';
-import { X, Save, RefreshCw, Check } from 'lucide-react';
+import { X, Save, RefreshCw } from 'lucide-react';
 import type { AIProvider, AppSettings, Strictness } from '../types';
 import { fetchAvailableGeminiModels } from '../services/evaluator';
 import { switchProviderProfile } from '../services/storage';
@@ -16,6 +18,9 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
   onClose,
   onSave,
 }) => {
+  const [changes,setChanges] = useState<KeyChanges>({});
+  const [saving,setSaving] = useState(false);
+  const [error,setError] = useState('');
   const [draft, setDraft] = useState<AppSettings>(settings);
   const [detectedModels, setDetectedModels] = useState<string[]>([]);
   const [isDetecting, setIsDetecting] = useState(false);
@@ -30,10 +35,10 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
     setDetectError(null);
     setIsDetecting(true);
     try {
-      const models = await fetchAvailableGeminiModels(draft.apiKey);
+      const models = await fetchAvailableGeminiModels();
       setDetectedModels(models.slice(0, 6));
       if (models.length > 0) {
-        setDraft((d) => ({ ...d, model: models[0] }));
+        setDraft((d) => d.provider === 'gemini' ? { ...d, model: models[0] } : d);
       } else {
         setDetectError('未找到可用文本生成模型，请检查密钥权限。');
       }
@@ -44,14 +49,24 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
     }
   };
 
-  const handleSave = () => {
-    onSave(draft);
-    onClose();
-  };
-
-  const hasSavedKey = (p: 'gemini' | 'deepseek' | 'openai') => {
-    if (draft.provider === p) return Boolean(draft.apiKey.trim());
-    return Boolean(draft.profiles?.[p]?.apiKey?.trim());
+  const selected = draft.provider;
+  const pending = selected === 'local' ? undefined : changes[selected];
+  const saved = draft.configured.includes(selected);
+  const handleSave = async () => {
+    if (saving) return;
+    setSaving(true);
+    setError('');
+    try {
+      const payload = Object.fromEntries(Object.entries(changes).filter(([,v])=>v !== ''));
+      const configured = Object.keys(payload).length
+        ? (await updateSession('keys',payload))!.configured
+        : draft.configured;
+      const next = {...draft,configured};
+      onSave(configured.some(id=>id===selected) ? next : switchProviderProfile(next,'local'));
+      onClose();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '保存失败，请重试');
+    } finally { setSaving(false); }
   };
 
   return (
@@ -61,7 +76,7 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
           <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">设置</h2>
           <button
             type="button"
-            onClick={onClose}
+            disabled={saving} onClick={onClose}
             aria-label="关闭设置"
             className="p-1 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
           >
@@ -77,43 +92,12 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
                 点评与出题引擎（各引擎密钥独立保存，支持一键切换）
               </label>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {(
-                [
-                  { id: 'local', label: '离线模式' },
-                  { id: 'gemini', label: 'Gemini' },
-                  { id: 'deepseek', label: 'DeepSeek' },
-                  { id: 'openai', label: 'OpenAI 兼容' },
-                ] as Array<{ id: AIProvider; label: string }>
-              ).map((p) => {
-                const configured = p.id !== 'local' && hasSavedKey(p.id);
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => handleSelectProvider(p.id)}
-                    className={`relative py-2 px-2.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer flex items-center justify-center gap-1 ${
-                      draft.provider === p.id
-                        ? 'border-zinc-900 dark:border-zinc-100 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'
-                        : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-900'
-                    }`}
-                  >
-                    <span>{p.label}</span>
-                    {configured && (
-                      <Check
-                        className={`w-3 h-3 ${
-                          draft.provider === p.id
-                            ? 'text-emerald-400 dark:text-emerald-600'
-                            : 'text-emerald-500'
-                        }`}
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            {draft.provider !== 'local' && (
+            <EngineSwitch expanded settings={draft} select={handleSelectProvider}/>
+            <p className="text-xs leading-5 text-zinc-500 dark:text-zinc-400">
+              {desktop ? '密钥按桌面账号加密保存在这台 Mac。勾选表示已保存，不代表已验证。仅支持官方接口。'
+                : 'GitHub Pages 仅支持离线练习。在线模型与密钥管理请打开 Mac 桌面版。'}
+            </p>
+            {desktop && selected !== 'local' && (
               <div className="space-y-3 pt-2 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 p-4">
                 {/* DeepSeek Quick Model Presets */}
                 {draft.provider === 'deepseek' && (
@@ -129,7 +113,6 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
                         onClick={() =>
                           setDraft((d) => ({
                             ...d,
-                            baseUrl: d.baseUrl || 'https://api.deepseek.com/v1',
                             model: m.id,
                           }))
                         }
@@ -153,37 +136,17 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
                         ? 'Google Gemini API Key'
                         : 'API 密钥'}
                   </label>
-                  <input
-                    type="password"
-                    value={draft.apiKey}
-                    onChange={(e) => setDraft((d) => ({ ...d, apiKey: e.target.value }))}
-                    placeholder={
-                      draft.provider === 'deepseek'
-                        ? '输入 sk-...（仅保存在本设备浏览器）'
-                        : '输入密钥（仅存于本设备）'
-                    }
-                    className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-500"
-                  />
+                  <input key={selected} type="password" autoComplete="off" spellCheck={false}
+                    aria-label="API 密钥" value={pending ?? ''} disabled={saving || pending === null}
+                    onChange={e => setChanges({...changes,[selected]:e.target.value.trim()})}
+                    placeholder={pending === null ? '保存后移除' : saved ? '已保存 · 留空保持不变' : '粘贴新密钥'}
+                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm"/>
+                  {saved && <button type="button" disabled={saving} className="text-xs text-rose-600 dark:text-rose-400 mt-2 cursor-pointer"
+                    onClick={()=>setChanges({...changes,[selected]:pending===null ? '' : null})}>
+                    {pending === null ? '撤销移除' : '移除此账号的密钥'}
+                  </button>}
+                  {!pending && (!saved || pending === null) && <p className="mt-2 text-xs">未配置时将使用离线模式。</p>}
                 </div>
-
-                {(draft.provider === 'openai' || draft.provider === 'deepseek') && (
-                  <div>
-                    <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                      接口地址 (Base URL)
-                    </label>
-                    <input
-                      type="text"
-                      value={draft.baseUrl}
-                      onChange={(e) => setDraft((d) => ({ ...d, baseUrl: e.target.value }))}
-                      placeholder={
-                        draft.provider === 'deepseek'
-                          ? 'https://api.deepseek.com/v1'
-                          : 'https://api.openai.com/v1'
-                      }
-                      className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-500"
-                    />
-                  </div>
-                )}
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
@@ -194,7 +157,8 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
                       <button
                         type="button"
                         onClick={handleDetectGeminiModels}
-                        disabled={isDetecting || !draft.apiKey.trim()}
+                        disabled={isDetecting || !saved || !!pending || pending === null}
+                        title="先保存密钥，再检测模型"
                         className="inline-flex items-center gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 disabled:opacity-40 cursor-pointer"
                       >
                         <RefreshCw
@@ -311,13 +275,15 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
             </div>
           </div>
 
+          {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
           <button
             type="button"
+            disabled={saving || isDetecting}
             onClick={handleSave}
             className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-90 transition-opacity cursor-pointer"
           >
             <Save className="w-4 h-4" strokeWidth={1.75} />
-            保存设置
+            {saving ? '保存中…' : '保存设置'}
           </button>
         </div>
       </div>

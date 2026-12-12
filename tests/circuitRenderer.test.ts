@@ -169,8 +169,7 @@ describe('generateDetailedSolution discipline routing & anti-mechanics-leakage g
 
     const settings: AppSettings = {
       provider: 'gemini',
-      apiKey: 'fake-key',
-      baseUrl: '',
+      configured: ['gemini'],
       model: 'gemini-2.5-flash',
       strictness: 'standard',
       speechLang: 'zh-CN',

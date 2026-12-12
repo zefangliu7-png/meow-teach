@@ -1,3 +1,4 @@
+import { desktop } from '../services/gateway';
 import React, { useState } from 'react';
 import { ArrowLeft, Eye, EyeOff, Lock, Moon, Sun, User, AlertCircle } from 'lucide-react';
 import { loginAccount, registerAccount } from '../services/auth';
@@ -85,9 +86,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               {mode === 'login' ? '登录喵讲堂' : '创建学习账号'}
             </h1>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              {mode === 'login'
-                ? '题库和学习记录保存在当前浏览器，按账号分开'
-                : '新账号默认从空白题库开始，自由打造专属知识库'}
+              {desktop
+                ? '首次升级请用原用户名创建桌面账号，设置全新密码。当前浏览器的题库和复盘会保留，密钥需重新配置一次。'
+                : '网页版仅支持离线练习。账号和记录保存在当前浏览器，在线引擎请用桌面版。'}
             </p>
           </div>
 
@@ -119,7 +120,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
               }`}
             >
-              注册新账号
+              {desktop ? '创建桌面账号' : '注册新账号'}
             </button>
           </div>
 
@@ -160,7 +161,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="输入密码（至少 4 位）"
+                  placeholder={desktop ? '输入新设的桌面密码（至少 12 位）' : '输入密码（至少 4 位）'}
                   required
                   className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-500"
                 />
@@ -214,7 +215,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 ? '处理中…'
                 : mode === 'login'
                   ? '登录并开始学习'
-                  : '注册并进入空白题库'}
+                  : '创建账号并进入题库'}
             </button>
           </form>
         </div>

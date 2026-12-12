@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meowteach-v2';
+const CACHE_NAME = 'meowteach-v3';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -18,7 +18,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith("/api/") || url.origin !== self.location.origin) return;
 
   // Always network-first with no-store for HTML navigations so deployments show up immediately
   if (request.mode === 'navigate' || request.destination === 'document') {

@@ -60,7 +60,7 @@ describe('generateQuestionsFromNotes (local mode)', () => {
     const questions = await generateQuestionsFromNotes(notes, 2, {
       ...DEFAULT_SETTINGS,
       provider: 'local',
-      apiKey: '',
+      configured: [],
     });
 
     expect(questions).toHaveLength(2);
@@ -78,7 +78,7 @@ describe('evaluateExplanation Gemini 503 resilience', () => {
     const mechQuestion = DEFAULT_DECKS[0].questions[0];
     const mockFetch = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
-      if (url.includes('/models?key=')) {
+      if (url === '/api/ai/gemini/models') {
         return new Response(
           JSON.stringify({
             models: [
@@ -138,7 +138,7 @@ describe('evaluateExplanation Gemini 503 resilience', () => {
     const res = await evaluateExplanation(mechQuestion, '广义坐标消除了约束', [], {
       ...DEFAULT_SETTINGS,
       provider: 'gemini',
-      apiKey: 'test-key',
+      configured: ['gemini'],
       model: 'gemini-2.5-flash',
     });
 

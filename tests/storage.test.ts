@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   DEFAULT_SETTINGS,
+  clearLegacySettings,
   addStudySessionSec,
   loadDecks,
   loadReports,
@@ -47,38 +48,37 @@ describe('auth & per-account isolated storage', () => {
 
     expect(loadDecks('Alice')).toHaveLength(1);
     expect(loadDecks('Bob')).toEqual([]);
-    expect(loadSettings('Alice').apiKey).toBe('alice-gemini-key');
-    expect(loadSettings('Bob').apiKey).toBe('');
+    expect(JSON.stringify(localStorage)).not.toContain('alice-gemini-key');
+    expect(loadSettings('Alice').configured).toEqual([]);
+    expect(loadSettings('Bob').configured).toEqual([]);
   });
 
-  it('authenticates the pre-provisioned MargarineL account and rejects wrong passwords', async () => {
-    const okLogin = await loginAccount('MargarineL', 'Liu106605');
-    expect(okLogin.ok).toBe(true);
-
-    const badLogin = await loginAccount('MargarineL', 'wrongpass');
-    expect(badLogin.ok).toBe(false);
+  it('authenticates offline profiles without a pre-provisioned password', async () => {
+    await registerAccount('OfflineTest','example-test-only');
+    expect((await loginAccount('OfflineTest','example-test-only')).ok).toBe(true);
+    expect((await loginAccount('OfflineTest','wrongpass')).ok).toBe(false);
   });
 
-  it('supports 30-day persistent login and rejects expired or non-remembered sessions', async () => {
-    await loginAccount('MargarineL', 'Liu106605', true);
+  it('supports 30-day persistent offline login and rejects expired sessions', async () => {
+    await registerAccount('OfflineTest','example-test-only',true);
     sessionStorage.clear(); // simulate closing and reopening browser
-    expect(getCurrentUsername()).toBe('MargarineL');
+    expect(getCurrentUsername()).toBe('OfflineTest');
 
     // Simulate expired 30-day session
     localStorage.setItem(
       'meowteach_session_v1',
-      JSON.stringify({ username: 'MargarineL', expiresAt: Date.now() - 1000, remember30Days: true })
+      JSON.stringify({ username: 'OfflineTest', expiresAt: Date.now() - 1000, remember30Days: true })
     );
     expect(getCurrentUsername()).toBeNull();
 
     // Non-remembered login clears after browser closes (sessionStorage cleared)
-    await loginAccount('MargarineL', 'Liu106605', false);
-    expect(getCurrentUsername()).toBe('MargarineL');
+    await loginAccount('OfflineTest','example-test-only',false);
+    expect(getCurrentUsername()).toBe('OfflineTest');
     sessionStorage.clear();
     expect(getCurrentUsername()).toBeNull();
   });
 
-  it('migrates legacy decks and Google Gemini API key back to MargarineL while keeping new accounts empty', () => {
+  it('keeps legacy decks while removing old browser keys', () => {
     localStorage.setItem(
       'meowteach_settings_v1',
       JSON.stringify({
@@ -105,12 +105,13 @@ describe('auth & per-account isolated storage', () => {
 
     const ownerDecks = loadDecks('MargarineL');
     expect(ownerDecks.some((d) => d.id === 'my-old-deck')).toBe(true);
-    const ownerSettings = loadSettings('MargarineL');
-    expect(ownerSettings.profiles?.gemini?.apiKey).toBe('legacy-google-gemini-key');
+    clearLegacySettings();
+    expect(JSON.stringify(localStorage)).not.toContain('legacy-google-gemini-key');
+    expect(loadSettings('MargarineL').configured).toEqual([]);
 
     // Other brand-new accounts still start with 0 decks and no leaked keys
     expect(loadDecks('FreshUser')).toEqual([]);
-    expect(loadSettings('FreshUser').profiles?.gemini?.apiKey).toBe('');
+    expect(loadSettings('FreshUser').configured).toEqual([]);
   });
 
   it('persists and loads settings cleanly', () => {
@@ -120,22 +121,13 @@ describe('auth & per-account isolated storage', () => {
     expect(loaded.questionsPerRound).toBe(5);
   });
 
-  it('preserves independent API keys when switching between Gemini and DeepSeek', () => {
-    const withGemini = {
-      ...DEFAULT_SETTINGS,
-      provider: 'gemini' as const,
-      apiKey: 'gemini-secret',
-      model: 'gemini-flash-latest',
-    };
-    const switchedToDeepSeek = switchProviderProfile(withGemini, 'deepseek');
-    expect(switchedToDeepSeek.provider).toBe('deepseek');
-    expect(switchedToDeepSeek.baseUrl).toBe('https://api.deepseek.com/v1');
-    expect(switchedToDeepSeek.model).toBe('deepseek-flash');
-
-    const withDeepSeekKey = { ...switchedToDeepSeek, apiKey: 'sk-deepseek-secret' };
-    const backToGemini = switchProviderProfile(withDeepSeekKey, 'gemini');
-    expect(backToGemini.apiKey).toBe('gemini-secret');
-    expect(backToGemini.profiles?.deepseek?.apiKey).toBe('sk-deepseek-secret');
+  it('keeps model preferences but never persists configured status', () => {
+    const first = {...DEFAULT_SETTINGS,provider:'gemini' as const,model:'custom-gemini',configured:['gemini' as const]};
+    const second = switchProviderProfile(first,'deepseek');
+    expect(second.model).toBe('deepseek-flash');
+    expect(switchProviderProfile(second,'gemini').model).toBe('custom-gemini');
+    saveSettings(first,'Alice');
+    expect(loadSettings('Alice').configured).toEqual([]);
   });
 
   it('tracks cumulative study duration per account cleanly', () => {

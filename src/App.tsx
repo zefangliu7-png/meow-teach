@@ -1,3 +1,4 @@
+import { EngineSwitch } from './components/EngineSwitch';
 import { planRound } from './services/practice';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -79,6 +80,7 @@ export default function App() {
   const [currentReport, setCurrentReport] = useState<RoundReport | null>(null);
 
   const [isNewDeckOpen, setIsNewDeckOpen] = useState(false);
+  const [previewProvider, setPreviewProvider] = useState<AIProvider | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   // Welcome -> Auth -> Study workspace flow & study timer state
@@ -137,10 +139,10 @@ export default function App() {
 
   const handleQuickSwitchProvider = (target: AIProvider) => {
     const next = switchProviderProfile(settings, target);
-    handleSaveSettings(next);
-    if (target !== 'local' && !next.apiKey.trim()) {
+    if (target !== 'local' && !next.configured.includes(target)) {
+      setPreviewProvider(target);
       setIsSettingsOpen(true);
-    }
+    } else handleSaveSettings(next);
   };
 
   const handleStartStudy = () => {
@@ -183,8 +185,14 @@ export default function App() {
     window.scrollTo(0, 0);
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     if (!canLeave()) return;
+    try {
+      await logoutAccount();
+    } catch {
+      window.alert('未能确认退出，请重新打开桌面版并刷新页面。');
+      return;
+    }
     stopSpeaking();
     if (isStudying && sessionSec > 0 && currentUser) {
       addStudySessionSec(sessionSec, currentUser);
@@ -192,7 +200,7 @@ export default function App() {
     setIsStudying(false);
     setSessionSec(0);
     setIsSummaryOpen(false);
-    logoutAccount();
+    setSettings(loadSettings());
     setCurrentUser(null);
     setDecks([]);
     setReports([]);
@@ -438,29 +446,7 @@ export default function App() {
               {APP_VERSION}
             </span>
 
-            {/* Quick AI Engine Switcher (Gemini / DeepSeek / 离线) */}
-            <div className="hidden lg:inline-flex items-center rounded-lg border border-zinc-200 dark:border-zinc-800 p-0.5 bg-zinc-50 dark:bg-zinc-900 text-[11px]">
-              {(
-                [
-                  { id: 'gemini', label: 'Gemini' },
-                  { id: 'deepseek', label: 'DeepSeek' },
-                  { id: 'local', label: '离线' },
-                ] as Array<{ id: AIProvider; label: string }>
-              ).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleQuickSwitchProvider(item.id)}
-                  className={`px-2 py-1 rounded-md font-medium transition-colors cursor-pointer ${
-                    settings.provider === item.id
-                      ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'
-                      : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
+            <EngineSwitch settings={settings} select={handleQuickSwitchProvider}/>
           </div>
 
           <nav aria-label="学习导航" className="flex items-center gap-1 sm:gap-1.5">
@@ -628,8 +614,8 @@ export default function App() {
 
       <SettingsModal
         isOpen={isSettingsOpen}
-        settings={settings}
-        onClose={() => setIsSettingsOpen(false)}
+        settings={previewProvider ? switchProviderProfile(settings,previewProvider) : settings}
+        onClose={() => { setPreviewProvider(null); setIsSettingsOpen(false); }}
         onSave={handleSaveSettings}
       />
 

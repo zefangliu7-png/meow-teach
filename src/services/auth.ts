@@ -1,3 +1,4 @@
+import { account, desktop, updateSession } from './gateway';
 export interface UserAccount {
   username: string;
   passwordHash: string;
@@ -15,16 +16,16 @@ const LEGACY_CURRENT_USER_KEY = 'meowteach_current_user_v1';
 const SESSION_KEY = 'meowteach_session_v1';
 export const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
-/**
- * Default pre-provisioned account (stores only one-way salted SHA-256 hash, never plaintext).
- */
-const DEFAULT_ACCOUNTS: UserAccount[] = [
-  {
-    username: 'MargarineL',
-    passwordHash: '19c9ec5c03d6b2750a286af633fc5debb42956b3127bb3363a030ac469b5e50c',
-    createdAt: 1765466400000,
-  },
-];
+// Static Pages profiles are local only and never authorize proxy requests.
+
+async function authenticate(action:'register'|'login', username:string,password:string,remember:boolean) {
+  try {
+    const user = await updateSession(action,{username,password,remember});
+    return {ok:true as const, username:user!.username};
+  } catch (error) {
+    return {ok:false as const,error:error instanceof Error ? error.message : '登录失败'};
+  }
+}
 
 /**
  * Deterministic password hashing (SHA-256 via Web Crypto when available,
@@ -51,18 +52,13 @@ export async function hashPassword(username: string, password: string): Promise<
 }
 
 export function loadAccounts(): UserAccount[] {
-  if (typeof localStorage === 'undefined') return [...DEFAULT_ACCOUNTS];
+  if (typeof localStorage === 'undefined') return [];
   try {
     const raw = localStorage.getItem(ACCOUNTS_KEY);
     const saved: UserAccount[] = raw ? (JSON.parse(raw) as UserAccount[]) : [];
-    const list = Array.isArray(saved) ? saved : [];
-    const existingNames = new Set(list.map((a) => a.username.toLowerCase()));
-    const missingDefaults = DEFAULT_ACCOUNTS.filter(
-      (d) => !existingNames.has(d.username.toLowerCase())
-    );
-    return [...missingDefaults, ...list];
+    return Array.isArray(saved) ? saved : [];
   } catch {
-    return [...DEFAULT_ACCOUNTS];
+    return [];
   }
 }
 
@@ -93,6 +89,7 @@ function parseSession(raw: string | null): AuthSession | null {
 }
 
 export function getCurrentUsername(): string | null {
+  if (desktop) return account()?.username ?? null;
   const now = Date.now();
 
   // 1. Check active tab/window sessionStorage first
@@ -163,6 +160,7 @@ export async function registerAccount(
   password: string,
   remember30Days = true
 ): Promise<{ ok: true; username: string } | { ok: false; error: string }> {
+  if (desktop) return authenticate('register',usernameInput,password,remember30Days);
   const username = usernameInput.trim();
   if (username.length < 2 || username.length > 24) {
     return { ok: false, error: '账号长度需在 2~24 个字符之间' };
@@ -192,6 +190,7 @@ export async function loginAccount(
   password: string,
   remember30Days = true
 ): Promise<{ ok: true; username: string } | { ok: false; error: string }> {
+  if (desktop) return authenticate('login',usernameInput,password,remember30Days);
   const username = usernameInput.trim();
   if (!username || !password) {
     return { ok: false, error: '请输入账号和密码' };
@@ -213,6 +212,7 @@ export async function loginAccount(
   return { ok: true, username: found.username };
 }
 
-export function logoutAccount(): void {
+export async function logoutAccount() {
+  if (desktop) await updateSession('logout');
   setCurrentUsername(null);
 }

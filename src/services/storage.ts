@@ -1,3 +1,4 @@
+import { account, engines, type Online } from './gateway';
 import { DEFAULT_DECKS } from '../data/defaultDecks';
 import type { AppSettings, Deck, MistakeItem, Question, RoundReport } from '../types';
 
@@ -10,29 +11,15 @@ const KEYS = {
   STUDY_TOTAL_SEC: 'meowteach_study_total_sec_v1',
 } as const;
 
-const ENV_DEEPSEEK_KEY =
-  (typeof import.meta !== 'undefined' &&
-    (import.meta as unknown as { env?: Record<string, string | undefined> }).env
-      ?.VITE_DEEPSEEK_API_KEY?.trim()) ||
-  '';
-
-export const DEFAULT_PROVIDER_PROFILES: Record<
-  'gemini' | 'deepseek' | 'openai',
-  { apiKey: string; baseUrl: string; model: string }
-> = {
-  gemini: { apiKey: '', baseUrl: '', model: 'gemini-flash-latest' },
-  deepseek: {
-    apiKey: ENV_DEEPSEEK_KEY,
-    baseUrl: 'https://api.deepseek.com/v1',
-    model: 'deepseek-flash',
-  },
-  openai: { apiKey: '', baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
-};
+export const DEFAULT_PROVIDER_PROFILES = {
+  gemini: { model: 'gemini-flash-latest' },
+  deepseek: { model: 'deepseek-flash' },
+  openai: { model: 'gpt-4o-mini' },
+} satisfies Record<Online,{model:string}>;
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  provider: ENV_DEEPSEEK_KEY ? 'deepseek' : 'local',
-  apiKey: ENV_DEEPSEEK_KEY,
-  baseUrl: 'https://api.deepseek.com/v1',
+  provider: 'local',
+  configured: [],
   model: 'deepseek-flash',
   profiles: { ...DEFAULT_PROVIDER_PROFILES },
   strictness: 'standard',
@@ -188,155 +175,46 @@ export function deleteReport(reportId: string, accountId?: string): RoundReport[
   return updated;
 }
 
+function preferences(saved: Partial<AppSettings>) {
+  const profiles = {...DEFAULT_PROVIDER_PROFILES};
+  for (const {id} of engines) {
+    if (id === 'local') continue;
+    const model = saved.provider === id ? saved.model : saved.profiles?.[id]?.model;
+    if (model && /^[a-zA-Z0-9_.:-]{1,128}$/.test(model)) profiles[id] = {model};
+  }
+  const {provider, strictness, speechLang, autoSpeakFeedback, speechRate, theme, questionsPerRound} =
+    {...DEFAULT_SETTINGS,...saved};
+  return {provider, strictness, speechLang, autoSpeakFeedback, speechRate, theme, questionsPerRound, profiles};
+}
+
+// Remove credentials from all old profiles without uploading them or changing study data.
+export function clearLegacySettings() {
+  for (const key of Object.keys(localStorage)) {
+    if (key === KEYS.SETTINGS || /^meowteach_u_.*_meowteach_settings_v1$/.test(key)) {
+      const old = localStorage.getItem(key);
+      if (old?.includes('"apiKey"') || old?.includes('"baseUrl"')) {
+        localStorage.setItem(key, JSON.stringify(preferences(safeParse(old,{}))));
+      }
+    }
+  }
+}
+
 export function loadSettings(accountId?: string): AppSettings {
-  if (typeof localStorage === 'undefined') return DEFAULT_SETTINGS;
-  const key = scopedKey(KEYS.SETTINGS, accountId);
-  const saved = safeParse<Partial<AppSettings>>(localStorage.getItem(key), {});
-  const isOwnerAccount = isOwnerAccountId(accountId);
-
-  // Pull legacy pre-auth settings (e.g. previously saved Google Gemini API key) for owner account
-  const legacySaved = isOwnerAccount
-    ? safeParse<Partial<AppSettings>>(localStorage.getItem(KEYS.SETTINGS), {})
-    : {};
-
-  const legacyProfiles = { ...(legacySaved.profiles ?? {}) };
-  if (legacySaved.provider && legacySaved.provider !== 'local' && legacySaved.apiKey?.trim()) {
-    const existingLegacy = legacyProfiles[legacySaved.provider];
-    if (!existingLegacy?.apiKey?.trim()) {
-      legacyProfiles[legacySaved.provider] = {
-        apiKey: legacySaved.apiKey.trim(),
-        baseUrl: legacySaved.baseUrl ?? DEFAULT_PROVIDER_PROFILES[legacySaved.provider].baseUrl,
-        model: legacySaved.model ?? DEFAULT_PROVIDER_PROFILES[legacySaved.provider].model,
-      };
-    }
-  }
-
-  const baseProfiles = {
-    ...DEFAULT_PROVIDER_PROFILES,
-    deepseek: {
-      ...DEFAULT_PROVIDER_PROFILES.deepseek,
-      apiKey: isOwnerAccount ? ENV_DEEPSEEK_KEY : '',
-    },
-  };
-
-  const mergedProfiles = {
-    ...baseProfiles,
-    ...legacyProfiles,
-    ...(saved.profiles ?? {}),
-  };
-
-  // Preserve legacy Gemini key if scoped profile has empty Gemini key
-  if (
-    isOwnerAccount &&
-    !mergedProfiles.gemini?.apiKey?.trim() &&
-    legacyProfiles.gemini?.apiKey?.trim()
-  ) {
-    mergedProfiles.gemini = {
-      ...baseProfiles.gemini,
-      ...legacyProfiles.gemini,
-    };
-  }
-
-  // Migrate active provider's key/model into its profile if missing
-  if (saved.provider && saved.provider !== 'local' && saved.apiKey) {
-    const existing = mergedProfiles[saved.provider];
-    if (!existing?.apiKey) {
-      mergedProfiles[saved.provider] = {
-        apiKey: saved.apiKey,
-        baseUrl: saved.baseUrl ?? baseProfiles[saved.provider].baseUrl,
-        model: saved.model ?? baseProfiles[saved.provider].model,
-      };
-    }
-  }
-  // Auto-fill local .env.local DeepSeek API key for owner account and upgrade legacy deepseek-chat default
-  if (isOwnerAccount && ENV_DEEPSEEK_KEY && !mergedProfiles.deepseek?.apiKey?.trim()) {
-    mergedProfiles.deepseek = {
-      ...baseProfiles.deepseek,
-      ...(mergedProfiles.deepseek ?? {}),
-      apiKey: ENV_DEEPSEEK_KEY,
-    };
-  }
-  if (mergedProfiles.deepseek?.model === 'deepseek-chat') {
-    mergedProfiles.deepseek = { ...mergedProfiles.deepseek, model: 'deepseek-flash' };
-  }
-
-  const fallbackProvider: AppSettings['provider'] =
-    isOwnerAccount && ENV_DEEPSEEK_KEY
-      ? 'deepseek'
-      : isOwnerAccount && mergedProfiles.gemini?.apiKey?.trim()
-        ? 'gemini'
-        : 'local';
-
-  const nextSettings: AppSettings = {
-    ...DEFAULT_SETTINGS,
-    ...legacySaved,
-    provider: saved.provider ?? legacySaved.provider ?? fallbackProvider,
-    apiKey: isOwnerAccount ? ENV_DEEPSEEK_KEY : '',
-    ...saved,
-    profiles: mergedProfiles,
-  };
-  if (nextSettings.provider !== 'local') {
-    const prof = mergedProfiles[nextSettings.provider];
-    if (!nextSettings.apiKey?.trim() && prof?.apiKey) {
-      nextSettings.apiKey = prof.apiKey;
-    }
-    if (nextSettings.provider === 'deepseek' && nextSettings.model === 'deepseek-chat') {
-      nextSettings.model = 'deepseek-flash';
-    }
-  }
-  return nextSettings;
+  const saved = safeParse<Partial<AppSettings>>(localStorage.getItem(scopedKey(KEYS.SETTINGS, accountId)),{});
+  const prefs = preferences(saved);
+  const current = account();
+  const configured = current && current.username === accountId ? current.configured : [];
+  const provider = configured.some(id => id === prefs.provider) ? prefs.provider : 'local';
+  return {...prefs, configured, provider, model:provider === 'local' ? '' : prefs.profiles[provider].model};
 }
 
-export function saveSettings(settings: AppSettings, accountId?: string): void {
-  if (typeof localStorage === 'undefined') return;
-  const nextProfiles = {
-    ...DEFAULT_PROVIDER_PROFILES,
-    ...(settings.profiles ?? {}),
-  };
-  if (settings.provider !== 'local') {
-    nextProfiles[settings.provider] = {
-      apiKey: settings.apiKey,
-      baseUrl: settings.baseUrl,
-      model: settings.model,
-    };
-  }
-  localStorage.setItem(
-    scopedKey(KEYS.SETTINGS, accountId),
-    JSON.stringify({ ...settings, profiles: nextProfiles })
-  );
+export function saveSettings(settings: AppSettings, accountId?: string) {
+  localStorage.setItem(scopedKey(KEYS.SETTINGS,accountId),JSON.stringify(preferences(settings)));
 }
 
-/**
- * Switches active AI provider while preserving each provider's independent API key,
- * baseUrl, and model in settings.profiles.
- */
-export function switchProviderProfile(
-  settings: AppSettings,
-  targetProvider: AppSettings['provider']
-): AppSettings {
-  const nextProfiles = {
-    ...DEFAULT_PROVIDER_PROFILES,
-    ...(settings.profiles ?? {}),
-  };
-  if (settings.provider !== 'local') {
-    nextProfiles[settings.provider] = {
-      apiKey: settings.apiKey,
-      baseUrl: settings.baseUrl,
-      model: settings.model,
-    };
-  }
-  if (targetProvider === 'local') {
-    return { ...settings, provider: 'local', profiles: nextProfiles };
-  }
-  const targetProfile = nextProfiles[targetProvider] ?? DEFAULT_PROVIDER_PROFILES[targetProvider];
-  return {
-    ...settings,
-    provider: targetProvider,
-    apiKey: targetProfile.apiKey ?? '',
-    baseUrl: targetProfile.baseUrl ?? DEFAULT_PROVIDER_PROFILES[targetProvider].baseUrl,
-    model: targetProfile.model || DEFAULT_PROVIDER_PROFILES[targetProvider].model,
-    profiles: nextProfiles,
-  };
+export function switchProviderProfile(settings: AppSettings, provider: AppSettings['provider']): AppSettings {
+  const profiles = preferences(settings).profiles;
+  return {...settings, profiles, provider, model:provider === 'local' ? '' : profiles[provider].model};
 }
 
 export function loadTotalStudySec(accountId?: string): number {

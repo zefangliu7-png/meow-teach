@@ -1,3 +1,4 @@
+import { post } from './gateway';
 import type {
   AnalysisScope,
   AppSettings,
@@ -356,12 +357,8 @@ export function extractJsonObject(raw: string): Record<string, unknown> {
  * Fetches available Gemini generateContent models for the user's API key,
  * prioritizing active Flash models.
  */
-export async function fetchAvailableGeminiModels(apiKey: string): Promise<string[]> {
-  const key = apiKey.trim();
-  if (!key) throw new Error('请先输入 Gemini API Key');
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`
-  );
+export async function fetchAvailableGeminiModels(): Promise<string[]> {
+  const res = await post('ai/gemini/models');
   if (!res.ok) {
     const errText = await res.text();
     throw new Error(`获取模型列表失败 (${res.status}): ${errText.slice(0, 140)}`);
@@ -403,20 +400,14 @@ export async function fetchAvailableGeminiModels(apiKey: string): Promise<string
 
 async function callGeminiOnce(
   model: string,
-  apiKey: string,
   prompt: string
 ): Promise<{ ok: true; text: string } | { ok: false; status: number; errText: string }> {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
+  const res = await post('ai/gemini/' + encodeURIComponent(model) + ':generateContent', {
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
       generationConfig: {
         temperature: 0.4,
         responseMimeType: 'application/json',
       },
-    }),
   });
   if (!res.ok) {
     return { ok: false, status: res.status, errText: await res.text() };
@@ -468,21 +459,20 @@ async function callLLM(
   settings: AppSettings,
   systemPrompt = '你是一个严谨且温柔的费曼学习法 AI 听众，始终严格按要求输出合法 JSON。'
 ): Promise<string> {
-  if (!settings.apiKey.trim()) {
+  if (!settings.configured.includes(settings.provider)) {
     throw new Error('未配置 API Key');
   }
 
   if (settings.provider === 'gemini') {
-    const apiKey = settings.apiKey.trim();
     const preferredModel = (settings.model || 'gemini-flash-latest').trim();
     const combinedPrompt = systemPrompt ? `${systemPrompt}\n\n${prompt}` : prompt;
-    let lastResult = await callGeminiOnce(preferredModel, apiKey, combinedPrompt);
+    let lastResult = await callGeminiOnce(preferredModel, combinedPrompt);
     if (lastResult.ok) return lastResult.text;
 
     // 1. Brief retry on the same model for transient spikes (503 high demand / 429 / 5xx)
     if (isTransientStatus(lastResult.status)) {
       await sleep(800);
-      lastResult = await callGeminiOnce(preferredModel, apiKey, combinedPrompt);
+      lastResult = await callGeminiOnce(preferredModel, combinedPrompt);
       if (lastResult.ok) return lastResult.text;
     }
 
@@ -496,7 +486,7 @@ async function callLLM(
       };
 
       try {
-        const discovered = await fetchAvailableGeminiModels(apiKey);
+        const discovered = await fetchAvailableGeminiModels();
         for (const m of discovered) {
           addCandidate(m);
         }
@@ -514,7 +504,7 @@ async function callLLM(
       }
 
       for (const fallbackModel of candidates.slice(0, 4)) {
-        const retry = await callGeminiOnce(fallbackModel, apiKey, combinedPrompt);
+        const retry = await callGeminiOnce(fallbackModel, combinedPrompt);
         if (retry.ok) return retry.text;
         lastResult = retry;
       }
@@ -523,11 +513,8 @@ async function callLLM(
     throw new Error(formatFriendlyApiError('Gemini API', lastResult.status, lastResult.errText));
   }
 
-  // DeepSeek or OpenAI-compatible (OpenAI, DeepSeek, Moonshot, Qwen, Ollama, etc.)
   const isDeepSeek = settings.provider === 'deepseek';
-  const defaultBase = isDeepSeek ? 'https://api.deepseek.com/v1' : 'https://api.openai.com/v1';
   const defaultModel = isDeepSeek ? 'deepseek-flash' : 'gpt-4o-mini';
-  const base = (settings.baseUrl || defaultBase).replace(/\/+$/, '');
   const modelName = (settings.model || defaultModel).trim();
   const isReasoner = modelName.includes('reasoner');
 
@@ -542,15 +529,7 @@ async function callLLM(
     payload.temperature = 0.4;
   }
 
-  const doOpenAIRequest = () =>
-    fetch(`${base}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${settings.apiKey.trim()}`,
-      },
-      body: JSON.stringify(payload),
-    });
+  const doOpenAIRequest = () => post('ai/' + settings.provider + '/chat',payload);
 
   let res = await doOpenAIRequest();
   if (!res.ok && isTransientStatus(res.status)) {
@@ -579,7 +558,7 @@ export async function evaluateExplanation(
   previousTurns: DialogueTurn[],
   settings: AppSettings
 ): Promise<{ feedback: FeedbackResult; warning?: string }> {
-  if (settings.provider === 'local' || !settings.apiKey.trim()) {
+  if (settings.provider === 'local' || !settings.configured.includes(settings.provider)) {
     return {
       feedback: evaluateLocally(question, userExplanation, previousTurns, settings.strictness),
     };
@@ -648,7 +627,7 @@ export async function generateQuestionsFromNotes(
   count: number,
   settings: AppSettings
 ): Promise<Question[]> {
-  if (settings.provider === 'local' || !settings.apiKey.trim()) {
+  if (settings.provider === 'local' || !settings.configured.includes(settings.provider)) {
     const snippets = topicOrNotes
       .split(/[\n。；;]+/)
       .map((s) => s.trim())
@@ -791,7 +770,7 @@ export async function generateComprehensiveProblem(
   difficulty: 'medium' | 'hard',
   settings: AppSettings
 ): Promise<Question> {
-  if (settings.provider === 'local' || !settings.apiKey.trim()) {
+  if (settings.provider === 'local' || !settings.configured.includes(settings.provider)) {
     throw new Error('请先在右上角「设置」中配置 Google Gemini 或 OpenAI 兼容 API Key，再使用 AI 现出大题功能！');
   }
 
@@ -971,7 +950,7 @@ export async function generateDetailedSolution(
   settings: AppSettings,
   deck?: Pick<Deck, 'title' | 'category'> | null
 ): Promise<SolutionStep[]> {
-  if (settings.provider === 'local' || !settings.apiKey.trim()) {
+  if (settings.provider === 'local' || !settings.configured.includes(settings.provider)) {
     throw new Error('请先在右上角「设置」中配置 DeepSeek / Gemini 或 OpenAI 兼容 API Key，再使用 AI 生成分步详解。');
   }
 
@@ -1069,24 +1048,14 @@ export async function generateQuestionsFromImages(
     throw new Error('请先上传至少一张图片');
   }
 
-  const geminiKey =
-    settings.provider === 'gemini'
-      ? settings.apiKey.trim()
-      : settings.profiles?.gemini?.apiKey?.trim() || '';
+  if (settings.provider === 'local') throw new Error('离线模式不会上传图片，请先切换在线引擎。');
+  const geminiReady = settings.configured.includes('gemini');
   const geminiModel =
     settings.provider === 'gemini'
       ? settings.model || 'gemini-flash-latest'
       : settings.profiles?.gemini?.model || 'gemini-flash-latest';
 
-  const openaiKey =
-    settings.provider === 'openai'
-      ? settings.apiKey.trim()
-      : settings.profiles?.openai?.apiKey?.trim() || '';
-  const openaiBase = (
-    settings.provider === 'openai'
-      ? settings.baseUrl
-      : settings.profiles?.openai?.baseUrl || 'https://api.openai.com/v1'
-  ).replace(/\/+$/, '');
+  const openaiReady = settings.configured.includes('openai');
   const openaiModel =
     settings.provider === 'openai'
       ? settings.model || 'gpt-4o-mini'
@@ -1124,7 +1093,7 @@ export async function generateQuestionsFromImages(
 
   let rawText = '';
 
-  if (geminiKey) {
+  if (geminiReady && !(settings.provider === 'openai' && openaiReady)) {
     const parts: Array<Record<string, unknown>> = [{ text: promptText }];
     for (const img of images.slice(0, 6)) {
       const base64 = img.dataUrl.includes(',') ? img.dataUrl.split(',')[1] : img.dataUrl;
@@ -1135,14 +1104,9 @@ export async function generateQuestionsFromImages(
         },
       });
     }
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent?key=${encodeURIComponent(geminiKey)}`;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts }],
-        generationConfig: { temperature: 0.35, responseMimeType: 'application/json' },
-      }),
+    const res = await post('ai/gemini/' + encodeURIComponent(geminiModel) + ':generateContent', {
+      contents: [{ role: 'user', parts }],
+      generationConfig: { temperature: 0.35, responseMimeType: 'application/json' },
     });
     if (!res.ok) {
       throw new Error(formatFriendlyApiError('Gemini Vision', res.status, await res.text()));
@@ -1151,22 +1115,13 @@ export async function generateQuestionsFromImages(
       candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
     };
     rawText = data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
-  } else if (openaiKey) {
+  } else if (openaiReady) {
     const content: Array<Record<string, unknown>> = [{ type: 'text', text: promptText }];
     for (const img of images.slice(0, 6)) {
       content.push({ type: 'image_url', image_url: { url: img.dataUrl } });
     }
-    const res = await fetch(`${openaiBase}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${openaiKey}`,
-      },
-      body: JSON.stringify({
-        model: openaiModel,
-        temperature: 0.35,
-        messages: [{ role: 'user', content }],
-      }),
+    const res = await post('ai/openai/chat',{
+      model: openaiModel, temperature: 0.35, messages: [{ role: 'user', content }],
     });
     if (!res.ok) {
       throw new Error(formatFriendlyApiError('Vision API', res.status, await res.text()));
