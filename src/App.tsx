@@ -426,7 +426,7 @@ export default function App() {
   return (
     <div className="studio min-h-screen flex flex-col bg-white dark:bg-[#0E0F12] text-zinc-900 dark:text-zinc-100 transition-colors">
       {/* Top Navigation */}
-      <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#0E0F12]/95 backdrop-blur-xs border-b border-zinc-200 dark:border-zinc-800">
+      <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#0E0F12]/95 border-b border-zinc-200 dark:border-zinc-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2 sm:gap-3">
             <button
@@ -438,7 +438,7 @@ export default function App() {
               <span className="text-sm font-semibold tracking-tight">喵讲堂</span>
             </button>
             <span
-              className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-mono font-medium tracking-tight text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-700/80 select-none shrink-0"
+              className="text-xs text-zinc-500 dark:text-zinc-400 shrink-0"
               title={`当前版本 ${APP_VERSION}`}
               data-testid="app-version"
             >

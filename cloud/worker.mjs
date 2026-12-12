@@ -1,3 +1,4 @@
+import { forwardModel } from './models.mjs';
 // The worker stores one opaque, compressed-and-encrypted snapshot per account.
 const allowed = new Set(['http://localhost:5173','https://zefangliu7-png.github.io']);
 const hex = /^[0-9a-f]{64}$/;
@@ -10,6 +11,7 @@ export default {
     const h = request.headers;
     const origin = h.get('Origin');
     const path = new URL(request.url).pathname;
+    const model = path.startsWith('/ai/');
     const admin = path === '/enroll' || path === '/rotate';
     const headers = new Headers({
       'Cache-Control':'no-store','Content-Type':'application/octet-stream',
@@ -22,7 +24,7 @@ export default {
     if (admin) {
       if (!env.ENROLL || h.get('X-Enroll') !== env.ENROLL) return reply(403);
     } else {
-      if (path !== '/decks' || !allowed.has(origin)) return reply(403);
+      if ((!model && path !== '/decks') || !allowed.has(origin)) return reply(403);
       headers.set('Access-Control-Allow-Origin',origin);
       headers.set('Access-Control-Allow-Methods','POST, GET, OPTIONS');
       headers.set('Access-Control-Allow-Headers','Authorization, X-Owner, X-Revision, Content-Type');
@@ -34,6 +36,13 @@ export default {
     const proof = h.get('Authorization')?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
     if (!hex.test(owner) || !proof) return reply(401);
     const verifier = await digest(proof);
+    if (model) {
+      headers.set('Content-Type','application/json');
+      if (request.method !== 'POST') return reply(405);
+      const row = await env.DB.prepare('SELECT revision FROM decks WHERE owner=? AND verifier=?').bind(owner,verifier).first();
+      if (!row) return reply(401);
+      return forwardModel(request,path,reply);
+    }
     const rev = Number(h.get('X-Revision') || 0);
     if (!Number.isSafeInteger(rev) || rev < 0) return reply(400);
     if (request.method === 'GET' && !admin) {

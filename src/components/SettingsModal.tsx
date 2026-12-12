@@ -28,6 +28,7 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
   const [detectError, setDetectError] = useState<string | null>(null);
 
   const handleSelectProvider = (provider: AIProvider) => {
+    setError('');
     setDetectError(null);
     setDraft((d) => switchProviderProfile(d, provider));
   };
@@ -58,9 +59,13 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
     setSaving(true);
     setError('');
     try {
+      if (selected !== 'local' && pending !== null) {
+        if (!saved && !pending) throw new Error('请先填写密钥，或选择离线练习。');
+        if (!/^[a-zA-Z0-9_.-]{1,128}$/.test(draft.model)) throw new Error('请检查模型名称。');
+      }
       const payload = Object.fromEntries(Object.entries(changes).filter(([,v])=>v !== ''));
       const configured = Object.keys(payload).length
-        ? (await updateSession('keys',payload))!.configured
+        ? desktop ? (await updateSession('keys',payload))!.configured : await (await import('../services/webModels')).saveWebKeys(payload)
         : draft.configured;
       const next = {...draft,configured};
       onSave(configured.some(id=>id===selected) ? next : switchProviderProfile(next,'local'));
@@ -71,8 +76,8 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-xs">
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl bg-white dark:bg-[#141519] border border-zinc-200 dark:border-zinc-800 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45">
+      <div className="w-full max-w-lg max-h-[92dvh] overflow-y-auto rounded-xl bg-white dark:bg-[#141519] border border-zinc-200 dark:border-zinc-800">
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 sticky top-0 bg-white dark:bg-[#141519] z-10">
           <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">设置</h2>
           <button
@@ -86,27 +91,26 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
         </div>
 
         <div className="p-6 space-y-6">
-          <AccountMove/>
           {/* Provider Selection */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <label className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-                点评与出题引擎（各引擎密钥独立保存，支持一键切换）
+                点评与出题模型
               </label>
             </div>
             <EngineSwitch expanded settings={draft} select={handleSelectProvider}/>
             <p className="text-xs leading-5 text-zinc-500 dark:text-zinc-400">
-              {desktop ? '密钥按桌面账号加密保存在这台 Mac。勾选表示已保存，不代表已验证。仅支持官方接口。'
-                : 'GitHub Pages 仅支持离线练习。在线模型与密钥管理请打开 Mac 桌面版。'}
+              {desktop ? '密钥按账号加密保存在这台 Mac。'
+                : '请用已开启题库同步的账号登录。密钥加密保存在此浏览器，使用时经喵讲堂转发给所选服务商。'}
             </p>
-            {desktop && selected !== 'local' && (
-              <div className="space-y-3 pt-2 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40 p-4">
+            {selected !== 'local' && (
+              <div className="space-y-3 pt-2">
                 {/* DeepSeek Quick Model Presets */}
                 {draft.provider === 'deepseek' && (
                   <div className="flex flex-wrap items-center gap-1.5 text-xs">
                     <span className="text-zinc-400">DeepSeek V4 模型：</span>
                     {[
-                      { id: 'deepseek-flash', label: 'V4.1-Flash (1017 · 推荐)' },
+                      { id: 'deepseek-flash', label: 'Flash' },
                       { id: 'deepseek-v4-pro', label: 'V4-Pro（深度推理）' },
                     ].map((m) => (
                       <button
@@ -145,9 +149,9 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
                     className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm"/>
                   {saved && <button type="button" disabled={saving} className="text-xs text-rose-600 dark:text-rose-400 mt-2 cursor-pointer"
                     onClick={()=>setChanges({...changes,[selected]:pending===null ? '' : null})}>
-                    {pending === null ? '撤销移除' : '移除此账号的密钥'}
+                    {pending === null ? '撤销移除' : '移除此设备上的密钥'}
                   </button>}
-                  {!pending && (!saved || pending === null) && <p className="mt-2 text-xs">未配置时将使用离线模式。</p>}
+                  {!pending && (!saved || pending === null) && <p className="mt-2 text-xs">请填写密钥后保存。</p>}
                 </div>
 
                 <div>
@@ -287,6 +291,7 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
             <Save className="w-4 h-4" strokeWidth={1.75} />
             {saving ? '保存中…' : '保存设置'}
           </button>
+          <AccountMove/>
         </div>
       </div>
     </div>

@@ -172,3 +172,9 @@ export async function changePassword(password:string,next:string) {
   latest.delete(id(user.username));
   await keep(user.username,replacement);
 }
+
+export async function modelAccess(name:string) {
+  const key = memory.get(id(name)) ?? await deviceKeys(name);
+  if (!key) throw new Error('请用已开启题库同步的账号重新登录，再设置在线模型。');
+  return {owner:key.owner, encryption:key.encryption, token:await proof(key)};
+}

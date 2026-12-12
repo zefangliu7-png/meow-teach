@@ -1,5 +1,5 @@
 import type { Collection } from './deckMerge';
-import { account, engines, type Online } from './gateway';
+import { account, desktop, engines, type Online } from './gateway';
 import { DEFAULT_DECKS } from '../data/defaultDecks';
 import type { AppSettings, Deck, MistakeItem, Question, RoundReport } from '../types';
 
@@ -244,11 +244,20 @@ export function clearLegacySettings() {
   }
 }
 
+export const modelSlot = (name:string) => 'meowteach.models.v1.'+name.trim().toLowerCase();
+export function modelRecords(name:string):Partial<Record<Online,string>> {
+  return safeParse(localStorage.getItem(modelSlot(name)),{}) ?? {};
+}
+export function webConfigured(name:string) {
+  const records = modelRecords(name);
+  return engines.map(e=>e.id).filter((id):id is Online=>id !== 'local' && !!records[id]);
+}
+
 export function loadSettings(accountId?: string): AppSettings {
   const saved = safeParse<Partial<AppSettings>>(localStorage.getItem(scopedKey(KEYS.SETTINGS, accountId)),{});
   const prefs = preferences(saved);
   const current = account();
-  const configured = current && current.username === accountId ? current.configured : [];
+  const configured = !desktop && accountId ? webConfigured(accountId) : current && current.username === accountId ? current.configured : [];
   const provider = configured.some(id => id === prefs.provider) ? prefs.provider : 'local';
   return {...prefs, configured, provider, model:provider === 'local' ? '' : prefs.profiles[provider].model};
 }

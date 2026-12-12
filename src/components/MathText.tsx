@@ -27,6 +27,7 @@ function preprocessMathText(input: string): string {
       // Odd indices are already math blocks
       if (idx % 2 === 1) return part;
       return part
+        .replace(/(?:\\r)?\\n(?![a-zA-Z])/g, '\n')
         .replace(/([a-zA-Zθφψ])\u0308/g, (_, ch) => {
           const map: Record<string, string> = { θ: '\\theta', φ: '\\varphi', ψ: '\\psi' };
           return `$\\ddot{${map[ch] ?? ch}}$`;

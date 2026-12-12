@@ -112,7 +112,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               }}
               className={`py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 mode === 'login'
-                  ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-2xs'
+                  ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100'
                   : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
               }`}
             >
@@ -126,7 +126,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               }}
               className={`py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 mode === 'register'
-                  ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-2xs'
+                  ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100'
                   : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
               }`}
             >

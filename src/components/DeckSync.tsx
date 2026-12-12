@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react';
-import { Cloud, CloudCheck, CloudOff, RefreshCw } from 'lucide-react';
+import { Cloud, CloudOff, RefreshCw } from 'lucide-react';
 import type { Deck } from '../types';
 import { account, desktop } from '../services/gateway';
 import { loadDecks } from '../services/storage';
@@ -86,8 +86,8 @@ export function DeckSync({name,decks,setDecks,visible}:Props) {
   return <section className="mb-4 text-sm" aria-label="题库云同步">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="flex items-center gap-2 min-w-0 flex-1" role="status">
-        {state==='done' ? <CloudCheck size={18}/> : state==='error' ? <CloudOff className="shrink-0" size={18}/> : <Cloud size={18}/>}
-        {busy ? '正在同步题库…' : state==='done' ? '题库已加密同步' : state==='error' ? message :
+        {state==='done' ? null : state==='error' ? <CloudOff className="shrink-0" size={18}/> : <Cloud size={18}/>}
+        {busy ? '正在同步题库…' : state==='done' ? null : state==='error' ? message :
           desktop ? '将题库带到其他设备' : '本机题库 · 如已开启云同步，请重新登录'}
       </div>
       {enabled ? <button disabled={busy} className="pick" onClick={reload}>
@@ -97,7 +97,7 @@ export function DeckSync({name,decks,setDecks,visible}:Props) {
       </button>}
     </div>
     {open && <form className="paper p-4 space-y-3" onSubmit={e=>{e.preventDefault();void enable();}}>
-      <p className="leading-6">输入当前桌面密码，题库会在本机加密后上传。其他设备用同一账号和密码登录即可。API 密钥、错题和复盘不上传。</p>
+      <p className="leading-6">输入当前桌面密码，题库会在本机加密后上传。其他设备用同一账号和密码登录即可。题库同步不包含密钥、错题和复盘。</p>
       <div className="flex flex-wrap gap-2">
         <input className="min-w-0 flex-1 border rounded-xl px-3 py-2" type="password" autoComplete="current-password" aria-label="当前桌面密码"
           placeholder="当前桌面密码" required value={password} onChange={e=>setPassword(e.target.value)}/>

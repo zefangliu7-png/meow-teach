@@ -49,9 +49,9 @@ export const StudySummaryModal: React.FC<StudySummaryModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="本次学习时长播报"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
     >
-      <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#141519] border border-zinc-200 dark:border-zinc-800 shadow-2xl p-6 sm:p-7 space-y-6">
+      <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#141519] border border-zinc-200 dark:border-zinc-800 p-6 sm:p-7 space-y-6">
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">

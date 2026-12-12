@@ -22,7 +22,9 @@ export class ModelLimit extends Error {
 }
 
 export async function post(path: string, body: unknown = {}) {
-  const response = await fetch('/api/'+path, {
+  const response = !desktop && path.startsWith('ai/')
+    ? await (await import('./webModels')).requestModel(path,body)
+    : await fetch('/api/'+path, {
     method:'POST', credentials:'same-origin', cache:'no-store', redirect:'error',
     headers:{'Content-Type':'application/json','X-Meow':'1','X-Account':session?.id ?? ''},
     body:JSON.stringify(body),

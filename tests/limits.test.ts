@@ -35,3 +35,9 @@ it('rounds a fractional retry-after up to a whole second',async () => {
   const error = await classifyLimit(new Response('',{status:429,headers:{'Retry-After':'5.2'}}),'openai');
   expect(error).toMatchObject({kind:'rate',retryAfter:6});
 });
+
+// Exercise the existing desktop API fixtures, independently of browser login.
+vi.hoisted(() => {
+  vi.stubEnv('PROD',true);
+  vi.stubGlobal('location',new URL('http://localhost:5173'));
+});

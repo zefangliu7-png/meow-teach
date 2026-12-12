@@ -262,7 +262,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
       </div>
 
       {/* Problem Statement */}
-      <section className="paper p-5 sm:p-7 space-y-4">
+      <section className="py-3 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
             {mistakeIds.has(currentQuestion.id) && (
@@ -307,18 +307,18 @@ export const TeachView: React.FC<TeachViewProps> = ({
           <MathText text={currentQuestion.title} />
         </h1>
 
-        <div className="flex flex-col md:flex-row gap-6 items-start">
-          <p className="flex-1 min-w-0 max-w-full overflow-x-auto text-sm sm:text-base text-zinc-700 dark:text-zinc-300 leading-7 whitespace-pre-line">
+        <div className="flex flex-col lg:flex-row gap-7 items-start">
+          <p className="flex-1 min-w-0 max-w-full overflow-x-auto text-sm sm:text-base text-zinc-700 dark:text-zinc-300 leading-8 whitespace-pre-line">
             <MathText text={currentQuestion.prompt} />
           </p>
 
           {currentQuestion.diagramSvg && (
-            <figure className="shrink-0 w-full md:w-auto flex flex-col items-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white p-3">
+            <figure className="w-full lg:w-[40%] min-w-0 flex flex-col items-center bg-white py-2 lg:pl-5 lg:border-l border-zinc-200">
               <div
                 className="max-w-full overflow-x-auto [&>svg]:mx-auto [&>svg]:max-w-full [&>svg]:h-auto"
                 dangerouslySetInnerHTML={{ __html: currentQuestion.diagramSvg }}
               />
-              <figcaption className="mt-1.5 text-[11px] text-zinc-400">
+              <figcaption className="mt-1.5 text-xs text-zinc-600">
                 {getSubjectProfileForDeck(deck, currentQuestion).diagramCaption}
               </figcaption>
             </figure>

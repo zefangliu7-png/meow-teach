@@ -14,7 +14,6 @@ import {
   X,
 } from 'lucide-react';
 import type {
-  AnalysisScope,
   AppSettings,
   Deck,
   ForceColorKind,
@@ -33,34 +32,6 @@ interface SolutionWalkthroughProps {
   aiGenError?: string | null;
   compact?: boolean;
 }
-
-const SCOPE_STYLE: Record<AnalysisScope, { badgeCls: string; dotCls: string }> = {
-  system: {
-    badgeCls:
-      'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-900',
-    dotCls: 'bg-blue-500',
-  },
-  isolated: {
-    badgeCls:
-      'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-900',
-    dotCls: 'bg-amber-500',
-  },
-  kinematics: {
-    badgeCls:
-      'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/50 dark:text-violet-300 dark:border-violet-900',
-    dotCls: 'bg-violet-500',
-  },
-  energy: {
-    badgeCls:
-      'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-900',
-    dotCls: 'bg-emerald-500',
-  },
-  math: {
-    badgeCls:
-      'bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700',
-    dotCls: 'bg-zinc-500',
-  },
-};
 
 const FORCE_COLOR_DOT: Record<ForceColorKind, string> = {
   gravity: 'bg-[#2563EB]',
@@ -118,16 +89,15 @@ export const SolutionWalkthrough: React.FC<SolutionWalkthroughProps> = ({
   const safeIdx = Math.min(activeIdx, Math.max(0, steps.length - 1));
 
   const renderStepCard = (step: SolutionStep, idx: number, showIndexHeader = true) => {
-    const scopeStyle = SCOPE_STYLE[step.scope] ?? SCOPE_STYLE.math;
     const scopeLabel = subject.scopeLabels[step.scope] ?? subject.scopeLabels.math;
 
     return (
       <article
         key={step.id}
-        className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 overflow-hidden shadow-xs"
+        className="border-t border-zinc-200 dark:border-zinc-800"
       >
         {/* Step Header */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 bg-zinc-50/80 dark:bg-zinc-900 border-b border-zinc-200/80 dark:border-zinc-800">
+        <div className="flex flex-wrap items-center justify-between gap-2 py-4">
           <div className="flex items-center gap-2.5 min-w-0">
             {showIndexHeader && (
               <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-mono font-bold shrink-0">
@@ -140,10 +110,7 @@ export const SolutionWalkthrough: React.FC<SolutionWalkthroughProps> = ({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span
-              className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${scopeStyle.badgeCls}`}
-            >
-              <span className={`w-1.5 h-1.5 rounded-full ${scopeStyle.dotCls}`} />
+            <span className="text-xs text-zinc-500 dark:text-zinc-400">
               {scopeLabel}
             </span>
           </div>
@@ -160,7 +127,7 @@ export const SolutionWalkthrough: React.FC<SolutionWalkthroughProps> = ({
           {/* Left / Top: Dedicated Per-Step FBD Blueprint */}
           {step.fbdSvg && (
             <div className="lg:col-span-5 space-y-3">
-              <div className="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white overflow-hidden">
+              <div className="bg-white overflow-hidden">
                 <div className="flex items-center justify-between gap-2 px-3 py-2 bg-zinc-50 border-b border-zinc-200/80 text-[11px] text-zinc-600">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-zinc-800 truncate">
                     <Target className="w-3.5 h-3.5 text-amber-600 shrink-0" />
@@ -226,8 +193,8 @@ export const SolutionWalkthrough: React.FC<SolutionWalkthroughProps> = ({
 
             {/* Intuition / Why this step */}
             {step.intuition && (
-              <div className="rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/70 dark:border-amber-900/60 px-3.5 py-2.5 text-xs sm:text-sm text-amber-950 dark:text-amber-200 leading-relaxed">
-                <span className="font-semibold mr-1">💡 破题思路：</span>
+              <div className="text-sm leading-7">
+                <span className="font-semibold mr-1">思路：</span>
                 <MathText text={step.intuition} />
               </div>
             )}
@@ -244,7 +211,7 @@ export const SolutionWalkthrough: React.FC<SolutionWalkthroughProps> = ({
 
             {/* Highlighted Key Equations */}
             {step.keyEquations && step.keyEquations.length > 0 && (
-              <div className="rounded-xl bg-zinc-900/[0.03] dark:bg-zinc-800/70 border border-zinc-200 dark:border-zinc-700 px-4 py-3 space-y-2">
+              <div className="py-3 space-y-2 border-y border-zinc-200 dark:border-zinc-800">
                 <div className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                   本步核心方程
                 </div>
@@ -297,7 +264,7 @@ export const SolutionWalkthrough: React.FC<SolutionWalkthroughProps> = ({
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer ${
                 hasRichSteps
                   ? 'border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800'
-                  : 'bg-amber-500 hover:bg-amber-600 text-white shadow-xs'
+                  : 'bg-amber-500 hover:bg-amber-600 text-white'
               }`}
               title={
                 settings?.provider === 'local'
@@ -326,7 +293,7 @@ export const SolutionWalkthrough: React.FC<SolutionWalkthroughProps> = ({
                 onClick={() => setViewMode('stepper')}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
                   viewMode === 'stepper'
-                    ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-2xs'
+                    ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100'
                     : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400'
                 }`}
               >
@@ -338,7 +305,7 @@ export const SolutionWalkthrough: React.FC<SolutionWalkthroughProps> = ({
                 onClick={() => setViewMode('all')}
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
                   viewMode === 'all'
-                    ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-2xs'
+                    ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100'
                     : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400'
                 }`}
               >
@@ -369,7 +336,7 @@ export const SolutionWalkthrough: React.FC<SolutionWalkthroughProps> = ({
                 onClick={() => setActiveIdx(idx)}
                 className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-left transition-all shrink-0 cursor-pointer ${
                   isActive
-                    ? 'border-zinc-900 dark:border-zinc-100 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-xs'
+                    ? 'border-zinc-900 dark:border-zinc-100 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'
                     : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 hover:border-zinc-400'
                 }`}
               >
@@ -433,9 +400,9 @@ export const SolutionWalkthrough: React.FC<SolutionWalkthroughProps> = ({
 
       {/* Final Conclusion + Analogy */}
       {!compact && question.modelAnswer && (
-        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 p-4 space-y-1.5">
+        <div className="border-t border-zinc-200 dark:border-zinc-800 pt-4 space-y-2">
           <div className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-            📌 最终结论速览
+            结论
           </div>
           <p className="text-sm text-zinc-800 dark:text-zinc-200 leading-7 whitespace-pre-line">
             <MathText text={question.modelAnswer} />
@@ -459,11 +426,11 @@ export const SolutionWalkthrough: React.FC<SolutionWalkthroughProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label={subject.zoomAriaLabel}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/70 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/70"
           onClick={() => setZoomedSvg(null)}
         >
           <div
-            className="w-full max-w-3xl rounded-2xl bg-white border border-zinc-200 shadow-2xl overflow-hidden"
+            className="w-full max-w-3xl rounded-2xl bg-white border border-zinc-200 overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-zinc-200 bg-zinc-50">

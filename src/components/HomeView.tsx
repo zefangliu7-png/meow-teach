@@ -1,5 +1,4 @@
 import { ModelLimit, providerNames } from '../services/gateway';
-import { StudyArt } from './StudyArt';
 import { QuestionPicker } from './QuestionPicker';
 import React, { useState } from 'react';
 import {
@@ -143,7 +142,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
         onClose={() => setPicking(null)} onStart={onStartDeck}/>}
       <section className="focus-panel">
         <div className="min-w-0 relative z-10">
-          <p className="eyebrow">{next ? next.id === reports[0]?.deckId ? '接着上次的课程练' : '推荐练习' : '第一次讲题'}</p>
           <h1 className="my-3 text-xl sm:text-2xl font-bold leading-snug break-words">{next?.title ?? '从一道熟悉的题开始'}</h1>
           {next ? <>
             <p className="text-sm leading-6">全部课程 · {reports.length} 轮　·　已掌握 {masteredCount} / {totalQuestions} 题</p>
@@ -160,12 +158,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
           </>}
         </div>
-        <StudyArt/>
       </section>
 
       {/* Mistake Queue Strip — shown only when unresolved mistakes exist */}
       {mistakes.length > 0 && (
-        <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 rounded-xl border border-rose-200 dark:border-rose-900/70 bg-rose-50/40 dark:bg-rose-950/20">
+        <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-2">
           <div className="flex items-start sm:items-center gap-2.5 text-sm">
             <Flag className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5 sm:mt-0" strokeWidth={1.75} />
             <div className="text-zinc-800 dark:text-zinc-200">
@@ -188,7 +185,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       {/* On-Demand Problem Generator Toolbar */}
       {decks.length > 0 && (
-        <details className="paper px-5 py-4">
+        <details className="py-4 border-y border-zinc-200 dark:border-zinc-800">
           <summary className="cursor-pointer text-sm font-semibold">AI 出题　<span className="font-normal opacity-75">按章节生成综合题</span></summary>
         <div className="flex flex-wrap items-center gap-2.5 py-3.5 mt-3 border-t border-zinc-200 dark:border-zinc-800">
           <select
@@ -343,7 +340,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           )}
         </div>
 
-        <div className={`grid gap-4 ${filteredDecks.length > 1 ? 'md:grid-cols-2' : ''} ${filteredDecks.length > 2 ? 'xl:grid-cols-3' : ''}` }>
+        <div className={`grid gap-x-10 gap-y-2 ${filteredDecks.length > 1 ? 'md:grid-cols-2' : ''} ${filteredDecks.length > 2 ? 'xl:grid-cols-3' : ''}` }>
           {filteredDecks.map((deck) => {
             const Icon = getDeckIcon(deck.icon);
             const deckMastered = deck.questions.filter(
@@ -358,7 +355,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             return (
               <div
                 key={deck.id}
-                className="paper course flex flex-col justify-between p-5 min-w-0"
+                className="course flex flex-col justify-between py-5 min-w-0"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">

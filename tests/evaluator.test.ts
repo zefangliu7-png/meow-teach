@@ -166,3 +166,9 @@ describe('extractJsonObject LaTeX escape resilience', () => {
     expect(parsed.summary).toContain('\n');
   });
 });
+
+// Exercise the existing desktop API fixtures, independently of browser login.
+vi.hoisted(() => {
+  vi.stubEnv('PROD',true);
+  vi.stubGlobal('location',new URL('http://localhost:5173'));
+});

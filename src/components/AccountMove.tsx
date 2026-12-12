@@ -42,7 +42,7 @@ export function AccountMove() {
   }
 
   const input = 'rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent w-full p-2.5 text-sm';
-  return <details className="paper p-4 text-sm">
+  return <details className="border-t border-zinc-200 dark:border-zinc-800 pt-4 text-sm">
     <summary className="cursor-pointer font-semibold">{desktop ? '修改密码与离线备份' : '导出换机文件'}</summary>
     <div className="space-y-3 mt-3">
       <p className="text-xs leading-5">{change

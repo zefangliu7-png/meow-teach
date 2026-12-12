@@ -361,7 +361,7 @@ export async function fetchAvailableGeminiModels(): Promise<string[]> {
   const res = await post('ai/gemini/models');
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`获取模型列表失败 (${res.status}): ${errText.slice(0, 140)}`);
+    throw new Error(formatFriendlyApiError('Gemini',res.status,errText));
   }
   const data = (await res.json()) as {
     models?: Array<{ name?: string; supportedGenerationMethods?: string[] }>;
@@ -448,7 +448,7 @@ function formatFriendlyApiError(providerLabel: string, status: number, errText: 
   } catch {
     // Not JSON
   }
-  return `${providerLabel} 请求失败 (${status}): ${errText.slice(0, 160)}`;
+  return `${providerLabel} 请求失败（${status}），请稍后再试。`;
 }
 
 async function callLLM(
@@ -1047,13 +1047,13 @@ export async function generateQuestionsFromImages(
   }
 
   if (settings.provider === 'local') throw new Error('离线模式不会上传图片，请先切换在线引擎。');
-  const geminiReady = settings.configured.includes('gemini');
+  const geminiReady = settings.provider === 'gemini' && settings.configured.includes('gemini');
   const geminiModel =
     settings.provider === 'gemini'
       ? settings.model || 'gemini-flash-latest'
       : settings.profiles?.gemini?.model || 'gemini-flash-latest';
 
-  const openaiReady = settings.configured.includes('openai');
+  const openaiReady = settings.provider === 'openai' && settings.configured.includes('openai');
   const openaiModel =
     settings.provider === 'openai'
       ? settings.model || 'gpt-4o-mini'
@@ -1091,7 +1091,7 @@ export async function generateQuestionsFromImages(
 
   let rawText = '';
 
-  if (geminiReady && !(settings.provider === 'openai' && openaiReady)) {
+  if (geminiReady) {
     const parts: Array<Record<string, unknown>> = [{ text: promptText }];
     for (const img of images.slice(0, 6)) {
       const base64 = img.dataUrl.includes(',') ? img.dataUrl.split(',')[1] : img.dataUrl;
@@ -1128,7 +1128,7 @@ export async function generateQuestionsFromImages(
     rawText = data.choices?.[0]?.message?.content ?? '';
   } else {
     throw new Error(
-      '图片识题需要多模态视觉模型：请在右上角「设置」中为 Google Gemini（或 OpenAI）填入 API Key，之后即使日常切在 DeepSeek 上也能自动调用视觉识题！'
+      '请先切换到支持图片的 Gemini 或 OpenAI 模型，再上传图片。'
     );
   }
 

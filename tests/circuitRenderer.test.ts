@@ -193,3 +193,9 @@ describe('generateDetailedSolution discipline routing & anti-mechanics-leakage g
     expect(steps[0].fbdSvg).not.toContain('Loop');
   });
 });
+
+// Exercise the existing desktop API fixtures, independently of browser login.
+vi.hoisted(() => {
+  vi.stubEnv('PROD',true);
+  vi.stubGlobal('location',new URL('http://localhost:5173'));
+});
