@@ -196,7 +196,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-900 transition-colors cursor-pointer"
               >
                 <BookOpen className="w-4 h-4" strokeWidth={1.75} />
-                导入示例：理论力学大题库
+                导入内置示例题库
               </button>
             )}
           </div>

@@ -716,7 +716,7 @@ export const DeckEditorModal: React.FC<DeckEditorModalProps> = ({
                       type="text"
                       value={category}
                       onChange={(e) => setCategory(e.target.value)}
-                      placeholder="学科分类（如：理论力学 / 高数）"
+                      placeholder="学科分类（如：电工技术 / 理论力学 / 高数）"
                       className="px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100"
                     />
                   </div>
@@ -771,7 +771,7 @@ export const DeckEditorModal: React.FC<DeckEditorModalProps> = ({
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="题库名称（例如：理论力学期末）"
+                  placeholder="题库名称（例如：电工技术期末 / 理论力学期末）"
                   className="px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100"
                 />
                 <input

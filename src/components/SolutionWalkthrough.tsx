@@ -16,14 +16,17 @@ import {
 import type {
   AnalysisScope,
   AppSettings,
+  Deck,
   ForceColorKind,
   Question,
   SolutionStep,
 } from '../types';
+import { getSubjectProfileForDeck } from '../services/subjectProfile';
 import { MathText } from './MathText';
 
 interface SolutionWalkthroughProps {
   question: Question;
+  deck?: Pick<Deck, 'title' | 'category'> | null;
   settings?: AppSettings;
   onGenerateAIWalkthrough?: () => Promise<void>;
   isGeneratingAI?: boolean;
@@ -31,36 +34,28 @@ interface SolutionWalkthroughProps {
   compact?: boolean;
 }
 
-const SCOPE_META: Record<
-  AnalysisScope,
-  { label: string; badgeCls: string; dotCls: string }
-> = {
+const SCOPE_STYLE: Record<AnalysisScope, { badgeCls: string; dotCls: string }> = {
   system: {
-    label: '整体分析',
     badgeCls:
       'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-900',
     dotCls: 'bg-blue-500',
   },
   isolated: {
-    label: '隔离体受力',
     badgeCls:
       'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-900',
     dotCls: 'bg-amber-500',
   },
   kinematics: {
-    label: '运动学约束',
     badgeCls:
       'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/50 dark:text-violet-300 dark:border-violet-900',
     dotCls: 'bg-violet-500',
   },
   energy: {
-    label: '能量 / 虚功',
     badgeCls:
       'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-900',
     dotCls: 'bg-emerald-500',
   },
   math: {
-    label: '方程推导',
     badgeCls:
       'bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700',
     dotCls: 'bg-zinc-500',
@@ -81,13 +76,13 @@ const FORCE_COLOR_DOT: Record<ForceColorKind, string> = {
  * Fallback: converts legacy keyPoints into basic SolutionSteps when a question
  * does not yet have hand-authored or AI-generated illustrated solutionSteps.
  */
-function buildFallbackSteps(question: Question): SolutionStep[] {
+function buildFallbackSteps(question: Question, fallbackIntuition: string): SolutionStep[] {
   return question.keyPoints.map((kp, idx) => ({
     id: kp.id || `fallback-step-${idx}`,
     title: kp.label,
     scope: idx === 0 ? 'system' : 'isolated',
     targetObject: `核心要点 ${idx + 1}`,
-    intuition: '抓住这一步的核心物理关系，就能顺利衔接到下一步方程。',
+    intuition: fallbackIntuition,
     derivation: kp.explanation,
     pitfall: kp.pitfall,
   }));
@@ -95,16 +90,25 @@ function buildFallbackSteps(question: Question): SolutionStep[] {
 
 export const SolutionWalkthrough: React.FC<SolutionWalkthroughProps> = ({
   question,
+  deck,
   settings,
   onGenerateAIWalkthrough,
   isGeneratingAI = false,
   aiGenError = null,
   compact = false,
 }) => {
+  const subject = useMemo(
+    () => getSubjectProfileForDeck(deck, question),
+    [deck, question]
+  );
+
   const hasRichSteps = Boolean(question.solutionSteps && question.solutionSteps.length > 0);
   const steps = useMemo(
-    () => (hasRichSteps ? question.solutionSteps! : buildFallbackSteps(question)),
-    [hasRichSteps, question]
+    () =>
+      hasRichSteps
+        ? question.solutionSteps!
+        : buildFallbackSteps(question, subject.fallbackIntuition),
+    [hasRichSteps, question, subject.fallbackIntuition]
   );
 
   const [activeIdx, setActiveIdx] = useState(0);
@@ -114,7 +118,8 @@ export const SolutionWalkthrough: React.FC<SolutionWalkthroughProps> = ({
   const safeIdx = Math.min(activeIdx, Math.max(0, steps.length - 1));
 
   const renderStepCard = (step: SolutionStep, idx: number, showIndexHeader = true) => {
-    const scope = SCOPE_META[step.scope] ?? SCOPE_META.math;
+    const scopeStyle = SCOPE_STYLE[step.scope] ?? SCOPE_STYLE.math;
+    const scopeLabel = subject.scopeLabels[step.scope] ?? subject.scopeLabels.math;
 
     return (
       <article
@@ -136,10 +141,10 @@ export const SolutionWalkthrough: React.FC<SolutionWalkthroughProps> = ({
 
           <div className="flex items-center gap-2 shrink-0">
             <span
-              className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${scope.badgeCls}`}
+              className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${scopeStyle.badgeCls}`}
             >
-              <span className={`w-1.5 h-1.5 rounded-full ${scope.dotCls}`} />
-              {scope.label}
+              <span className={`w-1.5 h-1.5 rounded-full ${scopeStyle.dotCls}`} />
+              {scopeLabel}
             </span>
           </div>
         </div>
@@ -165,7 +170,7 @@ export const SolutionWalkthrough: React.FC<SolutionWalkthroughProps> = ({
                     type="button"
                     onClick={() => setZoomedSvg({ svg: step.fbdSvg!, title: `${step.title} · ${step.targetObject}` })}
                     className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-zinc-200/70 text-zinc-500 hover:text-zinc-900 transition-colors cursor-pointer shrink-0"
-                    title="放大查看受力图"
+                    title={subject.zoomTitle}
                   >
                     <Maximize2 className="w-3 h-3" />
                     放大
@@ -178,11 +183,11 @@ export const SolutionWalkthrough: React.FC<SolutionWalkthroughProps> = ({
                 />
               </div>
 
-              {/* Color-coded Force Legend */}
+              {/* Color-coded Legend */}
               {step.forceLegend && step.forceLegend.length > 0 && (
                 <div className="rounded-xl bg-zinc-50/90 dark:bg-zinc-800/50 border border-zinc-200/70 dark:border-zinc-800 p-3 space-y-1.5">
                   <div className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
-                    本步受力 / 矢量图例
+                    {subject.legendHeading}
                   </div>
                   <div className="grid grid-cols-1 gap-1.5">
                     {step.forceLegend.map((item, lIdx) => (
@@ -276,7 +281,7 @@ export const SolutionWalkthrough: React.FC<SolutionWalkthroughProps> = ({
         <div className="flex items-center gap-2">
           <BookOpenCheck className="w-5 h-5 text-zinc-900 dark:text-zinc-100" strokeWidth={1.75} />
           <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
-            {hasRichSteps ? '图文联动 · 分步受力详解' : '分步解答要点'}
+            {hasRichSteps ? subject.walkthroughTitle : '分步解答要点'}
           </h2>
           <span className="text-xs px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">
             共 {steps.length} 步
@@ -296,19 +301,19 @@ export const SolutionWalkthrough: React.FC<SolutionWalkthroughProps> = ({
               }`}
               title={
                 settings?.provider === 'local'
-                  ? '在右上角设置中配置 DeepSeek / Gemini API Key 即可实时生成分步受力图详解'
-                  : '使用当前 AI 引擎（DeepSeek / Gemini）按教材级受力图规范生成分步详解'
+                  ? subject.aiTooltipLocal
+                  : subject.aiTooltipReady
               }
             >
               {isGeneratingAI ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  正在绘制分步受力图…
+                  {subject.generatingText}
                 </>
               ) : (
                 <>
                   <Sparkles className="w-3.5 h-3.5" />
-                  {hasRichSteps ? 'AI 重绘分步受力图' : 'AI 生成分步受力图详解'}
+                  {hasRichSteps ? subject.regenerateBtn : subject.generateBtn}
                 </>
               )}
             </button>
@@ -356,7 +361,7 @@ export const SolutionWalkthrough: React.FC<SolutionWalkthroughProps> = ({
         <div className="flex items-center gap-2 overflow-x-auto pb-1">
           {steps.map((s, idx) => {
             const isActive = idx === safeIdx;
-            const scope = SCOPE_META[s.scope] ?? SCOPE_META.math;
+            const scopeLabel = subject.scopeLabels[s.scope] ?? subject.scopeLabels.math;
             return (
               <button
                 key={s.id}
@@ -372,7 +377,7 @@ export const SolutionWalkthrough: React.FC<SolutionWalkthroughProps> = ({
                   {String(idx + 1).padStart(2, '0')}
                 </span>
                 <div className="leading-tight">
-                  <div className="text-xs font-semibold">{scope.label}</div>
+                  <div className="text-xs font-semibold">{scopeLabel}</div>
                   <div
                     className={`text-[10px] truncate max-w-[130px] ${
                       isActive ? 'opacity-80' : 'text-zinc-400 dark:text-zinc-500'
@@ -453,7 +458,7 @@ export const SolutionWalkthrough: React.FC<SolutionWalkthroughProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="受力分析图放大预览"
+          aria-label={subject.zoomAriaLabel}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/70 backdrop-blur-xs"
           onClick={() => setZoomedSvg(null)}
         >

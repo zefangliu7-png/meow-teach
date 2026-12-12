@@ -27,6 +27,7 @@ import { speakText, stopSpeaking } from '../services/speech';
 import { VoiceRecorder } from './VoiceRecorder';
 import { MathText } from './MathText';
 import { SolutionWalkthrough } from './SolutionWalkthrough';
+import { getSubjectProfileForDeck } from '../services/subjectProfile';
 
 interface TeachViewProps {
   deck: Deck;
@@ -320,7 +321,9 @@ export const TeachView: React.FC<TeachViewProps> = ({
                 className="max-w-full overflow-x-auto [&>svg]:mx-auto [&>svg]:max-w-full [&>svg]:h-auto"
                 dangerouslySetInnerHTML={{ __html: currentQuestion.diagramSvg }}
               />
-              <figcaption className="mt-1.5 text-[11px] text-zinc-400">示意图</figcaption>
+              <figcaption className="mt-1.5 text-[11px] text-zinc-400">
+                {getSubjectProfileForDeck(deck, currentQuestion).diagramCaption}
+              </figcaption>
             </figure>
           )}
         </div>
@@ -504,6 +507,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
           <SolutionWalkthrough
             key={currentQuestion.id}
             question={currentQuestion}
+            deck={deck}
             settings={settings}
             onGenerateAIWalkthrough={handleGenerateAIWalkthrough}
             isGeneratingAI={isGeneratingSolution}

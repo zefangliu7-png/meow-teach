@@ -266,6 +266,7 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
                       <div className="pt-2">
                         <SolutionWalkthrough
                           question={questionById.get(a.questionId)!}
+                          deck={{ title: report.deckTitle, category: '' }}
                           compact
                         />
                       </div>
