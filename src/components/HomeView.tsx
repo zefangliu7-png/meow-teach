@@ -1,3 +1,4 @@
+import { ModelLimit, providerNames } from '../services/gateway';
 import { StudyArt } from './StudyArt';
 import { QuestionPicker } from './QuestionPicker';
 import React, { useState } from 'react';
@@ -32,6 +33,7 @@ interface HomeViewProps {
   hasSampleDeckAvailable?: boolean;
   onDeleteDeck: (deckId: string) => void;
   onOpenSettings: () => void;
+  onSwitchEngine: (provider: AppSettings['provider']) => void;
 }
 
 function getDeckIcon(iconName: string) {
@@ -61,6 +63,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   hasSampleDeckAvailable = false,
   onDeleteDeck,
   onOpenSettings,
+  onSwitchEngine,
 }) => {
   const [picking, setPicking] = useState<Deck | null>(null);
   const [selectedDeckId, setSelectedDeckId] = useState<string>(decks[0]?.id ?? '');
@@ -68,7 +71,25 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const [calcDifficulty, setCalcDifficulty] = useState<'medium' | 'hard'>('medium');
   const [category, setActiveCategory] = useState<string>('ALL');
   const [isGenerating, setIsGenerating] = useState(false);
-  const [genError, setGenError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<{engine:string; error:Error} | null>(null);
+  const engine = settings.provider + ':' + settings.model;
+  const genError = failure?.engine === engine ? failure.error : null;
+  const limit = genError instanceof ModelLimit ? genError : null;
+  const [now, setNow] = useState(Date.now);
+  const remaining = limit ? Math.max(0,Math.ceil((limit.until-now)/1000)) : 0;
+  React.useEffect(() => {
+    if (!limit) return;
+    if (limit.until <= Date.now()) {
+      const timer = window.setTimeout(() => setNow(Date.now()), 0);
+      return () => window.clearTimeout(timer);
+    }
+    const timer = window.setInterval(() => {
+      const time = Date.now();
+      setNow(time);
+      if (time >= limit.until) window.clearInterval(timer);
+    }, 500);
+    return () => window.clearInterval(timer);
+  }, [limit]);
 
   const selectedDeck = decks.find((d) => d.id === selectedDeckId) ?? decks[0];
   const chapterOptions =
@@ -90,8 +111,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
   }, []);
 
   const handleGenerateCalcProblem = async () => {
-    if (!selectedDeck) return;
-    setGenError(null);
+    if (!selectedDeck || isGenerating || remaining) return;
+    setFailure(null);
     setIsGenerating(true);
     try {
       const q = await generateComprehensiveProblem(
@@ -102,7 +123,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
       );
       if (mounted.current) onStartGeneratedProblem(selectedDeck.id, q);
     } catch (err) {
-      setGenError(err instanceof Error ? err.message : '出题失败，请检查网络或模型设置');
+      setNow(Date.now());
+      setFailure({engine,error:err instanceof Error ? err : new Error('出题失败，请检查网络或模型设置')});
     } finally {
       setIsGenerating(false);
     }
@@ -232,10 +254,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <button
                 type="button"
                 onClick={handleGenerateCalcProblem}
-                disabled={isGenerating}
+                disabled={isGenerating || remaining > 0}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer"
               >
-                {isGenerating ? (
+                {remaining > 0 ? `请等待 ${remaining} 秒` : isGenerating ? (
                   <>
                     <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.75} />
                     出题中…
@@ -260,9 +282,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
 
         {genError && (
-          <div className="flex items-center gap-2 text-xs text-rose-700 dark:text-rose-400 px-3 py-2 rounded-lg border border-rose-200 dark:border-rose-900 bg-rose-50/50 dark:bg-rose-950/30">
+          <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-rose-700 dark:text-rose-400 px-3 py-2 rounded-lg border border-rose-200 dark:border-rose-900 bg-rose-50/50 dark:bg-rose-950/30">
             <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.75} />
-            <span>{genError}</span>
+            <span className="flex-1 min-w-48">{limit && ['local','rate'].includes(limit.kind) && remaining === 0
+              ? '等待已结束，可以重新生成。' : genError.message}</span>
+            {limit && settings.provider === 'openai' && ['billing','unknown'].includes(limit.kind) &&
+              <a className="underline" href="https://platform.openai.com/settings/organization/billing/overview"
+                rel="noreferrer" target="_blank">查看 API 账单 ↗</a>}
+            {limit && limit.kind !== 'local' && settings.configured.filter(id => id !== settings.provider).map(id =>
+              <button type="button" key={id} className="pick text-xs" onClick={() => {
+                setFailure(null);
+                onSwitchEngine(id);
+              }}>切换到 {providerNames[id]}</button>
+            )}
           </div>
         )}
       </details>

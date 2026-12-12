@@ -1,3 +1,4 @@
+import { classifyLimit } from './limits.mjs';
 import { createServer } from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
 import { createHash, createCipheriv, createDecipheriv, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
@@ -42,11 +43,16 @@ export function createApp({ database, master, dist, upstream = fetch }) {
     CREATE TABLE IF NOT EXISTS vault(owner TEXT REFERENCES users(id), provider TEXT, secret BLOB, PRIMARY KEY(owner,provider));
   `);
   const counters = new Map();
+  const cooldowns = new Map();
   function limit(bucket, max) {
     const now = Date.now();
     const record = counters.get(bucket);
     if (!record || record.until <= now) counters.set(bucket, {n:1, until:now+60000});
-    else check(++record.n <= max, 429, '请求频繁，请稍后再试');
+    else if (++record.n > max) {
+      const error = new RequestError(429, '本机请求过于频繁（429），请稍后再试。');
+      error.retryAfter = Math.ceil((record.until-now)/1000);
+      throw error;
+    }
   }
   function status(user) {
     const configured = db.prepare('SELECT provider FROM vault WHERE owner=?').all(user.id).map(x=>x.provider);
@@ -135,6 +141,7 @@ export function createApp({ database, master, dist, upstream = fetch }) {
             else db.prepare('INSERT OR REPLACE INTO vault VALUES (?,?,?)').run(user.id,provider,wrap(master,user.id,provider,value));
           }
           db.exec('COMMIT');
+          for (const [provider] of entries) cooldowns.delete(user.id+':'+provider);
         } catch (error) { db.exec('ROLLBACK'); throw error; }
         return send(200,status(user));
       }
@@ -143,6 +150,16 @@ export function createApp({ database, master, dist, upstream = fetch }) {
       const [,provider,op] = route;
       const gemini = provider === 'gemini';
       check(gemini ? op !== 'chat' : op === 'chat');
+      const bucket = user.id+':'+provider;
+      const cooldown = cooldowns.get(bucket);
+      if (cooldown) {
+        const retryAfter = Math.ceil((cooldown.until-Date.now())/1000);
+        if (retryAfter > 0) {
+          res.setHeader('Retry-After',String(retryAfter));
+          return send(429,{error:{kind:'rate',message:cooldown.message,retryAfter}});
+        }
+        cooldowns.delete(bucket);
+      }
       limit(user.id,60);
       const row = db.prepare('SELECT secret FROM vault WHERE owner=? AND provider=?').get(user.id,provider);
       check(row,409,'请在设置中为当前账号保存密钥');
@@ -157,12 +174,24 @@ export function createApp({ database, master, dist, upstream = fetch }) {
         body:op === 'models' ? undefined : JSON.stringify(payload), redirect:'error', signal:AbortSignal.timeout(120000),
       }).catch(()=>null);
       check(result,502,'无法连接模型服务，请检查网络');
+      if (result.status === 429) {
+        const error = await classifyLimit(result,provider);
+        if (error.retryAfter) {
+          res.setHeader('Retry-After',String(error.retryAfter));
+          cooldowns.set(bucket,{message:error.message,until:Date.now()+error.retryAfter*1000});
+        }
+        return send(429,{error});
+      }
       check(result.ok,result.status,[401,403].includes(result.status) ? '供应商拒绝访问，请检查密钥和模型权限' : '模型服务请求失败，请检查模型、额度或稍后重试');
       const data = await result.json();
       const output = op === 'models' ? {models:data.models} : gemini ? {candidates:data.candidates} : {choices:data.choices};
       check(!JSON.stringify(output).includes(secret),502);
       send(200,output);
     } catch (e) {
+      if (e instanceof RequestError && e.retryAfter) {
+        res.setHeader('Retry-After',String(e.retryAfter));
+        return send(429,{error:{kind:'local',message:e.message,retryAfter:e.retryAfter}});
+      }
       if (e instanceof RequestError) send(e.status,{error:{message:e.message}});
       else send(500,{error:{message:'本机服务暂时不可用'}});
     }

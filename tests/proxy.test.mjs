@@ -12,8 +12,12 @@ it('supports encrypted account keys, restart, independent logins, all providers 
   const database = join(dir,'test.sqlite');
   const master = randomBytes(32);
   const calls = [];
+  let limited = false;
   const upstream = async (url, init) => {
     calls.push([url,init.headers]);
+    if (limited && url.includes('api.openai.com')) return Response.json(
+      {error:{code:'rate_limit_exceeded',message:'private upstream details'}},
+      {status:429, headers:{'retry-after':'17'}});
     return Response.json({models:[],choices:[],candidates:[]});
   };
   let server;
@@ -69,6 +73,14 @@ it('supports encrypted account keys, restart, independent logins, all providers 
     expect(calls[0][1].Authorization).toBe('Bearer '+fake.openai);
     expect(calls[1][1].Authorization).toBe('Bearer '+fake.deepseek);
     expect(calls[2][1]['x-goog-api-key']).toBe(fake.gemini);
+    limited = true;
+    const failure = await second('ai/openai/chat',{},429);
+    expect(failure.error).toMatchObject({kind:'rate',retryAfter:17});
+    expect(JSON.stringify(failure)).not.toContain('private upstream details');
+    await first('ai/openai/chat',{},429);
+    expect(calls.length).toBe(5);
+    await second('ai/deepseek/chat');
+    expect(calls.length).toBe(6);
     await second('keys',{gemini:null});
     expect((await first('session')).configured).not.toContain('gemini');
     await second('logout');

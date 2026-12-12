@@ -545,6 +545,7 @@ export default function App() {
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
         {activeTab === 'home' && (
           <HomeView
+            onSwitchEngine={handleQuickSwitchProvider}
             decks={decks}
             reports={reports}
             masteryMap={masteryMap}

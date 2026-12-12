@@ -11,12 +11,30 @@ type Session = { username:string; id:string; configured:Online[] };
 let session: Session | null = null;
 export const account = () => session;
 
-export function post(path: string, body: unknown = {}) {
-  return fetch('/api/'+path, {
+export class ModelLimit extends Error {
+  readonly kind: string;
+  readonly until: number;
+  constructor(message: string, kind: string, seconds: number) {
+    super(message);
+    this.kind = kind;
+    this.until = Date.now() + seconds * 1000;
+  }
+}
+
+export async function post(path: string, body: unknown = {}) {
+  const response = await fetch('/api/'+path, {
     method:'POST', credentials:'same-origin', cache:'no-store', redirect:'error',
     headers:{'Content-Type':'application/json','X-Meow':'1','X-Account':session?.id ?? ''},
     body:JSON.stringify(body),
   });
+  if (path.startsWith('ai/') && response.status === 429) {
+    const data = await response.json().catch(() => null);
+    const error = data?.error;
+    const seconds = Number.isSafeInteger(error?.retryAfter) ? error.retryAfter : 0;
+    throw new ModelLimit(error?.kind ? error.message : '请求受限（429），请检查额度或稍后再试。',
+      error?.kind ?? 'unknown', seconds);
+  }
+  return response;
 }
 
 export async function updateSession(action: 'session'|'login'|'register'|'logout'|'keys', body?:unknown) {

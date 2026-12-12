@@ -1,4 +1,4 @@
-import { post } from './gateway';
+import { post, ModelLimit } from './gateway';
 import type {
   AnalysisScope,
   AppSettings,
@@ -427,15 +427,12 @@ function sleep(ms: number): Promise<void> {
 }
 
 function isTransientStatus(status: number): boolean {
-  return status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
+  return status === 500 || status === 502 || status === 503 || status === 504;
 }
 
 function formatFriendlyApiError(providerLabel: string, status: number, errText: string): string {
   if (status === 503) {
     return `${providerLabel} 当前请求量过大暂时繁忙（503），已自动重试并尝试切换备用模型仍未成功，请稍后再试或在设置中切换其他模型`;
-  }
-  if (status === 429) {
-    return `${providerLabel} 触发频率或配额限制（429），请稍等片刻再试或更换模型`;
   }
   if (status === 401 || status === 403) {
     return `${providerLabel} API Key 无效或无权限（${status}），请在右上角设置中检查 API Key`;
@@ -469,14 +466,14 @@ async function callLLM(
     let lastResult = await callGeminiOnce(preferredModel, combinedPrompt);
     if (lastResult.ok) return lastResult.text;
 
-    // 1. Brief retry on the same model for transient spikes (503 high demand / 429 / 5xx)
+    // 1. Brief retry on the same model for transient spikes (503 high demand / 5xx)
     if (isTransientStatus(lastResult.status)) {
       await sleep(800);
       lastResult = await callGeminiOnce(preferredModel, combinedPrompt);
       if (lastResult.ok) return lastResult.text;
     }
 
-    // 2. Auto-recover from 404 (retired model) or 503/429/5xx (overloaded model) by trying fallback models
+    // 2. Auto-recover from 404 (retired model) or 503/5xx (overloaded model) by trying fallback models
     if (lastResult.status === 404 || isTransientStatus(lastResult.status)) {
       const candidates: string[] = [];
       const addCandidate = (m: string) => {
@@ -490,7 +487,8 @@ async function callLLM(
         for (const m of discovered) {
           addCandidate(m);
         }
-      } catch {
+      } catch (error) {
+        if (error instanceof ModelLimit) throw error;
         // Ignore discovery errors and try curated fallback candidates
       }
 
@@ -538,13 +536,13 @@ async function callLLM(
   }
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(formatFriendlyApiError(isDeepSeek ? 'DeepSeek API' : 'LLM API', res.status, errText));
+    throw new Error(formatFriendlyApiError(isDeepSeek ? 'DeepSeek API' : 'OpenAI API', res.status, errText));
   }
   const data = (await res.json()) as {
     choices?: Array<{ message?: { content?: string } }>;
   };
   const text = data.choices?.[0]?.message?.content;
-  if (!text) throw new Error(`${isDeepSeek ? 'DeepSeek' : 'LLM'} API 返回内容为空`);
+  if (!text) throw new Error(`${isDeepSeek ? 'DeepSeek' : 'OpenAI'} API 返回内容为空`);
   return text;
 }
 
