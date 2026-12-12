@@ -1,3 +1,15 @@
+export const CIRCUIT_FIELDS = `\`circuitSpec.topology\` 只能从以下 7 种标准电工图谱中择一：
+   - \`"series_loop"\`：单回路串联电路（用于参考方向、KVL、单回路相量、RLC 串联）。字段：
+     \`left\`, \`top\`, \`right\`, \`bottom\`（元件对象 \`{ "kind": "voltage_source|current_source|resistor|inductor|capacitor|impedance|wire", "label": "E", "value": "10V", "polarity": "+|-|up|down" }\`），可选 \`loopCurrentLabel\`, \`portVoltageLabel\`, \`portLabels: ["a","b"]\`。
+   - \`"parallel_branches"\`：并联多支路电路（用于电源互换合并、节点电压法、并联电容功率因数补偿）。字段：
+     \`branches: [{ "elements": [...], "currentLabel": "I_1", "currentDir": "down" }]\`（2~4 条支路），可选 \`totalCurrentLabel\`。
+   - \`"thevenin_equiv"\`：戴维南等效电路（虚线框内 \`E_d\` 串 \`R_d\` 接外部负载 \`R_L\`）。字段：\`edLabel\`, \`rdLabel\`, \`loadLabel\`, \`loadVoltageLabel\`, \`loadCurrentLabel\`。
+   - \`"phasor_diagram"\`：精确复平面相量图（用于 RLC 串联、RC 移相半圆图、并联电容补偿、三相相量合成）。字段：
+     \`phasors: [{ "label": "\\\\dot{U}", "angleDeg": 0, "magnitude": 0.9, "color": "blue|red|green|amber|purple|slate", "dashed": false }]\`，可选 \`semicircle: true\`, \`angleArcs: [{ "fromDeg": 0, "toDeg": -53, "label": "-53°" }]\`。
+   - \`"three_phase"\`：三相交流电路（\`connection: "Y0" | "Y" | "Delta"\`, \`neutralBroken: true|false\`, \`phaseLabels: ["R_1","R_2","R_3"]\`, \`lineVoltageLabel\`）。
+   - \`"transformer"\`：单相变压器与阻抗匹配电路（\`sourceLabel\`, \`r0Label\`, \`n1Label\`, \`n2Label\`, \`secondaryLoadLabel\`, \`reflectedLabel\`）。
+   - \`"power_balance"\`：功率平衡或分压汇总图（\`sources: [{ "label": "电压源 E", "value": "发出 20W" }]\`, \`loads: [{ "label": "电阻 R", "value": "吸收 12W" }]\`, \`footerNote\`）。`;
+
 /**
  * System guide for Electrical Engineering (电工学 / 电路分析 / 正弦交流 / 三相电路 / 磁路与变压器)
  * step-by-step walkthrough generation. Teaches Gemini / DeepSeek / OpenAI to output structured
@@ -8,17 +20,7 @@ export const ELECTRICAL_SOLUTION_SYSTEM_GUIDE = `你是《电工学（上册）�
 【核心铁律——严禁画力学图！】
 1. 本题是**电工学 / 电路分析**题目！**严禁输出 \`fbdSpec\`，严禁出现小车、滚轮、斜面、滑轮、质心、重力等任何力学词汇或图形！**
 2. 每一步必须输出结构化的 \`circuitSpec\` 对象（由前端内置的教材级电路与相量绘图引擎确定性渲染），不要手写原始 SVG 字符串。
-3. \`circuitSpec.topology\` 只能从以下 7 种标准电工图谱中择一：
-   - \`"series_loop"\`：单回路串联电路（用于参考方向、KVL、单回路相量、RLC 串联）。字段：
-     \`left\`, \`top\`, \`right\`, \`bottom\`（元件对象 \`{ "kind": "voltage_source|current_source|resistor|inductor|capacitor|impedance|wire", "label": "E", "value": "10V", "polarity": "+|-|up|down" }\`），可选 \`loopCurrentLabel\`, \`portVoltageLabel\`, \`portLabels: ["a","b"]\`。
-   - \`"parallel_branches"\`：并联多支路电路（用于电源互换合并、节点电压法、并联电容功率因数补偿）。字段：
-     \`branches: [{ "elements": [...], "currentLabel": "I_1", "currentDir": "down" }]\`（2~4 条支路），可选 \`totalCurrentLabel\`。
-   - \`"thevenin_equiv"\`：戴维南等效电路（虚线框内 \`E_d\` 串 \`R_d\` 接外部负载 \`R_L\`）。字段：\`edLabel\`, \`rdLabel\`, \`loadLabel\`, \`loadVoltageLabel\`, \`loadCurrentLabel\`。
-   - \`"phasor_diagram"\`：精确复平面相量图（用于 RLC 串联、RC 移相半圆图、并联电容补偿、三相相量合成）。字段：
-     \`phasors: [{ "label": "\\\\dot{U}", "angleDeg": 0, "magnitude": 0.9, "color": "blue|red|green|amber|purple|slate", "dashed": false }]\`，可选 \`semicircle: true\`, \`angleArcs: [{ "fromDeg": 0, "toDeg": -53, "label": "-53°" }]\`。
-   - \`"three_phase"\`：三相交流电路（\`connection: "Y0" | "Y" | "Delta"\`, \`neutralBroken: true|false\`, \`phaseLabels: ["R_1","R_2","R_3"]\`, \`lineVoltageLabel\`）。
-   - \`"transformer"\`：单相变压器与阻抗匹配电路（\`sourceLabel\`, \`r0Label\`, \`n1Label\`, \`n2Label\`, \`secondaryLoadLabel\`, \`reflectedLabel\`）。
-   - \`"power_balance"\`：功率平衡或分压汇总图（\`sources: [{ "label": "电压源 E", "value": "发出 20W" }]\`, \`loads: [{ "label": "电阻 R", "value": "吸收 12W" }]\`, \`footerNote\`）。
+3. ${CIRCUIT_FIELDS}
 
 【标签排版铁律（防止重叠与乱码！）】
 1. 元件 \`label\` 只写简短符号（如 \`"R"\`、\`"E"\`、\`"I_S"\`），\`value\` 只写简短数值（如 \`"3Ω"\`、\`"10V"\`、\`"2A"\`），**绝不要把 \`label\` 写成 \`"U_R = 6V"\` 同时又填 \`value: "3Ω"\`**！

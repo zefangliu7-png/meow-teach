@@ -1,3 +1,4 @@
+import { repairSavedCircuit } from '../services/circuitRenderer';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -81,6 +82,9 @@ export const TeachView: React.FC<TeachViewProps> = ({
   const currentQuestion: Question = generatedStepsMap[rawQuestion.id]
     ? { ...rawQuestion, solutionSteps: generatedStepsMap[rawQuestion.id] }
     : rawQuestion;
+  const diagram = currentQuestion.id.startsWith('ai-calc-')
+    ? repairSavedCircuit(currentQuestion.diagramSvg,currentQuestion.title+' '+currentQuestion.prompt)
+    : currentQuestion.diagramSvg;
   const isLastQuestion = currentIdx === questions.length - 1;
 
   useEffect(() => {
@@ -312,11 +316,11 @@ export const TeachView: React.FC<TeachViewProps> = ({
             <MathText text={currentQuestion.prompt} />
           </p>
 
-          {currentQuestion.diagramSvg && (
+          {diagram && (
             <figure className="w-full lg:w-[40%] min-w-0 flex flex-col items-center bg-white py-2 lg:pl-5 lg:border-l border-zinc-200">
               <div
                 className="max-w-full overflow-x-auto [&>svg]:mx-auto [&>svg]:max-w-full [&>svg]:h-auto"
-                dangerouslySetInnerHTML={{ __html: currentQuestion.diagramSvg }}
+                dangerouslySetInnerHTML={{ __html: diagram }}
               />
               <figcaption className="mt-1.5 text-xs text-zinc-600">
                 {getSubjectProfileForDeck(deck, currentQuestion).diagramCaption}

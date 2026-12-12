@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
-import { parseAndRenderCircuitSpec } from '../src/services/circuitRenderer';
+import { parseAndRenderCircuitSpec, repairSavedCircuit, questionCircuit, renderCircuitSpecToSvg } from '../src/services/circuitRenderer';
 import { generateDetailedSolution } from '../src/services/evaluator';
 import type { AppSettings, Question } from '../src/types';
 
@@ -198,4 +198,34 @@ describe('generateDetailedSolution discipline routing & anti-mechanics-leakage g
 vi.hoisted(() => {
   vi.stubEnv('PROD',true);
   vi.stubGlobal('location',new URL('http://localhost:5173'));
+});
+
+describe('AI circuit completeness',()=>{
+  const text = 'RLC 串联电路，已知正弦交流电源电压 u(t)，求谐振频率';
+  const empty = {topology:'series_loop',title:'RLC 串联谐振与选频电路'} as const;
+  it('rebuilds the same four elements for a new or previously saved empty loop',()=>{
+    const svg = questionCircuit(empty,text);
+    expect(svg).toContain('<circle');
+    for (const label of ['R','L','C']) expect(svg).toContain('>'+label+'<');
+    expect(repairSavedCircuit(renderCircuitSpecToSvg(empty),text)).toEqual(svg);
+    expect(repairSavedCircuit(svg,text)).toEqual(svg);
+    expect(questionCircuit({...empty,top:{kind:'resistor'},left:{kind:'voltage_source'}},text)).toEqual(svg);
+  });
+  it('does not guess components for ambiguous problems',()=>{
+    expect(repairSavedCircuit(renderCircuitSpecToSvg(empty),text+'，另有并联支路')).toBeUndefined();
+    expect(questionCircuit(empty,'分析电路')).toBeUndefined();
+  });
+  it.each([
+    {topology:'series_loop',top:{kind:'wire'}},
+    {topology:'series_loop',top:{kind:'invalid'},left:{kind:'resistor'}},
+    {topology:'parallel_branches',branches:[{elements:[]},{elements:[{kind:'resistor'}]}]},
+    {topology:'phasor_diagram',phasors:[{label:'U'}]},
+    {topology:'three_phase',connection:'bad'},
+    {topology:'power_balance',sources:[],loads:[]},
+  ])('rejects incomplete $topology',spec=>expect(parseAndRenderCircuitSpec(spec)).toBeUndefined());
+  it('connects all delta branches and names each load',()=>{
+    const svg = parseAndRenderCircuitSpec({topology:'three_phase',connection:'Delta',phaseLabels:['Za','Zb','Zc']});
+    for (const name of ['Za','Zb','Zc']) expect(svg).toContain(name);
+    expect(svg).toContain('M302 173V150');
+  });
 });

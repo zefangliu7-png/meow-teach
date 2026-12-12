@@ -620,20 +620,21 @@ function renderThreePhase(spec: CircuitSpec): string {
 
   const lineColors = ['#DC2626', '#059669', '#2563EB'];
   const lineNames = ['L_1', 'L_2', 'L_3'];
-  const ys = [40, 80, 120];
+  const ys = conn === 'Delta' ? [40,90,173] : [40,80,120];
 
   ys.forEach((y, i) => {
-    parts.push(`<line x1="40" y1="${y}" x2="${conn === 'Delta' ? 260 : 182 + i * 44}" y2="${y}" stroke="${lineColors[i]}" stroke-width="1.8"/>`);
+    parts.push(`<line x1="40" y1="${y}" x2="${conn === 'Delta' ? [230,158,302][i] : 182 + i * 44}" y2="${y}" stroke="${lineColors[i]}" stroke-width="1.8"/>`);
     parts.push(renderMathLabel(22, y + 4, lineNames[i], lineColors[i], 10.8, 'middle'));
   });
 
   if (conn === 'Delta') {
-    parts.push('<polygon points="234,60 196,146 272,146" fill="#FEF3C7" fill-opacity="0.4" stroke="#D97706" stroke-width="1.9"/>');
-    parts.push('<line x1="234" y1="40" x2="234" y2="60" stroke="#DC2626" stroke-width="1.6"/>');
-    parts.push('<line x1="196" y1="80" x2="196" y2="146" stroke="#059669" stroke-width="1.6"/>');
-    parts.push('<line x1="272" y1="120" x2="272" y2="146" stroke="#2563EB" stroke-width="1.6"/>');
-    parts.push(renderMathLabel(234, 134, labels[0], '#D97706', 11.2, 'middle'));
-    parts.push(renderMixedText(234, 174, spec.lineVoltageLabel || 'Δ 联结: U_p = U_l', '#475569', 10.2, 'middle'));
+    // End each line on its own vertex and mark all three branch impedances.
+    parts.push('<path d="M158 90V150 M302 173V150 M230 40L158 150H302Z" fill="none" stroke="#334155" stroke-width="1.8"/>');
+    [[194,95,-57],[230,150,0],[266,95,57]].forEach(([x,y,angle],i)=>{
+      parts.push(`<rect x="${x-15}" y="${y-7}" width="30" height="14" transform="rotate(${angle} ${x} ${y})" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.5"/>`);
+      parts.push(renderMathLabel([174,230,293][i], [105,129,105][i],labels[i],'#1E3A8A',11,'middle'));
+    });
+    parts.push(renderMixedText(230, 188, spec.lineVoltageLabel || 'Δ 联结: U_p = U_l', '#475569', 10.2, 'middle'));
   } else {
     const ny = 160;
     if (conn === 'Y0') {
@@ -735,16 +736,6 @@ function wrapSvg(w: number, h: number, body: string): string {
   );
 }
 
-const VALID_TOPOLOGIES: CircuitTopology[] = [
-  'series_loop',
-  'parallel_branches',
-  'thevenin_equiv',
-  'phasor_diagram',
-  'three_phase',
-  'transformer',
-  'power_balance',
-];
-
 /**
  * Deterministically compiles a structured `circuitSpec` JSON into a crisp textbook-grade
  * electrical circuit or phasor diagram SVG. Never produces mechanics shapes.
@@ -770,13 +761,76 @@ export function renderCircuitSpecToSvg(spec: CircuitSpec): string {
   }
 }
 
+const sides = ['left','top','right','bottom'] as const;
+const kinds = new Set(['resistor','inductor','capacitor','voltage_source','current_source','impedance','wire']);
+const component = (el:CircuitElementSpec) => el && kinds.has(el.kind);
+const active = (el:CircuitElementSpec) => component(el) && el.kind !== 'wire';
+
+function drawable(spec:CircuitSpec) {
+  switch (spec.topology) {
+    case 'series_loop': {
+      const parts = sides.map(side=>spec[side]).filter((el):el is CircuitElementSpec=>el !== undefined);
+      return parts.every(component) && parts.filter(active).length >= 2;
+    }
+    case 'parallel_branches':
+      return Array.isArray(spec.branches) && spec.branches.length >= 2 && spec.branches.length <= 4 &&
+        spec.branches.every(b=>Array.isArray(b?.elements) && b.elements.length <= 2 &&
+          b.elements.every(component) && b.elements.some(active));
+    case 'phasor_diagram':
+      return Array.isArray(spec.phasors) && spec.phasors.length > 0 && spec.phasors.length <= 6 &&
+        spec.phasors.every(p=>typeof p?.label === 'string' && p.label.trim() && Number.isFinite(p.angleDeg) &&
+          (p.magnitude === undefined || (Number.isFinite(p.magnitude) && p.magnitude > 0)));
+    case 'three_phase':
+      return ['Y','Y0','Delta'].includes(spec.connection ?? '');
+    case 'power_balance':
+      return [spec.sources,spec.loads].every(group=>Array.isArray(group) && group.length > 0 && group.length <= 3);
+    case 'thevenin_equiv':
+    case 'transformer':
+      return true;
+    default: return false;
+  }
+}
+
 export function parseAndRenderCircuitSpec(raw: unknown): string | undefined {
-  if (!raw || typeof raw !== 'object') return undefined;
-  const obj = raw as Record<string, unknown>;
-  const topology =
-    typeof obj.topology === 'string' && VALID_TOPOLOGIES.includes(obj.topology as CircuitTopology)
-      ? (obj.topology as CircuitTopology)
-      : undefined;
-  if (!topology) return undefined;
-  return renderCircuitSpecToSvg(obj as unknown as CircuitSpec);
+  if (!raw || typeof raw !== 'object') return;
+  const spec = raw as CircuitSpec;
+  try {
+    if (!drawable(spec)) return;
+    const svg = renderCircuitSpecToSvg(spec);
+    return /NaN|Infinity|undefined/.test(svg) ? undefined : svg;
+  } catch {
+    // Malformed optional AI labels must not prevent the question from opening.
+    return;
+  }
+}
+
+// Reconstruct only the unambiguous single-loop textbook case. Never invent values.
+function seriesRlc(text:string) {
+  const plain = text.replace(/[\s$\\{}-]/g,'');
+  if (!/RLC串联|串联RLC/i.test(plain) || /并联|混联|分支|电流源|互感|耦合|开关|桥式|多回路/.test(plain)) return;
+  if (!/电源电压|电压源|[uU](?:\(t\))?=/.test(plain)) return;
+  return renderCircuitSpecToSvg({
+    topology:'series_loop',title:'RLC 串联电路',
+    left:{kind:'voltage_source',label:'u(t)'},top:{kind:'resistor',label:'R'},
+    right:{kind:'inductor',label:'L'},bottom:{kind:'capacitor',label:'C'},loopCurrentLabel:'I',
+  });
+}
+
+export function questionCircuit(raw:unknown, text:string) {
+  const spec = raw as CircuitSpec | undefined;
+  if (!spec?.topology || spec.topology === 'series_loop') {
+    const fallback = seriesRlc(text);
+    if (fallback && (!spec || !drawable(spec) || !['resistor','inductor','capacitor','voltage_source'].every(
+      kind=>sides.some(side=>spec[side]?.kind === kind)))) return fallback;
+  }
+  return parseAndRenderCircuitSpec(raw);
+}
+
+// Old synced questions contain only SVG, without the original circuitSpec.
+export function repairSavedCircuit(svg:string | undefined, text:string) {
+  if (!svg) return seriesRlc(text);
+  const body = svg.replace(/<defs\b[\s\S]*?<\/defs>/gi,'');
+  if (!/<rect\b[^>]*\bx="88"[^>]*\by="64"[^>]*width="184"[^>]*height="112"/.test(body)) return svg;
+  if (/<(?:circle|path|polyline|ellipse|polygon)\b/i.test(body) || (body.match(/<rect\b/g)?.length ?? 0)>1) return svg;
+  return seriesRlc(text);
 }

@@ -17,10 +17,11 @@ import {
   buildDetailedSolutionUserPrompt,
 } from './deepseekGuide';
 import {
+  CIRCUIT_FIELDS,
   ELECTRICAL_SOLUTION_SYSTEM_GUIDE,
   GENERAL_SOLUTION_SYSTEM_GUIDE,
 } from './electricalGuide';
-import { parseAndRenderCircuitSpec } from './circuitRenderer';
+import { parseAndRenderCircuitSpec, questionCircuit } from './circuitRenderer';
 import { parseAndRenderFbdSpec } from './fbdRenderer';
 import { parseAndRenderSceneDiagram } from './sceneDiagramRenderer';
 import { getSubjectProfileForDeck } from './subjectProfile';
@@ -803,8 +804,8 @@ export async function generateComprehensiveProblem(
   const diagramInstruction =
     subject.kind === 'electrical'
       ? `4. **使用结构化电路/相量图描述（\`circuitSpec\`），严禁手写原始 SVG，严禁画力学图！**：
-   - 前端内置了教材级电路与相量图引擎，会根据 \`circuitSpec\` 自动渲染规范电工电路图。
-   - \`circuitSpec.topology\` 可选：\`"series_loop"\`（单回路串联）、\`"parallel_branches"\`（多支路并联）、\`"thevenin_equiv"\`（戴维南等效）、\`"phasor_diagram"\`（复平面相量图）、\`"three_phase"\`（三相 Y/Y0/Δ）、\`"transformer"\`（单相变压器）、\`"power_balance"\`（功率平衡）。`
+   - ${CIRCUIT_FIELDS}
+   - 必须完整给出所选拓扑的元件和连接关系，不能仅写图名。并联每支路 1~2 个元件。下方仅为串联 RLC 示例，必须替换为实际题目的结构。题干必须独立写明所有连接与参数。无法准确表示时省略图，不写“如图”。`
       : subject.kind === 'mechanics'
         ? `4. **使用结构化参数图描述（\`diagramSpec\`），严禁手写原始 SVG 坐标！**：
    - 前端内置了教材级参数化力学绘图引擎，会根据你输出的 \`diagramSpec\` 用精确三角函数自动绘制出无重叠、带真正数学下标（\`<tspan>\`）、斜线地面和标准弹簧的出版级示意图！
@@ -824,8 +825,9 @@ export async function generateComprehensiveProblem(
   const diagramSchemaBlock =
     subject.kind === 'electrical'
       ? `  "circuitSpec": {
-    "topology": "series_loop | parallel_branches | thevenin_equiv | phasor_diagram | three_phase | transformer | power_balance",
-    "title": "简短图题"
+    "topology":"series_loop", "left":{"kind":"voltage_source","label":"U"},
+    "top":{"kind":"resistor","label":"R"}, "right":{"kind":"inductor","label":"L"},
+    "bottom":{"kind":"capacitor","label":"C"}, "loopCurrentLabel":"I"
   },`
       : subject.kind === 'mechanics'
         ? `  "diagramSpec": {
@@ -903,7 +905,7 @@ ${diagramSchemaBlock}
       : ['综合计算', '举一反三', 'AI现出大题'],
     diagramSvg:
       subject.kind === 'electrical'
-        ? parseAndRenderCircuitSpec(parsed.circuitSpec) ?? sanitizeSvg(parsed.diagramSvg)
+        ? questionCircuit(parsed.circuitSpec, [parsed.title,parsed.prompt].join(' '))
         : subject.kind === 'mechanics'
           ? parseAndRenderSceneDiagram(parsed.diagramSpec) ?? sanitizeSvg(parsed.diagramSvg)
           : sanitizeSvg(parsed.diagramSvg),
@@ -1006,7 +1008,7 @@ ${
     // Strictly subject-routed diagram compiler: electrical NEVER calls fbdRenderer!
     let compiledSvg: string | undefined;
     if (subject.kind === 'electrical') {
-      compiledSvg = parseAndRenderCircuitSpec(s.circuitSpec) ?? sanitizeSvg(s.circuitSvg);
+      compiledSvg = parseAndRenderCircuitSpec(s.circuitSpec);
     } else if (subject.kind === 'mechanics') {
       compiledSvg = parseAndRenderFbdSpec(s.fbdSpec) ?? sanitizeSvg(s.fbdSvg);
     } else {
