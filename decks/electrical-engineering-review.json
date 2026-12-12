@@ -1,0 +1,1205 @@
+{
+  "id": "deck-ee-tech-review",
+  "title": "电工技术（上册）期末核心复习大题库（第1、2、4、5、6章）",
+  "description": "紧扣王晶晶老师课堂 PPT 与秦曾煌《电工学（第8版）》重点作业题（1/2/4/5/6章），涵盖电路定律、等效变换、戴维南、正弦相量、移相电路、功率因数、三相故障与磁路变压器，每题均配高清矢量电路/相量图与分步标准解答。",
+  "category": "电工技术 · 期末复习",
+  "icon": "Cpu",
+  "color": "indigo",
+  "isBuiltIn": true,
+  "createdAt": 1765500000000,
+  "questions": [
+    {
+      "id": "ee-ch1-1",
+      "title": "【第1章·参考方向与功率平衡】理想电流源与电压源串联回路的端电压与功率判定",
+      "prompt": "如图所示电路，已知理想电流源 $I_S = 2\\text{ A}$（方向向上），电阻 $R = 3\\text{ }\\Omega$，理想电压源 $E = 10\\text{ V}$（上“$-$”下“$+$”）。\n请向猫猫讲清：\n(1) 恒压源中的电流 $I$ 由谁决定？大小与方向如何？\n(2) 恒流源两端电压 $U_{ab}$ 等于多少？（上 $a$ 下 $b$）\n(3) 分别计算 $I_S$、$E$、$R$ 三个元件的电功率，并用“关联/非关联参考方向”说明哪个是电源（发出功率）、哪个是负载（吸收功率），检验功率平衡！",
+      "difficulty": "easy",
+      "tags": [
+        "第1章",
+        "参考方向",
+        "理想电源",
+        "功率平衡",
+        "PPT重点"
+      ],
+      "diagramSvg": "<svg viewBox=\"0 0 300 165\" width=\"300\" height=\"165\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><rect x=\"58\" y=\"34\" width=\"184\" height=\"96\" fill=\"none\" stroke=\"#1E293B\" stroke-width=\"2\"/><rect x=\"122\" y=\"25\" width=\"54\" height=\"18\" fill=\"#EFF6FF\" stroke=\"#1E3A8A\" stroke-width=\"1.8\" rx=\"2\"/><text x=\"149\" y=\"19\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">R</tspan></text><text x=\"149\" y=\"38\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">3Ω</text><circle cx=\"58\" cy=\"82\" r=\"17\" fill=\"#FEF2F2\" stroke=\"#DC2626\" stroke-width=\"1.8\"/><line x1=\"41\" y1=\"82\" x2=\"75\" y2=\"82\" stroke=\"#DC2626\" stroke-width=\"1.5\"/><line x1=\"33\" y1=\"98\" x2=\"33\" y2=\"64\" stroke=\"#DC2626\" stroke-width=\"2\" marker-end=\"url(#arr-r)\"/><text x=\"20\" y=\"86\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">I</tspan><tspan dy=\"3.5\" font-size=\"9.0\" font-style=\"normal\">S</tspan><tspan dy=\"-3.5\"></tspan></text><text x=\"20\" y=\"102\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">2A</text><circle cx=\"242\" cy=\"82\" r=\"17\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"1.8\"/><line x1=\"242\" y1=\"65\" x2=\"242\" y2=\"99\" stroke=\"#059669\" stroke-width=\"1.5\"/><text x=\"268\" y=\"68\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">−</text><text x=\"268\" y=\"104\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">+</text><text x=\"275\" y=\"86\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">E</tspan></text><text x=\"275\" y=\"101\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">10V</text><circle cx=\"58\" cy=\"34\" r=\"3\" fill=\"#1E293B\"/><circle cx=\"58\" cy=\"130\" r=\"3\" fill=\"#1E293B\"/><text x=\"50\" y=\"26\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">a</tspan></text><text x=\"50\" y=\"146\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">b</tspan></text><line x1=\"88\" y1=\"46\" x2=\"88\" y2=\"118\" stroke=\"#D97706\" stroke-width=\"2\" marker-end=\"url(#arr-a)\"/><text x=\"106\" y=\"86\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">U</tspan><tspan dy=\"3.5\" font-size=\"9.0\" font-style=\"normal\">ab</tspan><tspan dy=\"-3.5\"></tspan></text><line x1=\"186\" y1=\"24\" x2=\"218\" y2=\"24\" stroke=\"#2563EB\" stroke-width=\"2\" marker-end=\"url(#arr-b)\"/><text x=\"202\" y=\"18\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">I</tspan></text></svg>",
+      "hint": "黄金铁律：恒流源的电流不能变（$I = I_S$），恒压源的端电压不能变（$E = 10\\text{ V}$）！用 KVL 绕回路一周求 $U_{ab}$，再看每个元件电压与电流是“关联”还是“非关联”来判功率正负！",
+      "keyPoints": [
+        {
+          "id": "ee-ch1-1-kp1",
+          "label": "恒流源决定串联回路电流 $I = I_S = 2\\text{ A}$",
+          "explanation": "单回路串联电路中电流处处相等；理想电流源输出电流恒定为 $I_S = 2\\text{ A}$（顺时针），理想电压源中的电流完全由外电路（此处即恒流源）决定。",
+          "keywords": [
+            "I=Is",
+            "2A",
+            "恒流源",
+            "外电路决定",
+            "串联"
+          ],
+          "pitfall": "不要用 $E/R$ 去算电流！只要支路串联了理想电流源，该支路电流就被恒流源死死锁定为 $I_S$。"
+        },
+        {
+          "id": "ee-ch1-1-kp2",
+          "label": "由 KVL 求出恒流源端电压 $U_{ab} = IR - E = -4\\text{ V}$",
+          "explanation": "沿顺时针绕回路列 KVL：$U_{ab} = U_R + U_{E(\\text{上负下正})} = IR - E = 2\\times 3 - 10 = -4\\text{ V}$。负号说明实际电位 $V_b > V_a$（下高上低）。",
+          "keywords": [
+            "Uab",
+            "IR-E",
+            "-4V",
+            "KVL",
+            "负号"
+          ],
+          "pitfall": "特别注意电压源 $E$ 的极性是“上负下正”，从 $a$ 到 $b$ 经过电阻是电位降 $+IR$，经过 $E$ 是电位升 $-E$！"
+        },
+        {
+          "id": "ee-ch1-1-kp3",
+          "label": "功率正负判定（关联/非关联）及功率平衡检验",
+          "explanation": "电阻 $R$ 关联参考方向：$P_R = I^2 R = 2^2\\times 3 = +12\\text{ W}$（吸收）。电压源 $E$：电流从“$-$”进“$+$”出（非关联），发出功率 $P_{E\\text{发}} = E\\cdot I = 10\\times 2 = 20\\text{ W}$（或按关联写吸收 $-20\\text{ W}$）。电流源 $I_S$：$U_{ab}=-4\\text{ V}$ 与 $I_S=2\\text{ A}$ 为非关联，故发出功率 $P_{I_S\\text{发}} = U_{ab} I_S = (-4)\\times 2 = -8\\text{ W}$，即**吸收 $8\\text{ W}$**（充当负载！）。验证：$P_{\\text{发}} = 20\\text{ W} = P_{\\text{吸}} = 12 + 8 = 20\\text{ W}$。",
+          "keywords": [
+            "关联参考方向",
+            "吸收",
+            "发出",
+            "20W",
+            "12W",
+            "8W",
+            "功率平衡"
+          ],
+          "pitfall": "电源不一定总是发出功率！本题中 $I_S$ 的端电压 $U_{ab}=-4\\text{ V}$，电流实际从高电位流入低电位，所以电流源在这里是在**吸收功率**（相当于负载）！"
+        }
+      ],
+      "modelAnswer": "1. 依据理想电流源特性，串联回路电流被锁定为 $I = I_S = 2\\text{ A}$（顺时针），恒压源 $E$ 的电流由外电路决定即为 $2\\text{ A}$。\n2. 对外回路列 KVL：$U_{ab} = IR - E = 2\\times 3 - 10 = -4\\text{ V}$（实际 $b$ 点电位比 $a$ 点高 $4\\text{ V}$）。\n3. 功率计算与平衡：\n- 电阻 $R$：$P_R = I^2 R = 12\\text{ W}$（吸收）；\n- 电压源 $E$：电流从“$-$”进“$+$”出（非关联），发出功率 $P_{E\\text{发}} = EI = 20\\text{ W}$；\n- 电流源 $I_S$：$U_{ab}$ 与 $I_S$ 非关联，发出功率 $P_{I_S\\text{发}} = U_{ab}I_S = -8\\text{ W}$，说明电流源实际吸收 $8\\text{ W}$。\n- 能量守恒校验：$P_{\\text{发}} = 20\\text{ W} = P_R + P_{I_S\\text{吸}} = 12\\text{ W} + 8\\text{ W}$。",
+      "analogy": "恒压源像水位恒定的水库（流量随管路变），恒流源像定排量水泵（扬程随阻力变）；两台电源接在一起时，力气大的（10V）会把能量倒灌给力气小的，所以恒流源反而变成“吸收功率的负载”！",
+      "solutionSteps": [
+        {
+          "id": "ee-ch1-1-s1",
+          "title": "锁定回路电流并由 KVL 求恒流源端电压 $U_{ab}$",
+          "scope": "system",
+          "targetObject": "整体单回路 KVL 分析",
+          "intuition": "遇到恒流源与恒压源串联，牢记 PPT 1-57 原则：**$I_S$ 不能变，$E$ 不能变**。回路电流直接等于 $I_S$，剩下唯一未知量就是恒流源两端电压 $U_{ab}$。",
+          "derivation": "1. 因回路中串联了理想电流源 $I_S = 2\\text{ A}$（向上），故全回路顺时针电流恒为：\n   $$I = I_S = 2\\text{ A}$$\n2. 电阻 $R$ 上取与电流 $I$ 关联的电压降 $U_R$（左正右负）：\n   $$U_R = I R = 2 \\times 3 = 6\\text{ V}$$\n3. 从 $a$ 经 $R$ 和 $E$ 到 $b$ 计算两点间电压 $U_{ab} = V_a - V_b$：\n   - 过 $R$：顺电流方向电位降低 $6\\text{ V}$（$+6\\text{ V}$）；\n   - 过 $E$：从“$-$”到“$+$”电位升高 $10\\text{ V}$（$-10\\text{ V}$）；\n   故 $$U_{ab} = I R - E = 6 - 10 = -4\\text{ V}$$",
+          "keyEquations": [
+            "$$I = I_S = 2\\text{ A}$$",
+            "$$U_{ab} = IR - E = -4\\text{ V}$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$I_S$",
+              "meaning": "理想电流源电流（恒定 2A）",
+              "color": "external"
+            },
+            {
+              "symbol": "$U_{ab}$",
+              "meaning": "恒流源端电压（-4V，实际下高上低）",
+              "color": "tension"
+            },
+            {
+              "symbol": "$E$",
+              "meaning": "理想电压源电动势（恒定 10V）",
+              "color": "normal"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 300 150\" width=\"300\" height=\"150\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><rect x=\"52\" y=\"30\" width=\"196\" height=\"90\" fill=\"none\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><rect x=\"118\" y=\"21\" width=\"60\" height=\"18\" fill=\"#EFF6FF\" stroke=\"#1E3A8A\" stroke-width=\"1.6\" rx=\"2\"/><text x=\"148\" y=\"34\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">UR=+6V</text><circle cx=\"52\" cy=\"75\" r=\"15\" fill=\"#FEF2F2\" stroke=\"#DC2626\" stroke-width=\"1.6\"/><line x1=\"37\" y1=\"75\" x2=\"67\" y2=\"75\" stroke=\"#DC2626\" stroke-width=\"1.4\"/><text x=\"26\" y=\"79\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">2A↑</text><circle cx=\"248\" cy=\"75\" r=\"15\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"1.6\"/><line x1=\"248\" y1=\"60\" x2=\"248\" y2=\"90\" stroke=\"#059669\" stroke-width=\"1.4\"/><text x=\"274\" y=\"65\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">−</text><text x=\"274\" y=\"92\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">+</text><text x=\"276\" y=\"79\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">10V</text><path d=\"M108,75 A24,24 0 1,1 156,75\" fill=\"none\" stroke=\"#2563EB\" stroke-width=\"1.6\" stroke-dasharray=\"4 3\" marker-end=\"url(#arr-b)\"/><text x=\"148\" y=\"79\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">KVL: Uab = 6−10 = −4V</text><text x=\"52\" y=\"18\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">a (低)</text><text x=\"52\" y=\"136\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">b (高)</text></svg>",
+          "pitfall": "若把 $E$ 的极性看反，就会错算成 $6+10=16\\text{ V}$。沿路径从 $a\\to b$ 遇“$+$”取正、遇“$-$”取负，绝不会错！"
+        },
+        {
+          "id": "ee-ch1-1-s2",
+          "title": "逐元件判别参考方向并校验功率平衡",
+          "scope": "isolated",
+          "targetObject": "三元件功率吸收 / 发出判定",
+          "intuition": "统一用“关联参考方向算吸收功率 $P_{\\text{吸}}=UI$，非关联算发出功率 $P_{\\text{发}}=UI$”：算出来大于 $0$ 就是真吸收/真发出，小于 $0$ 说明角色反转！",
+          "derivation": "1. **电阻 $R$**（关联）：\n   $$P_R = U_R I = I^2 R = 2^2 \\times 3 = +12\\text{ W}\\quad(\\text{吸收功率，负载})$$\n2. **电压源 $E$**（电流 $I$ 从“$-$”入、“$+$”出，非关联）：\n   $$P_{E\\text{发}} = E \\cdot I = 10 \\times 2 = +20\\text{ W}\\quad(\\text{发出功率，电源})$$\n3. **电流源 $I_S$**（$U_{ab}$ 向下而 $I_S$ 向上，非关联）：\n   $$P_{I_S\\text{发}} = U_{ab} \\cdot I_S = (-4) \\times 2 = -8\\text{ W} < 0$$\n   发出负功率 $\\iff$ **吸收 $+8\\text{ W}$ 功率**（起负载作用！）。\n4. **功率平衡校验**：\n   $$\\sum P_{\\text{发}} = 20\\text{ W} = \\sum P_{\\text{吸}} = 12\\text{ W} + 8\\text{ W} = 20\\text{ W}\\;\\checkmark$$",
+          "keyEquations": [
+            "$$P_{E\\text{发}} = 20\\text{ W},\\quad P_{R\\text{吸}} = 12\\text{ W},\\quad P_{I_S\\text{吸}} = 8\\text{ W}$$",
+            "$$\\sum P_{\\text{发}} = \\sum P_{\\text{吸}} = 20\\text{ W}$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$P_{E\\text{发}}$",
+              "meaning": "电压源发出 20W（全电路唯一供能者）",
+              "color": "normal"
+            },
+            {
+              "symbol": "$P_R$",
+              "meaning": "电阻发热消耗 12W",
+              "color": "gravity"
+            },
+            {
+              "symbol": "$P_{I_S\\text{吸}}$",
+              "meaning": "电流源吸收 8W（充当负载）",
+              "color": "external"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 300 125\" width=\"300\" height=\"125\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><rect x=\"14\" y=\"20\" width=\"84\" height=\"82\" rx=\"8\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"1.5\"/><text x=\"56\" y=\"44\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">电压源 E</text><text x=\"56\" y=\"65\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">发出 +20W</text><text x=\"56\" y=\"86\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#047857\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">(电源)</text><line x1=\"100\" y1=\"61\" x2=\"122\" y2=\"61\" stroke=\"#334155\" stroke-width=\"2\" marker-end=\"url(#arr-s)\"/><rect x=\"126\" y=\"14\" width=\"160\" height=\"42\" rx=\"7\" fill=\"#EFF6FF\" stroke=\"#2563EB\" stroke-width=\"1.5\"/><text x=\"206\" y=\"39\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#1D4ED8\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">电阻 R：吸收 12W</text><rect x=\"126\" y=\"64\" width=\"160\" height=\"42\" rx=\"7\" fill=\"#FEF2F2\" stroke=\"#DC2626\" stroke-width=\"1.5\"/><text x=\"206\" y=\"89\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">电流源 Is：吸收 8W</text></svg>",
+          "pitfall": "期末大题凡是问“判断是电源还是负载”，必须先写清参考方向是关联还是非关联，再看 $P$ 的正负，否则极易扣步骤分！"
+        }
+      ]
+    },
+    {
+      "id": "ee-ch1-2",
+      "title": "【第1章·KCL/KVL综合】已知桥路 $U_{ab}=0$ 求支路电流与电阻 $R$ + 独立方程数",
+      "prompt": "如图所示电路（课堂重点例题 1-76）：左侧端口流入电流 $6\\text{ A}$，桥路左侧与下侧各接一个 $4\\text{ }\\Omega$ 电阻，对角支路 $a$-$b$ 间串联 $2\\text{ V}$ 电压源（上“$+$”下“$-$”）与未知电阻（此处为 $2\\text{ }\\Omega$，或按图中标定：$ab$ 支路含 $2\\text{ V}$ 电源和 $1\\text{ }\\Omega$，右侧支路为 $1\\text{ }\\Omega$，上侧支路为未知电阻 $R$，流出电流为 $I$）。\n【精确参数】如图所示：左端输入 $6\\text{ A}$，下侧电阻 $4\\text{ }\\Omega$、左侧电阻 $4\\text{ }\\Omega$、右侧电阻 $1\\text{ }\\Omega$、上侧为未知电阻 $R$，对角 $ab$ 支路含 $2\\text{ V}$（$a$ 端“$+$”）与 $2\\text{ }\\Omega$ 电阻（电流 $I_1$ 由 $a\\to b$）。已知 $U_{ab} = 0$。\n请向猫猫讲清：\n(1) 若某连通电路有 $N$ 个节点、$B$ 条支路，独立 KCL 方程和独立 KVL 方程各有多少个？广义封闭面 KCL 在本题如何秒杀流出电流 $I$？\n(2) 利用 $U_{ab}=0$ 求出 $I$、$I_1$ 和未知电阻 $R$！",
+      "difficulty": "medium",
+      "tags": [
+        "第1章",
+        "KCL",
+        "KVL",
+        "广义节点",
+        "独立方程数"
+      ],
+      "diagramSvg": "<svg viewBox=\"0 0 310 175\" width=\"310\" height=\"175\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><line x1=\"25\" y1=\"134\" x2=\"95\" y2=\"134\" stroke=\"#1E293B\" stroke-width=\"2\"/><line x1=\"215\" y1=\"36\" x2=\"285\" y2=\"36\" stroke=\"#1E293B\" stroke-width=\"2\"/><line x1=\"34\" y1=\"124\" x2=\"70\" y2=\"124\" stroke=\"#DC2626\" stroke-width=\"2\" marker-end=\"url(#arr-r)\"/><text x=\"52\" y=\"117\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">6A</text><line x1=\"234\" y1=\"26\" x2=\"270\" y2=\"26\" stroke=\"#DC2626\" stroke-width=\"2\" marker-end=\"url(#arr-r)\"/><text x=\"252\" y=\"19\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">I</tspan></text><rect x=\"95\" y=\"36\" width=\"120\" height=\"98\" fill=\"none\" stroke=\"#1E293B\" stroke-width=\"2\"/><rect x=\"86\" y=\"62\" width=\"18\" height=\"44\" fill=\"#EFF6FF\" stroke=\"#1E3A8A\" stroke-width=\"1.7\" rx=\"2\"/><text x=\"68\" y=\"88\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">4Ω</text><rect x=\"133\" y=\"125\" width=\"44\" height=\"18\" fill=\"#EFF6FF\" stroke=\"#1E3A8A\" stroke-width=\"1.7\" rx=\"2\"/><text x=\"155\" y=\"158\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">4Ω</text><rect x=\"133\" y=\"27\" width=\"44\" height=\"18\" fill=\"#FEF3C7\" stroke=\"#D97706\" stroke-width=\"1.7\" rx=\"2\"/><text x=\"155\" y=\"20\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">R</tspan></text><rect x=\"206\" y=\"62\" width=\"18\" height=\"44\" fill=\"#EFF6FF\" stroke=\"#1E3A8A\" stroke-width=\"1.7\" rx=\"2\"/><text x=\"242\" y=\"88\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">1Ω</text><line x1=\"95\" y1=\"36\" x2=\"215\" y2=\"134\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><circle cx=\"132\" cy=\"66\" r=\"11\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"1.6\"/><text x=\"118\" y=\"56\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">+</text><text x=\"146\" y=\"62\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">−</text><text x=\"116\" y=\"82\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">2V</text><rect x=\"163\" y=\"92\" width=\"26\" height=\"12\" transform=\"rotate(39 176 98)\" fill=\"#EFF6FF\" stroke=\"#1E3A8A\" stroke-width=\"1.5\" rx=\"1\"/><text x=\"185\" y=\"84\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">2Ω</text><line x1=\"150\" y1=\"88\" x2=\"168\" y2=\"103\" stroke=\"#7C3AED\" stroke-width=\"1.8\" marker-end=\"url(#arr-p)\"/><text x=\"152\" y=\"110\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11.5\" font-weight=\"600\" fill=\"#7C3AED\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">I</tspan><tspan dy=\"3.5\" font-size=\"8.3\" font-style=\"normal\">1</tspan><tspan dy=\"-3.5\"></tspan></text><circle cx=\"95\" cy=\"36\" r=\"3.5\" fill=\"#DC2626\"/><text x=\"86\" y=\"30\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">a</tspan></text><circle cx=\"215\" cy=\"134\" r=\"3.5\" fill=\"#DC2626\"/><text x=\"227\" y=\"146\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">b</tspan></text></svg>",
+      "hint": "第一步用“广义封闭面 KCL”把整个方框包起来，直接秒出 $I = 6\\text{ A}$！第二步紧扣 $U_{ab}=0$：左侧两 $4\\text{ }\\Omega$ 对称分流各 $3\\text{ A}$，$ab$ 支路直接用广义欧姆定律秒出 $I_1$！",
+      "keyPoints": [
+        {
+          "id": "ee-ch1-2-kp1",
+          "label": "独立方程数规律（$N-1$ 个 KCL，$B-N+1$ 个 KVL）及广义 KCL 秒求 $I=6\\text{ A}$",
+          "explanation": "连通电路有 $N$ 个节点、$B$ 条支路时，独立 KCL 方程数为 $N-1$，独立 KVL 方程数为 $B-N+1$（平面电路即网孔数）。将整个桥路包在一个封闭面内，由广义 KCL 流入等于流出，立得 $I = 6\\text{ A}$。",
+          "keywords": [
+            "N-1",
+            "B-N+1",
+            "封闭面",
+            "广义KCL",
+            "6A"
+          ],
+          "pitfall": "很多同学看到复杂桥路就傻傻列 6 个方程，忘了用广义封闭面一眼看出 $I=6\\text{ A}$！"
+        },
+        {
+          "id": "ee-ch1-2-kp2",
+          "label": "由 $U_{ab}=0$ 求出对角支路电流 $I_1 = -1\\text{ A}$ 与左侧对称分流 $3\\text{ A}$",
+          "explanation": "因 $U_{ab}=0$，对 $a\\to b$ 支路用广义欧姆定律：$U_{ab} = 2 + 2 I_1 = 0 \\implies I_1 = -1\\text{ A}$（实际从 $b\\to a$）。又左侧下端 $d$ 到 $a$ 和 $d$ 到 $b$ 均为 $4\\text{ }\\Omega$ 且 $V_a=V_b$，故 $6\\text{ A}$ 平均分流：经左 $4\\text{ }\\Omega$ 向上 $3\\text{ A}$，经下 $4\\text{ }\\Omega$ 向右 $3\\text{ A}$。",
+          "keywords": [
+            "Uab=0",
+            "广义欧姆定律",
+            "-1A",
+            "3A",
+            "对称分流"
+          ],
+          "pitfall": "注意 $ab$ 支路中 $2\\text{ V}$ 电压源 $a$ 端为“$+$”，沿 $a\\to b$ 是电位降 $+2\\text{ V}$，所以 $U_{ab} = +2 + 2I_1 = 0 \\implies I_1 = -1\\text{ A}$！"
+        },
+        {
+          "id": "ee-ch1-2-kp3",
+          "label": "对节点 $a$ 列 KCL 求 $I_R=4\\text{ A}$，再由右环 KVL 求得 $R = 0.5\\text{ }\\Omega$",
+          "explanation": "节点 $a$：流入 $3\\text{ A}$，流出 $I_1=-1\\text{ A}$ 和 $I_R$，故 $I_R = 3 - (-1) = 4\\text{ A}$（向右）。节点 $b$：流经右 $1\\text{ }\\Omega$ 向上电流为 $I_{1\\Omega} = 3 + (-1) = 2\\text{ A}$（验证右侧节点 $4+2=6\\text{ A}$ 吻合！）。因 $V_a=V_b$，故 $R$ 与 $1\\text{ }\\Omega$ 两端电压相等：$I_R \\cdot R = I_{1\\Omega} \\cdot 1\\text{ }\\Omega \\implies 4R = 2\\times 1 \\implies R = 0.5\\text{ }\\Omega$。",
+          "keywords": [
+            "4A",
+            "2A",
+            "0.5",
+            "节点a",
+            "并联等压"
+          ],
+          "pitfall": "不要忘了 $V_a=V_b$ 意味着上支路 $R$ 和右支路 $1\\text{ }\\Omega$ 都接在 $a(b)$ 与右端节点 $c$ 之间，电压必然相等！"
+        }
+      ],
+      "modelAnswer": "1. 独立方程数：$N-1$ 个独立 KCL 方程，$B-N+1$ 个独立 KVL 方程。对整个网络作封闭面，由广义 KCL 立得 $I = 6\\text{ A}$。\n2. 因 $U_{ab}=0$（即 $V_a = V_b$）：\n   - 对 $ab$ 支路：$U_{ab} = 2 + 2I_1 = 0 \\implies I_1 = -1\\text{ A}$；\n   - 左侧两 $4\\text{ }\\Omega$ 电阻并联在 $d$ 与 $a(b)$ 之间，各分流 $3\\text{ A}$；\n   - 对节点 $a$ 用 KCL：$I_R = 3 - I_1 = 3 - (-1) = 4\\text{ A}$；\n   - 对节点 $b$ 用 KCL：右侧 $1\\text{ }\\Omega$ 向上电流 $I_{1\\Omega} = 3 + I_1 = 2\\text{ A}$（且 $4+2=6\\text{ A}=I$ 自检通过）；\n   - 因 $U_{ac} = U_{bc}$，故 $4R = 2\\times 1 \\implies R = 0.5\\text{ }\\Omega$。",
+      "analogy": "$U_{ab}=0$ 就像两座水池水面一样高，此时你可以把 $a, b$ 想象成等势参考点：左边两根一样的管子自然平分 $6\\text{ A}$，右边两根管子水位差一样，谁阻力小谁流量就大！",
+      "solutionSteps": [
+        {
+          "id": "ee-ch1-2-s1",
+          "title": "广义封闭面秒求 $I$ + 由 $U_{ab}=0$ 求 $I_1$ 与对称分流",
+          "scope": "system",
+          "targetObject": "封闭面 KCL 与对角支路",
+          "intuition": "封闭面 KCL 只需看穿出边界的电流：$6\\text{ A}$ 进，必然 $6\\text{ A}$ 出。再利用 $V_a = V_b$，把左右两半完全拆解！",
+          "derivation": "1. **广义 KCL**：将整个电桥装进闭合曲面，仅有左端流入 $6\\text{ A}$、右端流出 $I$，故 $I = 6\\text{ A}$。\n2. **求 $I_1$**：沿 $a\\to b$ 方向，$U_{ab} = E_{ab} + 2I_1 = 2 + 2I_1 = 0 \\implies I_1 = -1\\text{ A}$（实际由 $b$ 流向 $a$，$1\\text{ A}$）。\n3. **左侧分流**：因 $V_a = V_b$，左支路 $4\\text{ }\\Omega$ 与下支路 $4\\text{ }\\Omega$ 承受相同电压 $U_{da} = U_{db}$，故 $6\\text{ A}$ 平分，各得 $3\\text{ A}$。",
+          "keyEquations": [
+            "$$I = 6\\text{ A}$$",
+            "$$2 + 2I_1 = 0 \\implies I_1 = -1\\text{ A}$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$I$",
+              "meaning": "封闭面流出总电流 6A",
+              "color": "external"
+            },
+            {
+              "symbol": "$I_1$",
+              "meaning": "对角支路电流 -1A（实际 b→a）",
+              "color": "friction"
+            },
+            {
+              "symbol": "$3\\text{ A}$",
+              "meaning": "两只 4Ω 电阻各自对称分流",
+              "color": "gravity"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 300 145\" width=\"300\" height=\"145\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><rect x=\"70\" y=\"14\" width=\"160\" height=\"118\" rx=\"14\" fill=\"#F8FAFC\" stroke=\"#94A3B8\" stroke-width=\"1.4\" stroke-dasharray=\"5 4\"/><text x=\"150\" y=\"28\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#475569\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">广义封闭面：流入 6A = 流出 I</text><line x1=\"16\" y1=\"108\" x2=\"78\" y2=\"108\" stroke=\"#DC2626\" stroke-width=\"2\" marker-end=\"url(#arr-r)\"/><text x=\"42\" y=\"100\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">6A</text><line x1=\"216\" y1=\"46\" x2=\"284\" y2=\"46\" stroke=\"#DC2626\" stroke-width=\"2\" marker-end=\"url(#arr-r)\"/><text x=\"258\" y=\"38\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">I=6A</text><text x=\"110\" y=\"74\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">左4Ω: 3A↑</text><text x=\"150\" y=\"118\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">下4Ω: 3A→</text><text x=\"180\" y=\"76\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#7C3AED\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">I1 = −1A</text></svg>",
+          "pitfall": "写广义欧姆定律时，务必确认 $U_{ab}$ 与 $I_1$ 是否为关联方向（本题均为 $a\\to b$，所以电阻压降取 $+2I_1$）。"
+        },
+        {
+          "id": "ee-ch1-2-s2",
+          "title": "节点 $a, b$ 列 KCL 求 $I_R$，等压法求 $R$",
+          "scope": "isolated",
+          "targetObject": "节点 a、b 与右侧环路",
+          "intuition": "有了 $3\\text{ A}$ 和 $I_1=-1\\text{ A}$，对节点 $a$ 和 $b$ 分别用 KCL 就能算出流过 $R$ 和 $1\\text{ }\\Omega$ 的电流，再用 $U_{ac}=U_{bc}$ 一步出 $R$！",
+          "derivation": "1. **对节点 $a$ 列 KCL**：\n   $$I_R = 3\\text{ A} - I_1 = 3 - (-1) = 4\\text{ A}\\;(\\text{向右})$$\n2. **对节点 $b$ 列 KCL**：\n   $$I_{1\\Omega} = 3\\text{ A} + I_1 = 3 + (-1) = 2\\text{ A}\\;(\\text{向上})$$\n   （校验右端节点 $c$：$4\\text{ A} + 2\\text{ A} = 6\\text{ A} = I$，完全闭合！）\n3. **右环 KVL（因 $U_{ab}=0$）**：\n   $$U_{ac} = U_{bc} \\implies I_R \\cdot R = I_{1\\Omega} \\cdot 1\\text{ }\\Omega \\implies 4R = 2 \\implies R = 0.5\\text{ }\\Omega$$",
+          "keyEquations": [
+            "$$I_R = 4\\text{ A},\\quad I_{1\\Omega} = 2\\text{ A}$$",
+            "$$R = \\frac{2\\times 1}{4} = 0.5\\text{ }\\Omega$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$I_R$",
+              "meaning": "上支路电流 4A",
+              "color": "tension"
+            },
+            {
+              "symbol": "$I_{1\\Omega}$",
+              "meaning": "右支路电流 2A",
+              "color": "gravity"
+            },
+            {
+              "symbol": "$R$",
+              "meaning": "待求未知电阻 0.5Ω",
+              "color": "normal"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 300 125\" width=\"300\" height=\"125\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><circle cx=\"65\" cy=\"40\" r=\"4\" fill=\"#DC2626\"/><text x=\"52\" y=\"34\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">a</text><circle cx=\"220\" cy=\"40\" r=\"4\" fill=\"#1E293B\"/><text x=\"232\" y=\"34\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">c</text><circle cx=\"220\" cy=\"105\" r=\"4\" fill=\"#DC2626\"/><text x=\"232\" y=\"112\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">b</text><line x1=\"65\" y1=\"40\" x2=\"220\" y2=\"40\" stroke=\"#D97706\" stroke-width=\"2\" marker-end=\"url(#arr-a)\"/><text x=\"142\" y=\"30\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">IR = 4A, R = 0.5Ω (降 2V)</text><line x1=\"220\" y1=\"105\" x2=\"220\" y2=\"46\" stroke=\"#2563EB\" stroke-width=\"2\" marker-end=\"url(#arr-b)\"/><text x=\"155\" y=\"82\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">I(1Ω) = 2A (降 2V)</text><text x=\"142\" y=\"108\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">Va = Vb ⇒ Uac = Ubc = 2V</text></svg>",
+          "pitfall": "算完各支路电流后一定要在另一个节点做一次 KCL 自检（$4+2=6\\text{ A}$），一秒揪出正负号错误！"
+        }
+      ]
+    },
+    {
+      "id": "ee-ch2-1",
+      "title": "【第2章·含源等效变换】多电源网络逐步互换化简求电流 + 等效变换四大禁忌",
+      "prompt": "如图所示含源直流电路（PPT 第2章 例2）：左端 $6\\text{ V}$ 电压源与 $3\\text{ }\\Omega$ 串联，向右依次并联 $2\\text{ A}$ 向上电流源和 $6\\text{ }\\Omega$ 电阻；中间经串联电阻 $2\\text{ }\\Omega$ 连接右侧网络（$4\\text{ V}$ 电压源串 $4\\text{ }\\Omega$ 电阻，再与负载 $1\\text{ }\\Omega$ 并联）。\n请向猫猫讲清：\n(1) 用“电压源 $\\leftrightarrow$ 电流源等效互换”逐步化简，求出 $1\\text{ }\\Omega$ 电阻上的电流 $I$；\n(2) 说出电源等效变换的两大注意事项（对外等效还是对内等效？理想电压源与理想电流源能否互换？）；\n(3) 顺口溜复习电阻 $\\Delta \\to Y$ 与 $Y \\to \\Delta$ 等效变换口诀（“子邻积、母三和、求 $\\Delta$ 用电导”）。",
+      "difficulty": "medium",
+      "tags": [
+        "第2章",
+        "等效变换",
+        "电源互换",
+        "Y-Δ变换",
+        "PPT例题"
+      ],
+      "diagramSvg": "<svg viewBox=\"0 0 340 160\" width=\"340\" height=\"160\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><line x1=\"36\" y1=\"32\" x2=\"140\" y2=\"32\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><line x1=\"200\" y1=\"32\" x2=\"306\" y2=\"32\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><line x1=\"36\" y1=\"132\" x2=\"306\" y2=\"132\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><line x1=\"36\" y1=\"32\" x2=\"36\" y2=\"132\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><circle cx=\"36\" cy=\"58\" r=\"12\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"1.6\"/><text x=\"20\" y=\"48\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">+</text><text x=\"20\" y=\"72\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">−</text><text x=\"16\" y=\"62\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">6V</text><rect x=\"29\" y=\"84\" width=\"14\" height=\"32\" fill=\"#EFF6FF\" stroke=\"#1E3A8A\" stroke-width=\"1.5\" rx=\"1\"/><text x=\"15\" y=\"104\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">3Ω</text><line x1=\"88\" y1=\"32\" x2=\"88\" y2=\"132\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><circle cx=\"88\" cy=\"82\" r=\"12\" fill=\"#FEF2F2\" stroke=\"#DC2626\" stroke-width=\"1.6\"/><line x1=\"76\" y1=\"82\" x2=\"100\" y2=\"82\" stroke=\"#DC2626\" stroke-width=\"1.3\"/><line x1=\"70\" y1=\"94\" x2=\"70\" y2=\"68\" stroke=\"#DC2626\" stroke-width=\"1.6\" marker-end=\"url(#arr-r)\"/><text x=\"66\" y=\"63\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">2A</text><line x1=\"136\" y1=\"32\" x2=\"136\" y2=\"132\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><rect x=\"129\" y=\"64\" width=\"14\" height=\"36\" fill=\"#EFF6FF\" stroke=\"#1E3A8A\" stroke-width=\"1.5\" rx=\"1\"/><text x=\"116\" y=\"86\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">6Ω</text><rect x=\"148\" y=\"25\" width=\"44\" height=\"14\" fill=\"#FEF3C7\" stroke=\"#D97706\" stroke-width=\"1.6\" rx=\"1\"/><text x=\"170\" y=\"19\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">2Ω</text><line x1=\"244\" y1=\"32\" x2=\"244\" y2=\"132\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><circle cx=\"244\" cy=\"58\" r=\"12\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"1.6\"/><text x=\"228\" y=\"48\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">+</text><text x=\"228\" y=\"72\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">−</text><text x=\"223\" y=\"62\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">4V</text><rect x=\"237\" y=\"84\" width=\"14\" height=\"32\" fill=\"#EFF6FF\" stroke=\"#1E3A8A\" stroke-width=\"1.5\" rx=\"1\"/><text x=\"223\" y=\"104\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">4Ω</text><line x1=\"306\" y1=\"32\" x2=\"306\" y2=\"132\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><rect x=\"299\" y=\"64\" width=\"14\" height=\"36\" fill=\"#FEE2E2\" stroke=\"#DC2626\" stroke-width=\"1.6\" rx=\"1\"/><text x=\"285\" y=\"86\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">1Ω</text><line x1=\"322\" y1=\"54\" x2=\"322\" y2=\"104\" stroke=\"#DC2626\" stroke-width=\"1.8\" marker-end=\"url(#arr-r)\"/><text x=\"331\" y=\"82\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">I</tspan></text></svg>",
+      "hint": "遵循“保留待求支路（1Ω）不动，左右分别化简合并”的原则！先全化电流源并联合并，跨过串联的 2Ω 时记得先变回电压源串联电阻，再化电流源合并分流！",
+      "keyPoints": [
+        {
+          "id": "ee-ch2-1-kp1",
+          "label": "左半边合并为 $4\\text{ A} \\parallel 2\\text{ }\\Omega$，再转为 $8\\text{ V}$ 串 $2\\text{ }\\Omega$",
+          "explanation": "$6\\text{ V}$ 串 $3\\text{ }\\Omega$ 等效为 $2\\text{ A}$ 并 $3\\text{ }\\Omega$；与 $2\\text{ A}$、$6\\text{ }\\Omega$ 并联合并得 $I_{S1}=2+2=4\\text{ A}$，$R_{01}=3\\parallel 6=2\\text{ }\\Omega$。为了与中间 $2\\text{ }\\Omega$ 串联，再化回 $E_1=4\\times 2=8\\text{ V}$ 串 $2\\text{ }\\Omega$，串联后变成 $8\\text{ V}$ 串 $4\\text{ }\\Omega$。",
+          "keywords": [
+            "4A",
+            "2Ω",
+            "8V",
+            "串联",
+            "合并"
+          ],
+          "pitfall": "串联电阻 $2\\text{ }\\Omega$ 挡在中间时，不能把左右两边的电流源直接相加！必须先把左半边转成电压源与 $2\\text{ }\\Omega$ 串联后再转换。"
+        },
+        {
+          "id": "ee-ch2-1-kp2",
+          "label": "最终合并为 $3\\text{ A} \\parallel 2\\text{ }\\Omega$ 驱动 $1\\text{ }\\Omega$，分流求得 $I=2\\text{ A}$",
+          "explanation": "左侧 $8\\text{ V}$ 串 $4\\text{ }\\Omega$ 化为 $2\\text{ A} \\parallel 4\\text{ }\\Omega$；右侧 $4\\text{ V}$ 串 $4\\text{ }\\Omega$ 化为 $1\\text{ A} \\parallel 4\\text{ }\\Omega$。两者并联得总电流源 $3\\text{ A}$、总内阻 $4\\parallel 4=2\\text{ }\\Omega$。对 $1\\text{ }\\Omega$ 负载分流：$I = \\frac{2}{2+1}\\times 3 = 2\\text{ A}$。",
+          "keywords": [
+            "3A",
+            "分流",
+            "2A",
+            "1Ω"
+          ],
+          "pitfall": "电阻并联分流公式是“用对方电阻做分子”：$I_1 = \\frac{R_2}{R_1+R_2}I$，不要把分子分母搞反！"
+        },
+        {
+          "id": "ee-ch2-1-kp3",
+          "label": "等效变换禁忌（对外不对内、理想源不可互换）与 $Y-\\Delta$ 口诀",
+          "explanation": "① 等效仅对**端口外部**等效，对内部不等效（如开路时电压源内阻不耗能、电流源内阻耗能）；② 理想电压源（$R_0=0$）与理想电流源（$R_0=\\infty$）不能等效互换；③ 电阻 $\\Delta \\to Y$：“子邻积、母三和”（如 $R_a = \\frac{R_{ab}R_{ca}}{R_{ab}+R_{bc}+R_{ca}}$），对称时 $R_\\Delta = 3 R_Y$。",
+          "keywords": [
+            "对外等效",
+            "对内不等效",
+            "理想",
+            "子邻积",
+            "母三和",
+            "3倍"
+          ],
+          "pitfall": "待求支路（本题 $1\\text{ }\\Omega$）千万不要在化简中被合并掉！因为等效变换只保证外部端口不变，内部元件一旦并进去就找不到原电流了。"
+        }
+      ],
+      "modelAnswer": "1. 逐步等效化简：\n   - 左侧：$6\\text{ V}$ 串 $3\\text{ }\\Omega \\to 2\\text{ A}\\parallel 3\\text{ }\\Omega$；与 $2\\text{ A}$、$6\\text{ }\\Omega$ 合并得 $4\\text{ A}\\parallel 2\\text{ }\\Omega$；\n   - 转回电压源 $8\\text{ V}$ 串 $2\\text{ }\\Omega$，再与中间 $2\\text{ }\\Omega$ 串联得 $8\\text{ V}$ 串 $4\\text{ }\\Omega$，化为 $2\\text{ A}\\parallel 4\\text{ }\\Omega$；\n   - 右侧 $4\\text{ V}$ 串 $4\\text{ }\\Omega \\to 1\\text{ A}\\parallel 4\\text{ }\\Omega$；\n   - 左右合并得 $3\\text{ A}\\parallel 2\\text{ }\\Omega$ 接 $1\\text{ }\\Omega$ 负载，由分流公式得 $I = \\frac{2}{2+1}\\times 3 = 2\\text{ A}$。\n2. 注意事项：仅对外等效、对内不等效；理想恒压源与理想恒流源不能互换；等效时不可动待求支路。\n3. $Y-\\Delta$ 口诀：“子邻积，母三和，求 $\\Delta$ 用电导”；对称时 $R_\\Delta = 3 R_Y$。",
+      "analogy": "电源等效互换就像“把几张零钞换成整钞方便跨过收费站（串联电阻 2Ω）”——对外付的钱完全一样，但钱袋内部结构变了，所以待求支路必须留在钱袋外面！",
+      "solutionSteps": [
+        {
+          "id": "ee-ch2-1-s1",
+          "title": "左右各自化为电流源合并，跨过串联 $2\\text{ }\\Omega$",
+          "scope": "isolated",
+          "targetObject": "左侧含源网络化简",
+          "intuition": "并联支路优先转成电流源合并，遇到串联电阻就转成电压源合并——交替变换像拉链一样把网络一步步收拢！",
+          "derivation": "1. 左侧 $6\\text{ V}$ 串 $3\\text{ }\\Omega \\implies I_1 = \\frac{6}{3} = 2\\text{ A}$（向上）并联 $3\\text{ }\\Omega$。\n2. 与原有 $2\\text{ A}$（向上）和 $6\\text{ }\\Omega$ 并联合并：\n   $$I_{S1} = 2 + 2 = 4\\text{ A},\\quad R_{01} = 3\\parallel 6 = 2\\text{ }\\Omega$$\n3. 转回电压源：$E_1 = 4\\times 2 = 8\\text{ V}$（上正下负）串联 $2\\text{ }\\Omega$。\n4. 与中间串联电阻 $2\\text{ }\\Omega$ 合并为 $8\\text{ V}$ 串联 $4\\text{ }\\Omega$，再化为 $2\\text{ A}\\parallel 4\\text{ }\\Omega$。",
+          "keyEquations": [
+            "$$I_{S1}=4\\text{ A},\\; R_{01}=2\\text{ }\\Omega \\implies E_1=8\\text{ V}$$",
+            "$$8\\text{ V}\\text{ 串 }(2+2)\\Omega \\implies 2\\text{ A}\\parallel 4\\text{ }\\Omega$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$E_1$",
+              "meaning": "左侧等效电压源 8V",
+              "color": "normal"
+            },
+            {
+              "symbol": "$R_{\\text{左}}$",
+              "meaning": "跨过 2Ω 后左侧等效电阻 4Ω",
+              "color": "tension"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 310 120\" width=\"310\" height=\"120\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><rect x=\"12\" y=\"24\" width=\"84\" height=\"72\" rx=\"6\" fill=\"#F8FAFC\" stroke=\"#94A3B8\" stroke-width=\"1.3\"/><text x=\"54\" y=\"48\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">4A // 2Ω</text><text x=\"54\" y=\"72\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">+ 串 2Ω</text><line x1=\"100\" y1=\"60\" x2=\"122\" y2=\"60\" stroke=\"#334155\" stroke-width=\"1.8\" marker-end=\"url(#arr-s)\"/><rect x=\"126\" y=\"24\" width=\"76\" height=\"72\" rx=\"6\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"1.3\"/><text x=\"164\" y=\"52\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">8V 串 4Ω</text><text x=\"164\" y=\"74\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#047857\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">(2+2Ω)</text><line x1=\"206\" y1=\"60\" x2=\"226\" y2=\"60\" stroke=\"#334155\" stroke-width=\"1.8\" marker-end=\"url(#arr-s)\"/><rect x=\"230\" y=\"24\" width=\"70\" height=\"72\" rx=\"6\" fill=\"#FEF2F2\" stroke=\"#DC2626\" stroke-width=\"1.3\"/><text x=\"265\" y=\"64\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">2A // 4Ω</text></svg>",
+          "pitfall": "转换前后方向必须一致：电压源“$+$”极朝上，等效电流源箭头就必须朝上！"
+        },
+        {
+          "id": "ee-ch2-1-s2",
+          "title": "与右侧 $1\\text{ A}\\parallel 4\\text{ }\\Omega$ 合并，分流公式求 $I$",
+          "scope": "system",
+          "targetObject": "最终两支路并联分流电路",
+          "intuition": "此时整个负载左侧只剩一个 $3\\text{ A}$ 电流源并联 $2\\text{ }\\Omega$，直接套用两电阻分流公式即可。",
+          "derivation": "1. 右侧 $4\\text{ V}$ 串 $4\\text{ }\\Omega$ 等效为 $1\\text{ A}$（向上）$\\parallel 4\\text{ }\\Omega$。\n2. 与左侧 $2\\text{ A}\\parallel 4\\text{ }\\Omega$ 并联合并：\n   $$I_S = 2 + 1 = 3\\text{ A},\\quad R_0 = 4\\parallel 4 = 2\\text{ }\\Omega$$\n3. 由并联分流公式求 $1\\text{ }\\Omega$ 支路电流：\n   $$I = \\frac{R_0}{R_0 + R_L} I_S = \\frac{2}{2 + 1} \\times 3 = 2\\text{ A}$$",
+          "keyEquations": [
+            "$$I_S = 3\\text{ A},\\quad R_0 = 2\\text{ }\\Omega$$",
+            "$$I = \\frac{2}{2+1}\\times 3 = 2\\text{ A}$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$I_S$",
+              "meaning": "合并后等效电流源 3A",
+              "color": "external"
+            },
+            {
+              "symbol": "$R_0$",
+              "meaning": "合并后等效内阻 2Ω",
+              "color": "gravity"
+            },
+            {
+              "symbol": "$I$",
+              "meaning": "1Ω 负载电流 2A",
+              "color": "normal"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 280 125\" width=\"280\" height=\"125\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><line x1=\"48\" y1=\"26\" x2=\"226\" y2=\"26\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><line x1=\"48\" y1=\"102\" x2=\"226\" y2=\"102\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><line x1=\"48\" y1=\"26\" x2=\"48\" y2=\"102\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><circle cx=\"48\" cy=\"64\" r=\"14\" fill=\"#FEF2F2\" stroke=\"#DC2626\" stroke-width=\"1.6\"/><line x1=\"34\" y1=\"64\" x2=\"62\" y2=\"64\" stroke=\"#DC2626\" stroke-width=\"1.4\"/><text x=\"24\" y=\"68\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">3A↑</text><line x1=\"136\" y1=\"26\" x2=\"136\" y2=\"102\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><rect x=\"129\" y=\"46\" width=\"14\" height=\"36\" fill=\"#EFF6FF\" stroke=\"#1E3A8A\" stroke-width=\"1.6\" rx=\"1\"/><text x=\"114\" y=\"68\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">2Ω</text><line x1=\"226\" y1=\"26\" x2=\"226\" y2=\"102\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><rect x=\"219\" y=\"46\" width=\"14\" height=\"36\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"1.6\" rx=\"1\"/><text x=\"203\" y=\"68\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">1Ω</text><line x1=\"244\" y1=\"44\" x2=\"244\" y2=\"86\" stroke=\"#DC2626\" stroke-width=\"1.8\" marker-end=\"url(#arr-r)\"/><text x=\"262\" y=\"68\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">I=2A</text></svg>",
+          "pitfall": "若题目问“原来 $3\\text{ }\\Omega$ 电阻上的功率”，千万不能用合并后的 $2\\text{ }\\Omega$ 去算，必须回到原电路！"
+        }
+      ]
+    },
+    {
+      "id": "ee-ch2-2",
+      "title": "【第2章·戴维南定理压轴】含压源与流源网络的戴维南等效 + 叠加/节点法辨析",
+      "prompt": "如图所示电路（PPT 第2章 戴维南例二）：左侧由 $8\\text{ V}$（上“$+$”）串联 $4\\text{ }\\Omega$ 后与另一只 $4\\text{ }\\Omega$ 并联于 $D, E$ 间；$D$ 经 $50\\text{ }\\Omega$ 与 $10\\text{ V}$ 电压源（右“$+$”左“$-$”）接至 $A$ 端；$E$ 经 $5\\text{ }\\Omega$ 与 $1\\text{ A}$（向右）并联接至 $B$ 端；$A, B$ 间接入负载电阻 $R_L = 33\\text{ }\\Omega$。\n请向猫猫讲清：\n(1) 用**戴维南定理三步法**求 $R_L$ 两端电压 $U$（重点讲清求 $U_{oc}$ 时各段压降正负号，以及求 $R_d$ 时无源化规则）；\n(2) 顺带讲清：**叠加定理**为何不能用来直接求功率？**节点电压法**遇到含恒流源串联电阻的支路时，分母电导如何处理？",
+      "difficulty": "hard",
+      "tags": [
+        "第2章",
+        "戴维南定理",
+        "叠加定理",
+        "节点电压法",
+        "期末必考"
+      ],
+      "diagramSvg": "<svg viewBox=\"0 0 335 175\" width=\"335\" height=\"175\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><line x1=\"42\" y1=\"34\" x2=\"278\" y2=\"34\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><line x1=\"42\" y1=\"120\" x2=\"278\" y2=\"120\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><line x1=\"42\" y1=\"34\" x2=\"42\" y2=\"120\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><rect x=\"35\" y=\"44\" width=\"14\" height=\"24\" fill=\"#EFF6FF\" stroke=\"#1E3A8A\" stroke-width=\"1.5\" rx=\"1\"/><text x=\"21\" y=\"58\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">4Ω</text><circle cx=\"42\" cy=\"92\" r=\"11\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"1.5\"/><text x=\"26\" y=\"84\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">+</text><text x=\"26\" y=\"105\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">−</text><text x=\"18\" y=\"95\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">8V</text><line x1=\"92\" y1=\"34\" x2=\"92\" y2=\"120\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><rect x=\"85\" y=\"58\" width=\"14\" height=\"36\" fill=\"#EFF6FF\" stroke=\"#1E3A8A\" stroke-width=\"1.5\" rx=\"1\"/><text x=\"72\" y=\"79\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">4Ω</text><text x=\"92\" y=\"24\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">D</text><text x=\"92\" y=\"134\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">E</text><rect x=\"122\" y=\"27\" width=\"38\" height=\"14\" fill=\"#EFF6FF\" stroke=\"#1E3A8A\" stroke-width=\"1.5\" rx=\"1\"/><text x=\"141\" y=\"20\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">50Ω</text><circle cx=\"204\" cy=\"34\" r=\"11\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"1.5\"/><text x=\"186\" y=\"23\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">−</text><text x=\"222\" y=\"23\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">+</text><text x=\"204\" y=\"56\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">10V</text><text x=\"174\" y=\"24\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">C</text><rect x=\"150\" y=\"113\" width=\"38\" height=\"14\" fill=\"#EFF6FF\" stroke=\"#1E3A8A\" stroke-width=\"1.5\" rx=\"1\"/><text x=\"169\" y=\"106\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">5Ω</text><path d=\"M132,120 L132,150 L206,150 L206,120\" fill=\"none\" stroke=\"#1E293B\" stroke-width=\"1.6\"/><circle cx=\"169\" cy=\"150\" r=\"11\" fill=\"#FEF2F2\" stroke=\"#DC2626\" stroke-width=\"1.5\"/><line x1=\"169\" y1=\"139\" x2=\"169\" y2=\"161\" stroke=\"#DC2626\" stroke-width=\"1.3\"/><line x1=\"154\" y1=\"166\" x2=\"184\" y2=\"166\" stroke=\"#DC2626\" stroke-width=\"1.6\" marker-end=\"url(#arr-r)\"/><text x=\"202\" y=\"168\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">1A</text><line x1=\"278\" y1=\"34\" x2=\"278\" y2=\"120\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><rect x=\"271\" y=\"56\" width=\"14\" height=\"38\" fill=\"#FEF3C7\" stroke=\"#D97706\" stroke-width=\"1.6\" rx=\"1\"/><text x=\"253\" y=\"73\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">RL</text><text x=\"253\" y=\"86\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">33Ω</text><line x1=\"302\" y1=\"42\" x2=\"302\" y2=\"112\" stroke=\"#DC2626\" stroke-width=\"1.8\" marker-end=\"url(#arr-r)\"/><text x=\"316\" y=\"80\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">U</tspan></text><text x=\"278\" y=\"24\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">A</text><text x=\"278\" y=\"134\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">B</text></svg>",
+      "hint": "断开 $R_L$ 后，$50\\text{ }\\Omega$ 悬空无电流（压降 $0$），$1\\text{ A}$ 全部回流过 $5\\text{ }\\Omega$（向左 $1\\text{ A}$），左侧 $8\\text{ V}$ 均分给两个 $4\\text{ }\\Omega$ 得 $U_{DE}=4\\text{ V}$！再把电压源短路、电流源开路求 $R_d$！",
+      "keyPoints": [
+        {
+          "id": "ee-ch2-2-kp1",
+          "label": "第一步：断开 $R_L$ 求开路电压 $U_{oc} = 9\\text{ V}$",
+          "explanation": "断开 $AB$ 后，$U_{AC}=+10\\text{ V}$；$50\\text{ }\\Omega$ 无电流故 $U_{CD}=0$；左侧 $8\\text{ V}$ 经两 $4\\text{ }\\Omega$ 分压得 $U_{DE}=4\\text{ V}$；下支路 $1\\text{ A}$ 向右流出后只能向左回流过 $5\\text{ }\\Omega$，故 $U_{EB}=-5\\times 1=-5\\text{ V}$。沿 $A\\to C\\to D\\to E\\to B$ 累加：$U_{oc} = 10 + 0 + 4 - 5 = 9\\text{ V}$。",
+          "keywords": [
+            "开路电压",
+            "Uoc",
+            "9V",
+            "50Ω无电流",
+            "-5V",
+            "4V"
+          ],
+          "pitfall": "最容易错的是 $U_{EB}$ 的符号！$1\\text{ A}$ 电流源在下面向右推，开路时它只能从 $B$ 经 $5\\text{ }\\Omega$ 向左流回 $E$，所以 $B$ 点电位比 $E$ 点高 $5\\text{ V}$，即 $U_{EB} = -5\\text{ V}$！"
+        },
+        {
+          "id": "ee-ch2-2-kp2",
+          "label": "第二步与第三步：无源化求 $R_d = 57\\text{ }\\Omega$，接回 $R_L$ 得 $U = 3.3\\text{ V}$",
+          "explanation": "有源网络无源化原则：**独立电压源短路，独立电流源开路**。$8\\text{ V}$ 和 $10\\text{ V}$ 短路、$1\\text{ A}$ 断开后，从 $A, B$ 看入：$R_d = 50 + (4\\parallel 4) + 5 = 57\\text{ }\\Omega$。接回 $R_L=33\\text{ }\\Omega$ 分压：$U = \\frac{33}{57+33}\\times 9 = 3.3\\text{ V}$。",
+          "keywords": [
+            "电压源短路",
+            "电流源开路",
+            "57Ω",
+            "3.3V"
+          ],
+          "pitfall": "口诀“压短流开”千万别背反！一旦把电压源开路或电流源短路，等效内阻全错。"
+        },
+        {
+          "id": "ee-ch2-2-kp3",
+          "label": "叠加定理与节点电压法核心规则辨析",
+          "explanation": "① 叠加定理仅适用于**线性电路**的电压与电流计算，**不能直接叠加功率**（因为 $P=I^2R=(I'+I'')^2R \\neq I'^2R + I''^2R$ 是二次非线性关系）；② 节点电压法中，**含恒流源的支路（即使串联了电阻 $R_S$），分母电导之和绝不计入该支路电阻**，只将恒流源电流按朝向（流入为正、流出为负）写入分子！",
+          "keywords": [
+            "不能求功率",
+            "线性电路",
+            "非线性",
+            "恒流源支路",
+            "不考虑电阻",
+            "分母"
+          ],
+          "pitfall": "PPT 第2章第82页红叉大坑：列弥尔曼/节点电压方程时，把恒流源串联的电阻 $1/R_S$ 写进分母是高频失分点！"
+        }
+      ],
+      "modelAnswer": "1. 戴维南三步法：\n   - 求 $U_{oc}$：断开 $R_L$，$U_{oc} = U_{AC} + U_{CD} + U_{DE} + U_{EB} = 10 + 0 + 4 - 5 = 9\\text{ V}$；\n   - 求 $R_d$：电压源短路、电流源开路，$R_d = 50 + 4\\parallel 4 + 5 = 57\\text{ }\\Omega$；\n   - 接回 $R_L = 33\\text{ }\\Omega$：$U = \\frac{33}{57+33}\\times 9 = 3.3\\text{ V}$。\n2. 叠加定理只用于线性电路求电压/电流，因功率与电流/电压成平方关系（非线性）故不能叠加；节点电压法中，含恒流源支路等效内阻无穷大，故分母电导和不计该支路电阻，分子直接计入恒流源电流代数和。",
+      "analogy": "戴维南定理就像给复杂的供电黑盒测“空载电压”和“内阻”，不管黑盒里多乱，对负载 $R_L$ 而言就是一节 9V 电池串一个 57Ω 内阻！",
+      "solutionSteps": [
+        {
+          "id": "ee-ch2-2-s1",
+          "title": "第一步：断开 $R_L$，逐段追踪电位求开路电压 $U_{oc}$",
+          "scope": "isolated",
+          "targetObject": "断开负载后的开路网络",
+          "intuition": "开路后左右各小回路互不干扰：分别算清 $U_{AC}, U_{CD}, U_{DE}, U_{EB}$ 四段，首尾相接一加就出 $U_{oc}$！",
+          "derivation": "1. $A\\to C$ 经 $10\\text{ V}$ 电压源（右正左负）：$U_{AC} = +10\\text{ V}$。\n2. $C\\to D$ 经 $50\\text{ }\\Omega$：因右侧开路无电流，故 $U_{CD} = 0\\text{ V}$。\n3. $D\\to E$ 左侧独立小环：$8\\text{ V}$ 经两个 $4\\text{ }\\Omega$ 串联分压，$U_{DE} = \\frac{4}{4+4}\\times 8 = +4\\text{ V}$。\n4. $E\\to B$ 下侧独立小环：$1\\text{ A}$ 电流源在下方推动电流自右向左通过 $5\\text{ }\\Omega$，故 $V_B > V_E$，$U_{EB} = -1\\times 5 = -5\\text{ V}$。\n5. 累加得：$$U_{oc} = U_{AC} + U_{CD} + U_{DE} + U_{EB} = 10 + 0 + 4 - 5 = 9\\text{ V}$$",
+          "keyEquations": [
+            "$$U_{oc} = 10 + 0 + 4 - 5 = 9\\text{ V}$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$U_{DE}$",
+              "meaning": "左侧 8V 分压得 +4V",
+              "color": "normal"
+            },
+            {
+              "symbol": "$U_{EB}$",
+              "meaning": "1A 回流 5Ω 产生 -5V",
+              "color": "external"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 310 125\" width=\"310\" height=\"125\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><line x1=\"20\" y1=\"62\" x2=\"290\" y2=\"62\" stroke=\"#94A3B8\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/><rect x=\"24\" y=\"34\" width=\"56\" height=\"54\" rx=\"6\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"1.4\"/><text x=\"52\" y=\"56\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">UAC</text><text x=\"52\" y=\"74\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#047857\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">+10V</text><rect x=\"92\" y=\"34\" width=\"56\" height=\"54\" rx=\"6\" fill=\"#F1F5F9\" stroke=\"#64748B\" stroke-width=\"1.4\"/><text x=\"120\" y=\"56\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#475569\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">UCD</text><text x=\"120\" y=\"74\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#475569\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">0 V</text><rect x=\"160\" y=\"34\" width=\"56\" height=\"54\" rx=\"6\" fill=\"#EFF6FF\" stroke=\"#2563EB\" stroke-width=\"1.4\"/><text x=\"188\" y=\"56\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">UDE</text><text x=\"188\" y=\"74\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#1D4ED8\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">+4V</text><rect x=\"228\" y=\"34\" width=\"60\" height=\"54\" rx=\"6\" fill=\"#FEF2F2\" stroke=\"#DC2626\" stroke-width=\"1.4\"/><text x=\"258\" y=\"56\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">UEB</text><text x=\"258\" y=\"74\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#B91C1C\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">−5V</text><text x=\"155\" y=\"112\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">开路电压 Uoc = 10 + 0 + 4 − 5 = 9 V</text></svg>",
+          "pitfall": "下支路 $5\\text{ }\\Omega$ 上的电流方向由 $1\\text{ A}$ 电流源闭合形成，务必画箭头确认哪端电位高！"
+        },
+        {
+          "id": "ee-ch2-2-s2",
+          "title": "第二步 & 第三步：压短流开求 $R_d$，分压求 $U$",
+          "scope": "system",
+          "targetObject": "戴维南等效电路与负载分压",
+          "intuition": "把 $8\\text{ V}, 10\\text{ V}$ 变导线、$1\\text{ A}$ 拆掉，一眼看出 $50\\text{ }\\Omega$、$4\\parallel 4$、$5\\text{ }\\Omega$ 三个串联！",
+          "derivation": "1. **求等效内阻 $R_d$**：独立电压源短路、独立电流源开路后，从 $A, B$ 看入：\n   $$R_d = 50 + (4 \\parallel 4) + 5 = 50 + 2 + 5 = 57\\text{ }\\Omega$$\n2. **画出戴维南等效电路**：$E_d = U_{oc} = 9\\text{ V}$ 串联 $R_d = 57\\text{ }\\Omega$，接回 $R_L = 33\\text{ }\\Omega$。\n3. **分压求 $U$**：\n   $$U = \\frac{R_L}{R_d + R_L} E_d = \\frac{33}{57 + 33} \\times 9 = 3.3\\text{ V}$$",
+          "keyEquations": [
+            "$$R_d = 50 + 4\\parallel 4 + 5 = 57\\text{ }\\Omega$$",
+            "$$U = \\frac{33}{57+33}\\times 9 = 3.3\\text{ V}$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$E_d$",
+              "meaning": "戴维南等效电压源 9V",
+              "color": "normal"
+            },
+            {
+              "symbol": "$R_d$",
+              "meaning": "戴维南等效内阻 57Ω",
+              "color": "gravity"
+            },
+            {
+              "symbol": "$U$",
+              "meaning": "负载 RL 端电压 3.3V",
+              "color": "external"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 280 130\" width=\"280\" height=\"130\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><rect x=\"28\" y=\"18\" width=\"110\" height=\"94\" rx=\"8\" fill=\"#F8FAFC\" stroke=\"#059669\" stroke-width=\"1.3\" stroke-dasharray=\"4 3\"/><line x1=\"62\" y1=\"30\" x2=\"216\" y2=\"30\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><line x1=\"62\" y1=\"100\" x2=\"216\" y2=\"100\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><line x1=\"62\" y1=\"30\" x2=\"62\" y2=\"100\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><rect x=\"55\" y=\"38\" width=\"14\" height=\"22\" fill=\"#EFF6FF\" stroke=\"#1E3A8A\" stroke-width=\"1.5\" rx=\"1\"/><text x=\"96\" y=\"52\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">Rd=57Ω</text><circle cx=\"62\" cy=\"80\" r=\"10\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"1.5\"/><text x=\"96\" y=\"84\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">Ed=9V</text><line x1=\"216\" y1=\"30\" x2=\"216\" y2=\"100\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><rect x=\"209\" y=\"48\" width=\"14\" height=\"34\" fill=\"#FEF3C7\" stroke=\"#D97706\" stroke-width=\"1.6\" rx=\"1\"/><text x=\"185\" y=\"69\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">33Ω</text><line x1=\"236\" y1=\"38\" x2=\"236\" y2=\"92\" stroke=\"#DC2626\" stroke-width=\"1.8\" marker-end=\"url(#arr-r)\"/><text x=\"258\" y=\"68\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">3.3V</text></svg>",
+          "pitfall": "若网络中存在受控源，无源化时只能置零独立源、保留受控源，此时需用“加压求流法”或“开路/短路法”求 $R_d$。"
+        }
+      ]
+    },
+    {
+      "id": "ee-ch4-1",
+      "title": "【第4章·正弦量与RLC串联】相位差标准化陷阱 + RLC 串联电压超电源现象与功率计算",
+      "prompt": "本大题包含两个正弦交流电路高频考点（源自正弦习题课 & PPT 第4章 例1）：\n【第一问·相位陷阱】某负载两端 $u(t) = 10\\sin(400\\pi t + 60^\\circ)\\text{ V}$，$i(t) = -\\frac{1}{\\sqrt{2}}\\cos(400\\pi t - 150^\\circ)\\text{ A}$。求电压与电流的相位差 $\\varphi = \\psi_u - \\psi_i$，并判断该负载是感性还是容性？\n【第二问·RLC 串联】在 $RLC$ 串联电路中，已知 $R = 30\\text{ }\\Omega$，$L = 127\\text{ mH}$，$C = 40\\text{ }\\mu\\text{F}$，外加电压 $u = 220\\sqrt{2}\\sin(314t + 20^\\circ)\\text{ V}$。求复阻抗 $Z$、电流相量 $\\dot{I}$、各元件有效值 $U_R, U_L, U_C$、有功功率 $P$ 与无功功率 $Q$，并解释为何 $U_C = 352\\text{ V}$ 会大于电源电压 $220\\text{ V}$！",
+      "difficulty": "medium",
+      "tags": [
+        "第4章",
+        "正弦量",
+        "相位差",
+        "RLC串联",
+        "功率三角形"
+      ],
+      "diagramSvg": "<svg viewBox=\"0 0 325 165\" width=\"325\" height=\"165\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><line x1=\"34\" y1=\"26\" x2=\"136\" y2=\"26\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><line x1=\"34\" y1=\"142\" x2=\"136\" y2=\"142\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><line x1=\"136\" y1=\"26\" x2=\"136\" y2=\"142\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><circle cx=\"34\" cy=\"26\" r=\"3\" fill=\"#FFF\" stroke=\"#1E293B\" stroke-width=\"1.6\"/><circle cx=\"34\" cy=\"142\" r=\"3\" fill=\"#FFF\" stroke=\"#1E293B\" stroke-width=\"1.6\"/><line x1=\"34\" y1=\"42\" x2=\"34\" y2=\"124\" stroke=\"#DC2626\" stroke-width=\"1.8\" marker-end=\"url(#arr-r)\"/><circle cx=\"18.0\" cy=\"76.5\" r=\"1.4\" fill=\"#DC2626\"/><text x=\"18\" y=\"88\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">U</tspan></text><line x1=\"56\" y1=\"16\" x2=\"96\" y2=\"16\" stroke=\"#2563EB\" stroke-width=\"1.8\" marker-end=\"url(#arr-b)\"/><circle cx=\"76.0\" cy=\"1.0\" r=\"1.4\" fill=\"#2563EB\"/><text x=\"76\" y=\"12\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">I</tspan></text><rect x=\"129\" y=\"34\" width=\"14\" height=\"28\" fill=\"#EFF6FF\" stroke=\"#1E3A8A\" stroke-width=\"1.6\" rx=\"1\"/><text x=\"106\" y=\"52\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">R=30Ω</text><path d=\"M136,70 C146,70 146,80 136,80 C146,80 146,90 136,90 C146,90 146,100 136,100\" fill=\"none\" stroke=\"#059669\" stroke-width=\"1.8\"/><text x=\"104\" y=\"88\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">jXL=j40Ω</text><line x1=\"125\" y1=\"114\" x2=\"147\" y2=\"114\" stroke=\"#7C3AED\" stroke-width=\"2.2\"/><line x1=\"125\" y1=\"122\" x2=\"147\" y2=\"122\" stroke=\"#7C3AED\" stroke-width=\"2.2\"/><rect x=\"132\" y=\"115.2\" width=\"8\" height=\"5.6\" fill=\"#FFFFFF\"/><text x=\"100\" y=\"122\" text-anchor=\"middle\" font-size=\"9.2\" font-weight=\"600\" fill=\"#7C3AED\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">−jXC=−j80Ω</text><polygon points=\"196,42 296,42 296,126\" fill=\"#FEF3C7\" fill-opacity=\"0.45\" stroke=\"#D97706\" stroke-width=\"1.8\"/><text x=\"246\" y=\"34\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">R = 30Ω</text><text x=\"310\" y=\"88\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#7C3AED\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">−40Ω</text><text x=\"232\" y=\"98\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">|Z|=50Ω</text><text x=\"226\" y=\"58\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">−53°</text><text x=\"246\" y=\"146\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#475569\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">阻抗三角形（容性）</text></svg>",
+      "hint": "比较相位必须先化为“正幅值、同频率的 sin”！消负号加 $180^\\circ$，cos 变 sin 加 $90^\\circ$！第二问记住 $Z = R + j(X_L - X_C)$ 是复数不是相量（不能加点），$U_L$ 与 $U_C$ 反向抵消，所以分压可以大于总电压！",
+      "keyPoints": [
+        {
+          "id": "ee-ch4-1-kp1",
+          "label": "标准正弦化简求相位差 $\\varphi = -60^\\circ$（容性负载）",
+          "explanation": "去负号加 $180^\\circ$：$i(t)=\\frac{1}{\\sqrt{2}}\\cos(400\\pi t + 30^\\circ)$；余弦变正弦加 $90^\\circ$：$i(t)=\\frac{1}{\\sqrt{2}}\\sin(400\\pi t + 120^\\circ)\\text{ A}$。相位差 $\\varphi = \\psi_u - \\psi_i = 60^\\circ - 120^\\circ = -60^\\circ < 0$，电流超前电压 $60^\\circ$，故为**容性负载**。",
+          "keywords": [
+            "标准正弦",
+            "加180",
+            "加90",
+            "120",
+            "-60",
+            "容性"
+          ],
+          "pitfall": "绝对不能拿 $60^\\circ - (-150^\\circ)$ 直接减！负号没消、cos 没变 sin 是期中期末最经典的送分陷阱。"
+        },
+        {
+          "id": "ee-ch4-1-kp2",
+          "label": "RLC 串联复阻抗 $Z = 30 - j40 = 50\\angle -53^\\circ\\text{ }\\Omega$ 与各电压计算",
+          "explanation": "$X_L = \\omega L = 314\\times 0.127 \\approx 40\\text{ }\\Omega$，$X_C = \\frac{1}{\\omega C} = \\frac{1}{314\\times 40\\times 10^{-6}} \\approx 80\\text{ }\\Omega$。$Z = 30 + j(40-80) = 30 - j40 = 50\\angle -53^\\circ\\text{ }\\Omega$。电流 $\\dot{I} = \\frac{220\\angle 20^\\circ}{50\\angle -53^\\circ} = 4.4\\angle 73^\\circ\\text{ A}$。各有效值：$U_R=132\\text{ V}$，$U_L=176\\text{ V}$，$U_C=352\\text{ V}$。",
+          "keywords": [
+            "40",
+            "80",
+            "50",
+            "-53",
+            "4.4",
+            "73",
+            "352V"
+          ],
+          "pitfall": "切记：复阻抗 $Z$ 上面**不能加点**！且不能写 $U = U_R + U_L + U_C$，只能写瞬时值 $u = u_R + u_L + u_C$ 或相量 $\\dot{U} = \\dot{U}_R + \\dot{U}_L + \\dot{U}_C$！"
+        },
+        {
+          "id": "ee-ch4-1-kp3",
+          "label": "解释 $U_C > U$ 的物理本质与功率 $P=580.8\\text{ W}, Q=-774.4\\text{ var}$",
+          "explanation": "因 $\\dot{U}_L$ 超前 $\\dot{I}\\;90^\\circ$、$\\dot{U}_C$ 滞后 $\\dot{I}\\;90^\\circ$，两者**相位相反（相差 $180^\\circ$）相互抵消**，净电抗电压 $|U_L - U_C| = 176\\text{ V}$，再与 $U_R=132\\text{ V}$ 正交合成 $\\sqrt{132^2+176^2}=220\\text{ V}$，故电容分压可大于总电压！功率：$P = UI\\cos(-53^\\circ) = I^2R = 580.8\\text{ W}$，$Q = UI\\sin(-53^\\circ) = -774.4\\text{ var}$（负号表容性）。",
+          "keywords": [
+            "反向抵消",
+            "180度",
+            "580.8",
+            "-774.4",
+            "容性无功为负"
+          ],
+          "pitfall": "电容性无功功率 $Q$ 取**负值**，且 $P, Q, S$ 都不是正弦量，不能用相量表示，满足 $S = \\sqrt{P^2+Q^2} \\neq P+Q$！"
+        }
+      ],
+      "modelAnswer": "1. 相位差：先化 $i(t) = -\\frac{1}{\\sqrt{2}}\\cos(400\\pi t - 150^\\circ) = \\frac{1}{\\sqrt{2}}\\sin(400\\pi t + 120^\\circ)\\text{ A}$，故 $\\varphi = 60^\\circ - 120^\\circ = -60^\\circ < 0$，负载呈容性。\n2. RLC 串联：$X_L=40\\text{ }\\Omega, X_C=80\\text{ }\\Omega \\implies Z = 30-j40 = 50\\angle -53^\\circ\\text{ }\\Omega$；$\\dot{I} = 4.4\\angle 73^\\circ\\text{ A}$；$U_R=132\\text{ V}, U_L=176\\text{ V}, U_C=352\\text{ V}$。\n   因为 $\\dot{U}_L$ 与 $\\dot{U}_C$ 反相抵消，仅剩 $176\\text{ V}$ 与 $U_R=132\\text{ V}$ 构成直角三角形斜边 $220\\text{ V}$，所以 $U_C$ 可以大于总电压 $U$。\n   功率：$P = I^2R = 580.8\\text{ W}$，$Q = UI\\sin(-53^\\circ) = -774.4\\text{ var}$，$S = UI = 968\\text{ VA}$。",
+      "analogy": "就像两个人拔河（$U_L=176\\text{ V}$ 往北拉，$U_C=352\\text{ V}$ 往南拉），虽然每人拉得很猛，但合力往南只有 $176\\text{ V}$，再和往东的 $132\\text{ V}$ 合成，总力才 $220\\text{ V}$！",
+      "solutionSteps": [
+        {
+          "id": "ee-ch4-1-s1",
+          "title": "标准化正弦量求相位差 & 计算复阻抗 $Z$",
+          "scope": "isolated",
+          "targetObject": "相位标准化与复阻抗计算",
+          "intuition": "记住口诀：**同频、正幅、同函数（全变 sin）** 才能直接相减求相位差！",
+          "derivation": "1. 化简电流 $i(t)$：\n   $$i(t) = -\\frac{1}{\\sqrt{2}}\\cos(400\\pi t - 150^\\circ) = \\frac{1}{\\sqrt{2}}\\cos(400\\pi t + 30^\\circ) = \\frac{1}{\\sqrt{2}}\\sin(400\\pi t + 120^\\circ)\\text{ A}$$\n   相位差 $\\varphi = \\psi_u - \\psi_i = 60^\\circ - 120^\\circ = -60^\\circ < 0$（容性）。\n2. 计算 RLC 串联电抗与复阻抗（$\\omega = 314\\text{ rad/s}$）：\n   $$X_L = 314 \\times 127\\times 10^{-3} = 40\\text{ }\\Omega,\\quad X_C = \\frac{1}{314 \\times 40\\times 10^{-6}} = 80\\text{ }\\Omega$$\n   $$Z = R + j(X_L - X_C) = 30 - j40 = 50\\angle -53^\\circ\\text{ }\\Omega$$",
+          "keyEquations": [
+            "$$\\varphi = 60^\\circ - 120^\\circ = -60^\\circ\\;(\\text{容性})$$",
+            "$$Z = 30 - j40 = 50\\angle -53^\\circ\\text{ }\\Omega$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$X_L$",
+              "meaning": "感抗 40Ω（+j40）",
+              "color": "normal"
+            },
+            {
+              "symbol": "$X_C$",
+              "meaning": "容抗 80Ω（-j80）",
+              "color": "friction"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 300 120\" width=\"300\" height=\"120\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><rect x=\"16\" y=\"18\" width=\"268\" height=\"86\" rx=\"8\" fill=\"#F8FAFC\" stroke=\"#CBD5E1\" stroke-width=\"1.3\"/><text x=\"150\" y=\"38\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">相位比较三步法：−cos(α) → +cos(α+180°) → +sin(α+270°)</text><text x=\"150\" y=\"62\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">ψu = +60° ,  ψi = +120°  ⇒  φ = −60° (容性)</text><text x=\"150\" y=\"86\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">Z = 30 + j(40 − 80) = 30 − j40 = 50∠−53° Ω</text></svg>",
+          "pitfall": "在正误判断题中：$i = \\frac{u}{|Z|}$ 是**错**的！瞬时值不能直接除以阻抗模（有相位差），只有有效值 $I = \\frac{U}{|Z|}$ 和相量 $\\dot{I} = \\frac{\\dot{U}}{Z}$ 才成立。"
+        },
+        {
+          "id": "ee-ch4-1-s2",
+          "title": "画电压相量图解释 $U_C > U$，并算有功/无功功率",
+          "scope": "system",
+          "targetObject": "RLC 串联相量图与功率计算",
+          "intuition": "串联电路以电流 $\\dot{I}$ 为参考相量画图：$\\dot{U}_R$ 同相，$\\dot{U}_L$ 向上，$\\dot{U}_C$ 向下，净合成 $\\dot{U}_L + \\dot{U}_C$ 向下 $176\\text{ V}$！",
+          "derivation": "1. 相量电流与各电压：\n   $$\\dot{I} = \\frac{220\\angle 20^\\circ}{50\\angle -53^\\circ} = 4.4\\angle 73^\\circ\\text{ A}$$\n   $$U_R = 4.4\\times 30 = 132\\text{ V},\\; U_L = 4.4\\times 40 = 176\\text{ V},\\; U_C = 4.4\\times 80 = 352\\text{ V}$$\n2. 相量验证：$\\sqrt{U_R^2 + (U_L - U_C)^2} = \\sqrt{132^2 + (-176)^2} = 220\\text{ V} = U$。\n3. 功率计算：\n   $$P = I^2 R = 4.4^2\\times 30 = 580.8\\text{ W}$$\n   $$Q = UI\\sin(-53^\\circ) = 220\\times 4.4\\times (-0.8) = -774.4\\text{ var}$$",
+          "keyEquations": [
+            "$$U = \\sqrt{132^2 + (176 - 352)^2} = 220\\text{ V}$$",
+            "$$P = 580.8\\text{ W},\\quad Q = -774.4\\text{ var}$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$\\dot{U}_R$",
+              "meaning": "与电流同相 132V",
+              "color": "gravity"
+            },
+            {
+              "symbol": "$\\dot{U}_L$",
+              "meaning": "超前电流 90° (176V)",
+              "color": "normal"
+            },
+            {
+              "symbol": "$\\dot{U}_C$",
+              "meaning": "滞后电流 90° (352V)",
+              "color": "friction"
+            },
+            {
+              "symbol": "$\\dot{U}$",
+              "meaning": "总电压 220V（滞后电流 53°）",
+              "color": "external"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 300 155\" width=\"300\" height=\"155\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><line x1=\"95\" y1=\"62\" x2=\"220\" y2=\"62\" stroke=\"#2563EB\" stroke-width=\"2\" marker-end=\"url(#arr-b)\"/><circle cx=\"236.2\" cy=\"55.0\" r=\"1.4\" fill=\"#2563EB\"/><text x=\"232\" y=\"66\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">I</tspan></text><line x1=\"95\" y1=\"62\" x2=\"178\" y2=\"62\" stroke=\"#1E3A8A\" stroke-width=\"2.6\" marker-end=\"url(#arr-b)\"/><text x=\"144\" y=\"53\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">UR=132V</text><line x1=\"95\" y1=\"62\" x2=\"95\" y2=\"16\" stroke=\"#059669\" stroke-width=\"2\" marker-end=\"url(#arr-g)\"/><text x=\"62\" y=\"34\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">UL=176V</text><line x1=\"95\" y1=\"62\" x2=\"95\" y2=\"144\" stroke=\"#7C3AED\" stroke-width=\"2\" marker-end=\"url(#arr-p)\"/><text x=\"56\" y=\"128\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#7C3AED\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">UC=352V</text><line x1=\"95\" y1=\"62\" x2=\"178\" y2=\"122\" stroke=\"#DC2626\" stroke-width=\"2.2\" marker-end=\"url(#arr-r)\"/><text x=\"198\" y=\"126\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">U=220V</text><line x1=\"178\" y1=\"62\" x2=\"178\" y2=\"122\" stroke=\"#94A3B8\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\"/><line x1=\"95\" y1=\"122\" x2=\"178\" y2=\"122\" stroke=\"#94A3B8\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\"/><text x=\"130\" y=\"82\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">−53°</text></svg>",
+          "pitfall": "记住：三个三角形（电压、阻抗、功率）**只适用于串联电路**；并联电路应使用电流三角形和导纳三角形！"
+        }
+      ]
+    },
+    {
+      "id": "ee-ch4-2",
+      "title": "【第4章·相量图绝技】RC 桥式移相电路证明（复数运算 + 半圆相量图双解法）",
+      "prompt": "如图所示 RC 桥式移相电路（正弦交流电路习题课 例1）：左桥臂为两个相等电阻 $R_1 = R_2$，右桥臂由可变电阻 $R$ 与电容 $C$ 串联，输入电压 $\\dot{U}_i = 2U\\angle 0^\\circ$，从中间节点 $1, 2$ 引出输出电压 $\\dot{U}_O = \\dot{V}_1 - \\dot{V}_2$。\n请向猫猫用**两种方法**讲清如何证明：当 $R$ 从 $0 \\to \\infty$ 连续变化时：\n(1) 输出电压 $\\dot{U}_O$ 的有效值恒等于 $U$（保持不变）；\n(2) $\\dot{U}_O$ 与 $\\dot{U}_i$ 的相位差 $\\varphi$ 在 $0^\\circ \\to 180^\\circ$ 之间连续变化！",
+      "difficulty": "hard",
+      "tags": [
+        "第4章",
+        "移相电路",
+        "相量图",
+        "半圆法",
+        "期末压轴"
+      ],
+      "diagramSvg": "<svg viewBox=\"0 0 320 170\" width=\"320\" height=\"170\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><line x1=\"26\" y1=\"26\" x2=\"146\" y2=\"26\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><line x1=\"26\" y1=\"144\" x2=\"146\" y2=\"144\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><circle cx=\"26\" cy=\"26\" r=\"3\" fill=\"#FFF\" stroke=\"#1E293B\" stroke-width=\"1.6\"/><circle cx=\"26\" cy=\"144\" r=\"3\" fill=\"#FFF\" stroke=\"#1E293B\" stroke-width=\"1.6\"/><line x1=\"26\" y1=\"42\" x2=\"26\" y2=\"128\" stroke=\"#1E293B\" stroke-width=\"1.8\" marker-end=\"url(#arr-s)\"/><circle cx=\"14.0\" cy=\"77.0\" r=\"1.4\" fill=\"#1E293B\"/><text x=\"14\" y=\"88\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">U</tspan><tspan dy=\"3.5\" font-size=\"8.6\" font-style=\"normal\">i</tspan><tspan dy=\"-3.5\"></tspan></text><line x1=\"80\" y1=\"26\" x2=\"80\" y2=\"144\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><rect x=\"73\" y=\"40\" width=\"14\" height=\"32\" fill=\"#EFF6FF\" stroke=\"#1E3A8A\" stroke-width=\"1.5\" rx=\"1\"/><text x=\"60\" y=\"60\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">R</tspan><tspan dy=\"3.5\" font-size=\"7.9\" font-style=\"normal\">1</tspan><tspan dy=\"-3.5\"></tspan></text><rect x=\"73\" y=\"98\" width=\"14\" height=\"32\" fill=\"#EFF6FF\" stroke=\"#1E3A8A\" stroke-width=\"1.5\" rx=\"1\"/><text x=\"60\" y=\"118\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">R</tspan><tspan dy=\"3.5\" font-size=\"7.9\" font-style=\"normal\">2</tspan><tspan dy=\"-3.5\"></tspan></text><line x1=\"146\" y1=\"26\" x2=\"146\" y2=\"144\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><rect x=\"139\" y=\"40\" width=\"14\" height=\"32\" fill=\"#FEF3C7\" stroke=\"#D97706\" stroke-width=\"1.5\" rx=\"1\"/><text x=\"164\" y=\"60\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">R</tspan></text><line x1=\"136\" y1=\"110\" x2=\"156\" y2=\"110\" stroke=\"#7C3AED\" stroke-width=\"2.2\"/><line x1=\"136\" y1=\"118\" x2=\"156\" y2=\"118\" stroke=\"#7C3AED\" stroke-width=\"2.2\"/><rect x=\"142\" y=\"111.2\" width=\"8\" height=\"5.6\" fill=\"#FFFFFF\"/><text x=\"164\" y=\"118\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11\" font-weight=\"600\" fill=\"#7C3AED\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">C</tspan></text><circle cx=\"80\" cy=\"85\" r=\"3\" fill=\"#DC2626\"/><circle cx=\"146\" cy=\"85\" r=\"3\" fill=\"#DC2626\"/><line x1=\"92\" y1=\"85\" x2=\"134\" y2=\"85\" stroke=\"#DC2626\" stroke-width=\"2\" marker-end=\"url(#arr-r)\"/><circle cx=\"113.0\" cy=\"65.0\" r=\"1.4\" fill=\"#DC2626\"/><text x=\"113\" y=\"76\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">U</tspan><tspan dy=\"3.5\" font-size=\"8.6\" font-style=\"normal\">O</tspan><tspan dy=\"-3.5\"></tspan></text><text x=\"70\" y=\"89\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">1</text><text x=\"156\" y=\"89\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">2</text><path d=\"M196,126 A56,56 0 0,1 308,126\" fill=\"none\" stroke=\"#94A3B8\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/><line x1=\"196\" y1=\"126\" x2=\"306\" y2=\"126\" stroke=\"#0D9488\" stroke-width=\"2.2\" marker-end=\"url(#arr-g)\"/><circle cx=\"296.0\" cy=\"133.4\" r=\"1.4\" fill=\"#0D9488\"/><text x=\"296\" y=\"144\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11.5\" font-weight=\"600\" fill=\"#0D9488\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">U</tspan><tspan dy=\"3.5\" font-size=\"8.3\" font-style=\"normal\">i</tspan><tspan dy=\"-3.5\"></tspan></text><line x1=\"196\" y1=\"126\" x2=\"274\" y2=\"75\" stroke=\"#DC2626\" stroke-width=\"1.8\" marker-end=\"url(#arr-r)\"/><line x1=\"274\" y1=\"75\" x2=\"306\" y2=\"124\" stroke=\"#2563EB\" stroke-width=\"1.8\" marker-end=\"url(#arr-b)\"/><line x1=\"252\" y1=\"126\" x2=\"274\" y2=\"78\" stroke=\"#059669\" stroke-width=\"2.2\" marker-end=\"url(#arr-g)\"/><circle cx=\"242.0\" cy=\"55.9\" r=\"1.4\" fill=\"#DC2626\"/><text x=\"242\" y=\"66\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">U</tspan><tspan dy=\"3.5\" font-size=\"7.9\" font-style=\"normal\">R</tspan><tspan dy=\"-3.5\"></tspan></text><circle cx=\"302.0\" cy=\"83.9\" r=\"1.4\" fill=\"#2563EB\"/><text x=\"302\" y=\"94\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">U</tspan><tspan dy=\"3.5\" font-size=\"7.9\" font-style=\"normal\">C</tspan><tspan dy=\"-3.5\"></tspan></text><circle cx=\"272.0\" cy=\"103.9\" r=\"1.4\" fill=\"#059669\"/><text x=\"272\" y=\"114\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">U</tspan><tspan dy=\"3.5\" font-size=\"7.9\" font-style=\"normal\">O</tspan><tspan dy=\"-3.5\"></tspan></text><text x=\"252\" y=\"158\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#475569\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">半圆相量图（半径恒为 U）</text></svg>",
+      "hint": "方法一（复数法）：写出 $\\dot{V}_1 = \\frac{1}{2}\\dot{U}_i$ 与 $\\dot{V}_2 = \\frac{\\dot{U}_i}{1+j\\omega RC}$，作差化简发现分子分母模长完全相等！方法二（相量图）：$\\dot{U}_R$ 与 $\\dot{U}_C$ 恒垂直且之和为 $\\dot{U}_i$，所以直角顶点永远落在以 $\\dot{U}_i$ 为直径的半圆上，$\\dot{U}_O$ 就是半径！",
+      "keyPoints": [
+        {
+          "id": "ee-ch4-2-kp1",
+          "label": "复数法推导出 $\\dot{U}_O = \\frac{\\dot{U}_i}{2}\\frac{-1+j\\omega RC}{1+j\\omega RC}$",
+          "explanation": "以下端为参考点：$\\dot{V}_1 = \\frac{1}{2}\\dot{U}_i$，$\\dot{V}_2 = \\frac{1/(j\\omega C)}{R + 1/(j\\omega C)}\\dot{U}_i = \\frac{\\dot{U}_i}{1+j\\omega RC}$。相减得 $\\dot{U}_O = \\dot{V}_1 - \\dot{V}_2 = \\frac{\\dot{U}_i}{2}\\cdot\\frac{-1+j\\omega RC}{1+j\\omega RC}$。",
+          "keywords": [
+            "V1",
+            "V2",
+            "1+jωRC",
+            "-1+jωRC",
+            "分压"
+          ],
+          "pitfall": "注意分子 $-1+j\\omega RC$ 在第二象限，其辐角是 $180^\\circ - \\arctan(\\omega RC)$，不是 $-\\arctan(\\omega RC)$！"
+        },
+        {
+          "id": "ee-ch4-2-kp2",
+          "label": "分子分母模长相等 $\\implies |\\dot{U}_O| = U$ 恒定，相角为 $180^\\circ - 2\\arctan(\\omega RC)$",
+          "explanation": "分子模长 $\\sqrt{(-1)^2+(\\omega RC)^2}$ 与分母模长 $\\sqrt{1^2+(\\omega RC)^2}$ 完全消去，故 $U_O = \\frac{U_i}{2} = U$ 恒定不变；相位差 $\\theta = (180^\\circ - \\arctan\\omega RC) - \\arctan\\omega RC = 180^\\circ - 2\\arctan(\\omega RC)$。当 $R=0$ 时 $\\theta=180^\\circ$，当 $R\\to\\infty$ 时 $\\theta=0^\\circ$。",
+          "keywords": [
+            "模长相等",
+            "180-2arctan",
+            "0到180",
+            "有效值不变"
+          ],
+          "pitfall": "一定记得验算两个极限：$R=0$ 时 $\\arctan 0 = 0 \\implies 180^\\circ$；$R\\to\\infty$ 时 $\\arctan\\infty = 90^\\circ \\implies 0^\\circ$！"
+        },
+        {
+          "id": "ee-ch4-2-kp3",
+          "label": "半圆相量图几何证明：$\\dot{U}_R \\perp \\dot{U}_C$，直角顶点在半圆上，$\\dot{U}_O$ 即半径",
+          "explanation": "因 $\\dot{U}_R + \\dot{U}_C = \\dot{U}_i$ 且 $\\dot{U}_R$ 超前 $\\dot{U}_C$ 恒为 $90^\\circ$，以 $\\dot{U}_i$ 为直径作半圆，直角顶点总在半圆上。又 $\\dot{U}_{R1}=\\dot{U}_{R2}=\\frac{1}{2}\\dot{U}_i$ 恰好标出圆心，而 $\\dot{U}_O = \\dot{U}_{R2} - \\dot{U}_C$ 正是从圆心指向直角顶点的**半径**，故长度恒为 $U$，夹角随顶点滑过半圆在 $0^\\circ\\sim 180^\\circ$ 间变化！",
+          "keywords": [
+            "90度",
+            "垂直",
+            "直径",
+            "半圆",
+            "圆心",
+            "半径"
+          ],
+          "pitfall": "画相量图时千万要把 $\\dot{U}_O = \\dot{U}_{R2} - \\dot{U}_C$ 的箭头方向画对（由圆心指向半圆上的直角顶点）。"
+        }
+      ],
+      "modelAnswer": "解法一（复数法）：设底端接地，则 $\\dot{V}_1 = \\frac{1}{2}\\dot{U}_i$，$\\dot{V}_2 = \\frac{\\dot{U}_i}{1+j\\omega RC}$，于是 $\\dot{U}_O = \\dot{V}_1 - \\dot{V}_2 = \\frac{\\dot{U}_i}{2}\\frac{-1+j\\omega RC}{1+j\\omega RC} = U\\angle(180^\\circ - 2\\arctan\\omega RC)$。可见有效值恒为 $U$；当 $R:0\\to\\infty$ 时，相位差由 $180^\\circ \\to 0^\\circ$ 连续变化。\n解法二（相量图）：$\\dot{U}_R$ 与 $\\dot{U}_C$ 恒正交且和为 $\\dot{U}_i$，故直角顶点轨迹是以 $\\dot{U}_i$ 为直径的半圆；$\\dot{U}_{R1}=\\dot{U}_{R2}$ 的分界点恰为圆心，$\\dot{U}_O = \\dot{U}_{R2} - \\dot{U}_C$ 恰为圆心到直角顶点的半径，故模长恒为 $U$，相角在 $0^\\circ\\sim 180^\\circ$ 间变化！",
+      "analogy": "就像把圆规钉在直径中点（$R_1=R_2$ 的分压点），另一头沿着半圆弧滑动：无论怎么转，半径长度（输出电压大小）纹丝不动，只有角度（相位）从 $0^\\circ$ 平滑扫到 $180^\\circ$！",
+      "solutionSteps": [
+        {
+          "id": "ee-ch4-2-s1",
+          "title": "解法一：复数分压运算（代数严密证明）",
+          "scope": "isolated",
+          "targetObject": "节点 1、2 电位差复数推导",
+          "intuition": "以下端为参考点，左右两臂都是最简单的串联分压，相减后分子分母恰好共轭对称（实部相反、虚部相同）！",
+          "derivation": "1. 左臂分压（$R_1 = R_2$）：$$\\dot{V}_1 = \\frac{R_2}{R_1 + R_2}\\dot{U}_i = \\frac{1}{2}\\dot{U}_i$$\n2. 右臂分压：$$\\dot{V}_2 = \\frac{1/(j\\omega C)}{R + 1/(j\\omega C)}\\dot{U}_i = \\frac{\\dot{U}_i}{1 + j\\omega RC}$$\n3. 求输出电压相量 $\\dot{U}_O$：\n   $$\\dot{U}_O = \\dot{V}_1 - \\dot{V}_2 = \\frac{\\dot{U}_i}{2} - \\frac{\\dot{U}_i}{1+j\\omega RC} = \\frac{\\dot{U}_i}{2}\\cdot\\frac{-1 + j\\omega RC}{1 + j\\omega RC}$$\n4. 化为极坐标形式：\n   $$\\dot{U}_O = \\frac{2U\\angle 0^\\circ}{2}\\cdot\\frac{\\sqrt{1+(\\omega RC)^2}\\angle(180^\\circ - \\arctan\\omega RC)}{\\sqrt{1+(\\omega RC)^2}\\angle(\\arctan\\omega RC)} = U\\angle(180^\\circ - 2\\arctan\\omega RC)$$\n   当 $R=0$ 时 $\\theta = 180^\\circ$；当 $R\\to\\infty$ 时 $\\theta = 0^\\circ$，且 $|\\dot{U}_O| \\equiv U$。",
+          "keyEquations": [
+            "$$\\dot{U}_O = U\\angle(180^\\circ - 2\\arctan\\omega RC)$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$\\dot{V}_1$",
+              "meaning": "左臂中点电位，恒为 Ui/2",
+              "color": "gravity"
+            },
+            {
+              "symbol": "$\\dot{V}_2$",
+              "meaning": "右臂电容端电位",
+              "color": "friction"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 300 110\" width=\"300\" height=\"110\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><rect x=\"14\" y=\"16\" width=\"272\" height=\"78\" rx=\"8\" fill=\"#F8FAFC\" stroke=\"#CBD5E1\" stroke-width=\"1.3\"/><text x=\"150\" y=\"38\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">分子 (−1 + jωRC) 在第二象限：幅角 = 180° − arctan(ωRC)</text><text x=\"150\" y=\"60\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">分母 (+1 + jωRC) 在第一象限：幅角 = +arctan(ωRC)</text><text x=\"150\" y=\"82\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">模长完全约掉 ⇒ |UO| = U，相角 = 180° − 2arctan(ωRC)</text></svg>",
+          "pitfall": "切勿把第二象限复数 $-1 + j\\omega RC$ 的辐角写成 $-\\arctan(\\omega RC)$，那样会丢掉 $180^\\circ$！"
+        },
+        {
+          "id": "ee-ch4-2-s2",
+          "title": "解法二：半圆相量图法（3 秒直觉秒杀）",
+          "scope": "system",
+          "targetObject": "以 Ui 为直径的半圆相量图",
+          "intuition": "初中几何“直径所对圆周角为 $90^\\circ$”与电工相量图的梦幻联动！",
+          "derivation": "1. 由右臂串联关系：$\\dot{U}_R + \\dot{U}_C = \\dot{U}_i$，且纯电阻电压 $\\dot{U}_R$ 恒超前纯电容电压 $\\dot{U}_C\\;90^\\circ$。\n2. 故以 $\\dot{U}_i$ 为直径作上半圆，无论 $R$ 取何值，$\\dot{U}_R$ 与 $\\dot{U}_C$ 的直角交点必落在半圆弧上。\n3. 左臂 $R_1=R_2 \\implies \\dot{U}_{R1}=\\dot{U}_{R2}=\\frac{1}{2}\\dot{U}_i$，其分界点恰好是圆心 $O$。\n4. 由回路关系 $\\dot{U}_O = \\dot{U}_{R2} - \\dot{U}_C$，在图上正是由圆心指向直角顶点的**半径**：\n   - 长度恒为半径 $U$；\n   - 当 $R=0$（$U_R=0$）时指向左端，$\\varphi = 180^\\circ$；当 $R\\to\\infty$（$U_C=0$）时指向右端，$\\varphi = 0^\\circ$。",
+          "keyEquations": [
+            "$$\\dot{U}_R \\perp \\dot{U}_C,\\quad \\dot{U}_R + \\dot{U}_C = \\dot{U}_i$$",
+            "$$|\\dot{U}_O| = R_{\\text{圆}} = \\frac{1}{2}U_i = U$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$\\dot{U}_i$",
+              "meaning": "半圆直径（长度 2U）",
+              "color": "normal"
+            },
+            {
+              "symbol": "$\\dot{U}_O$",
+              "meaning": "半圆半径（长度恒为 U）",
+              "color": "tension"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 300 145\" width=\"300\" height=\"145\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><path d=\"M48,116 A102,102 0 0,1 252,116\" fill=\"#ECFDF5\" fill-opacity=\"0.35\" stroke=\"#334155\" stroke-width=\"1.6\" stroke-dasharray=\"5 3\"/><line x1=\"48\" y1=\"116\" x2=\"250\" y2=\"116\" stroke=\"#0D9488\" stroke-width=\"2.4\" marker-end=\"url(#arr-g)\"/><circle cx=\"150\" cy=\"116\" r=\"3.5\" fill=\"#1E293B\"/><text x=\"150\" y=\"132\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#475569\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">圆心 O (UR1 = UR2 = U)</text><line x1=\"48\" y1=\"116\" x2=\"198\" y2=\"27\" stroke=\"#DC2626\" stroke-width=\"2\" marker-end=\"url(#arr-r)\"/><line x1=\"201\" y1=\"26\" x2=\"251\" y2=\"114\" stroke=\"#2563EB\" stroke-width=\"2\" marker-end=\"url(#arr-b)\"/><line x1=\"150\" y1=\"116\" x2=\"199\" y2=\"30\" stroke=\"#D97706\" stroke-width=\"2.4\" marker-end=\"url(#arr-a)\"/><text x=\"110\" y=\"62\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">UR</text><text x=\"242\" y=\"66\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">UC</text><text x=\"162\" y=\"74\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">UO=U</text><text x=\"180\" y=\"108\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">φ</text></svg>",
+          "pitfall": "如果考试让你“用相量图定性证明”，一定要明确写出“$\\dot{U}_R$ 与 $\\dot{U}_C$ 垂直 $\\implies$ 顶点在半圆上”和“$R_1=R_2 \\implies$ 起点在圆心”这两句得分关键！"
+        }
+      ]
+    },
+    {
+      "id": "ee-ch4-3",
+      "title": "【第4章·功率因数提高】并联电容补偿计算 + 欠补偿/为何不串联电容三大灵魂拷问",
+      "prompt": "一感性负载，有功功率 $P = 10\\text{ kW}$，原功率因数 $\\cos\\varphi_1 = 0.6$，接在 $U = 220\\text{ V}$、$f = 50\\text{ Hz}$ 的正弦交流电源上（PPT 第4章 4.9 例1 & 课本习题 4.8.3 同源考点）。\n请向猫猫讲清：\n(1) 若并联电容将功率因数提高到 $\\cos\\varphi = 0.95$，需并联多大的电容 $C$？并计算并联电容前后的线路总电流 $I_1$ 与 $I$；\n(2) 并联电容后，原感性负载支路的电流 $I_1$、功率因数 $\\cos\\varphi_1$ 以及电路总有功功率 $P$ 是否改变？为什么？\n(3) 工程上为何采用**欠补偿**（感性）而不采用过补偿（容性）？为何**绝对不能用串联电容**来提高感性负载的功率因数？",
+      "difficulty": "medium",
+      "tags": [
+        "第4章",
+        "功率因数",
+        "并联电容",
+        "欠补偿",
+        "期末必考"
+      ],
+      "diagramSvg": "<svg viewBox=\"0 0 325 160\" width=\"325\" height=\"160\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><line x1=\"26\" y1=\"28\" x2=\"152\" y2=\"28\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><line x1=\"26\" y1=\"132\" x2=\"152\" y2=\"132\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><circle cx=\"26\" cy=\"28\" r=\"3\" fill=\"#FFF\" stroke=\"#1E293B\" stroke-width=\"1.6\"/><circle cx=\"26\" cy=\"132\" r=\"3\" fill=\"#FFF\" stroke=\"#1E293B\" stroke-width=\"1.6\"/><line x1=\"26\" y1=\"44\" x2=\"26\" y2=\"116\" stroke=\"#1E293B\" stroke-width=\"1.6\" marker-end=\"url(#arr-s)\"/><circle cx=\"14.0\" cy=\"73.0\" r=\"1.4\" fill=\"#1E293B\"/><text x=\"14\" y=\"84\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">U</tspan></text><line x1=\"42\" y1=\"18\" x2=\"76\" y2=\"18\" stroke=\"#DC2626\" stroke-width=\"1.8\" marker-end=\"url(#arr-r)\"/><circle cx=\"59.0\" cy=\"2.0\" r=\"1.4\" fill=\"#DC2626\"/><text x=\"59\" y=\"13\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"12\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">I</tspan></text><line x1=\"92\" y1=\"28\" x2=\"92\" y2=\"132\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><rect x=\"85\" y=\"42\" width=\"14\" height=\"28\" fill=\"#EFF6FF\" stroke=\"#1E3A8A\" stroke-width=\"1.5\" rx=\"1\"/><text x=\"72\" y=\"60\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">R</tspan></text><path d=\"M92,82 C102,82 102,92 92,92 C102,92 102,102 92,102 C102,102 102,112 92,112\" fill=\"none\" stroke=\"#059669\" stroke-width=\"1.8\"/><text x=\"72\" y=\"102\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">L</tspan></text><line x1=\"106\" y1=\"36\" x2=\"106\" y2=\"62\" stroke=\"#2563EB\" stroke-width=\"1.6\" marker-end=\"url(#arr-b)\"/><circle cx=\"116.0\" cy=\"41.9\" r=\"1.4\" fill=\"#2563EB\"/><text x=\"116\" y=\"52\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">I</tspan><tspan dy=\"3.5\" font-size=\"7.9\" font-style=\"normal\">1</tspan><tspan dy=\"-3.5\"></tspan></text><line x1=\"152\" y1=\"28\" x2=\"152\" y2=\"132\" stroke=\"#DC2626\" stroke-width=\"1.8\"/><line x1=\"142\" y1=\"76\" x2=\"162\" y2=\"76\" stroke=\"#DC2626\" stroke-width=\"2.2\"/><line x1=\"142\" y1=\"84\" x2=\"162\" y2=\"84\" stroke=\"#DC2626\" stroke-width=\"2.2\"/><rect x=\"148\" y=\"77.2\" width=\"8\" height=\"5.6\" fill=\"#FFFFFF\"/><text x=\"170\" y=\"84\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">C</tspan></text><line x1=\"204\" y1=\"68\" x2=\"310\" y2=\"68\" stroke=\"#1E293B\" stroke-width=\"2\" marker-end=\"url(#arr-s)\"/><circle cx=\"318.0\" cy=\"61.4\" r=\"1.4\" fill=\"#1E293B\"/><text x=\"314\" y=\"72\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11.5\" font-weight=\"600\" fill=\"#1E293B\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">U</tspan></text><line x1=\"204\" y1=\"68\" x2=\"204\" y2=\"20\" stroke=\"#7C3AED\" stroke-width=\"1.8\" marker-end=\"url(#arr-p)\"/><circle cx=\"192.0\" cy=\"23.9\" r=\"1.4\" fill=\"#7C3AED\"/><text x=\"192\" y=\"34\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11\" font-weight=\"600\" fill=\"#7C3AED\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">I</tspan><tspan dy=\"3.5\" font-size=\"7.9\" font-style=\"normal\">C</tspan><tspan dy=\"-3.5\"></tspan></text><line x1=\"204\" y1=\"68\" x2=\"274\" y2=\"136\" stroke=\"#2563EB\" stroke-width=\"1.8\" marker-end=\"url(#arr-b)\"/><circle cx=\"280.0\" cy=\"133.9\" r=\"1.4\" fill=\"#2563EB\"/><text x=\"280\" y=\"144\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">I</tspan><tspan dy=\"3.5\" font-size=\"7.9\" font-style=\"normal\">1</tspan><tspan dy=\"-3.5\"></tspan></text><line x1=\"204\" y1=\"68\" x2=\"274\" y2=\"88\" stroke=\"#DC2626\" stroke-width=\"2.2\" marker-end=\"url(#arr-r)\"/><circle cx=\"285.0\" cy=\"81.9\" r=\"1.4\" fill=\"#DC2626\"/><text x=\"285\" y=\"92\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">I</tspan></text><line x1=\"274\" y1=\"136\" x2=\"274\" y2=\"90\" stroke=\"#7C3AED\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\" marker-end=\"url(#arr-p)\"/><text x=\"238\" y=\"86\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">φ</text><text x=\"222\" y=\"102\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">φ1</text></svg>",
+      "hint": "核心公式 $C = \\frac{P}{\\omega U^2}(\\tan\\varphi_1 - \\tan\\varphi)$ 一定要滚瓜烂熟！并联电容后，原感性支路电压 $U$ 没变，所以 $I_1$、$\\cos\\varphi_1$、$P$ 统统不变，变小的是**电源供给的线路总电流 $I$** 和电源提供的无功！",
+      "keyPoints": [
+        {
+          "id": "ee-ch4-3-kp1",
+          "label": "电容计算 $C = 656\\text{ }\\mu\\text{F}$ 与线路电流由 $75.6\\text{ A}$ 降至 $47.8\\text{ A}$",
+          "explanation": "$\\cos\\varphi_1=0.6 \\implies \\varphi_1 \\approx 53.1^\\circ$（$\\tan\\varphi_1 = 4/3$）；$\\cos\\varphi=0.95 \\implies \\varphi \\approx 18.2^\\circ$（$\\tan\\varphi \\approx 0.329$）。$C = \\frac{10\\times 10^3}{314\\times 220^2}(\\tan 53.1^\\circ - \\tan 18.2^\\circ) \\approx 656\\text{ }\\mu\\text{F}$。并前 $I_1 = \\frac{10000}{220\\times 0.6} = 75.8\\text{ A}$（PPT 约 $75.6\\text{ A}$），并后 $I = \\frac{10000}{220\\times 0.95} = 47.8\\text{ A}$。",
+          "keywords": [
+            "656",
+            "tan",
+            "P/(ωU^2)",
+            "75.6",
+            "47.8",
+            "电流减小"
+          ],
+          "pitfall": "注意角频率 $\\omega = 2\\pi f = 314\\text{ rad/s}$，别忘了把 $f=50\\text{ Hz}$ 乘以 $2\\pi$，也别忘了 $P=10\\text{ kW} = 10^4\\text{ W}$！"
+        },
+        {
+          "id": "ee-ch4-3-kp2",
+          "label": "并联电容后原负载状态（$U, I_1, \\cos\\varphi_1, Q_1$）与总有功 $P$ 均不变",
+          "explanation": "并联在电源两端不改变原负载所加电压 $U$，故原感性支路电流 $I_1$、支路功率因数 $\\cos\\varphi_1$、原负载所需无功均不变；电路电阻未变，故总有功 $P$ 不变。变的是电容与电感就地交换无功，使**电源提供的无功减小、总电流 $I$ 减小、设备利用率提高**。",
+          "keywords": [
+            "不变",
+            "工作状态不变",
+            "就地交换",
+            "总有功不变"
+          ],
+          "pitfall": "常见误区：以为并联电容减少了原电感负载的无功需求——错！原负载要的无功没少，只是改由旁边的电容供应，不用再劳烦远处发电厂了。"
+        },
+        {
+          "id": "ee-ch4-3-kp3",
+          "label": "为何欠补偿不采用过补偿？为何不能串联电容？",
+          "explanation": "① 达到相同 $\\cos\\varphi$ 时，**过补偿（容性）所需电容容量远大于欠补偿（感性）**，经济上极不划算（且 $\\cos\\varphi$ 逼近 1 时电容急剧增大）；② **串联电容会改变原负载端电压**（甚至因局部谐振导致 $U_{RL} > U$ 烧毁设备），破坏负载正常工作状态，故绝对不能串联电容！",
+          "keywords": [
+            "欠补偿",
+            "过补偿",
+            "不经济",
+            "串联电容",
+            "额定电压",
+            "改变"
+          ],
+          "pitfall": "串联电容虽然在数学上也能把 $\\varphi$ 调到 $0$，但违背了“保证原负载工作状态（额定电压）不变”的第一原则！"
+        }
+      ],
+      "modelAnswer": "1. 由 $C = \\frac{P}{\\omega U^2}(\\tan\\varphi_1 - \\tan\\varphi)$，代入 $\\varphi_1 \\approx 53^\\circ, \\varphi \\approx 18^\\circ$ 得 $C \\approx 656\\text{ }\\mu\\text{F}$。并前线路电流 $I_1 = \\frac{10000}{220\\times 0.6} \\approx 75.8\\text{ A}$，并后 $I = \\frac{10000}{220\\times 0.95} \\approx 47.8\\text{ A}$，线路损耗大幅下降。\n2. 原负载两端电压不变，故 $I_1$、$\\cos\\varphi_1$、原负载无功及总有功 $P$ 均不变；变化的是电源输出的线路电流和无功功率减小。\n3. 相同 $\\cos\\varphi$ 下过补偿所需电容更大不经济，故采用欠补偿；串联电容会改变原负载端电压（甚至 $U_{RL}>U$ 过压烧毁），故不能串联电容。",
+      "analogy": "电感就像爱借钱又马上还钱的客户（无功吞吐），并联电容是在他家门口开个小金库就地周转，不占用主干道（输电线）运力；串联电容则是把人家水压改了，机器直接罢工甚至烧毁！",
+      "solutionSteps": [
+        {
+          "id": "ee-ch4-3-s1",
+          "title": "相量图推导电容公式并完成数值计算",
+          "scope": "system",
+          "targetObject": "并联电容补偿电路",
+          "intuition": "以电压 $\\dot{U}$ 为参考相量，有功分量 $I\\cos\\varphi = I_1\\cos\\varphi_1 = P/U$ 保持不变，电容电流 $I_C$ 专门抵消无功分量！",
+          "derivation": "1. 由电流相量图无功分量平衡：\n   $$I_C = I_1\\sin\\varphi_1 - I\\sin\\varphi = \\frac{P}{U}\\tan\\varphi_1 - \\frac{P}{U}\\tan\\varphi$$\n2. 又 $I_C = \\omega C U$，整理得万能公式：\n   $$C = \\frac{P}{\\omega U^2}(\\tan\\varphi_1 - \\tan\\varphi)$$\n3. 代入数值（$\\omega = 314\\text{ rad/s}, \\varphi_1 \\approx 53.1^\\circ, \\varphi \\approx 18.2^\\circ$）：\n   $$C = \\frac{10\\times 10^3}{314\\times 220^2}(1.333 - 0.329) \\approx 656\\text{ }\\mu\\text{F}$$\n4. 线路电流对比：$I_1 = 75.8\\text{ A} \\longrightarrow I = 47.8\\text{ A}$。",
+          "keyEquations": [
+            "$$C = \\frac{P}{\\omega U^2}(\\tan\\varphi_1 - \\tan\\varphi) \\approx 656\\text{ }\\mu\\text{F}$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$I_1$",
+              "meaning": "原感性负载支路电流（补偿前后不变）",
+              "color": "gravity"
+            },
+            {
+              "symbol": "$I_C$",
+              "meaning": "电容超前电流，抵消无功分量",
+              "color": "friction"
+            },
+            {
+              "symbol": "$I$",
+              "meaning": "补偿后线路总电流（明显减小）",
+              "color": "external"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 300 125\" width=\"300\" height=\"125\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><rect x=\"16\" y=\"16\" width=\"268\" height=\"92\" rx=\"8\" fill=\"#F8FAFC\" stroke=\"#CBD5E1\" stroke-width=\"1.3\"/><text x=\"150\" y=\"38\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">并前：I1 = 75.8 A (cosφ1 = 0.6)</text><text x=\"150\" y=\"62\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#7C3AED\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">并联 C = 656 μF（欠补偿至 cosφ = 0.95）</text><text x=\"150\" y=\"88\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">并后：I = 47.8 A ↓   |   P = 10 kW 不变</text></svg>",
+          "pitfall": "若题目再问“从 $0.95$ 提高到 $1$ 还需并多大电容”，算出来要额外多加 $213.6\\text{ }\\mu\\text{F}$——越靠近 $1$ 性价比越低！"
+        },
+        {
+          "id": "ee-ch4-3-s2",
+          "title": "三大定性思考题一网打尽（不变量 + 欠补偿 + 禁串联）",
+          "scope": "isolated",
+          "targetObject": "工程补偿原则对比",
+          "intuition": "记住提高功率因数的底线：**原负载额定电压不能动、成本要经济**。",
+          "derivation": "1. **不变量**：原支路电压 $U$、电流 $I_1$、功率因数 $\\cos\\varphi_1$、原负载无功 $Q_1$、总有功 $P$ 全部不变。\n2. **欠补偿 vs 过补偿**：达到相同 $\\cos\\varphi$，过补偿需要把电流相量从下方一直拉到上方，电容值大得多，极不经济，故一般工作在欠补偿。\n3. **为何不能串电容**：串联电容后 $\\dot{U} = \\dot{U}_{RL} + \\dot{U}_C$，在电压相量图中 $U_{RL} > U$，负载得不到额定工作电压甚至烧毁！",
+          "keyEquations": [
+            "$$\\text{原则：并联电容、欠补偿、原负载 }U\\text{ 与 }P\\text{ 不变}$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "欠补偿",
+              "meaning": "电容较小、经济合理（推荐）",
+              "color": "normal"
+            },
+            {
+              "symbol": "串联 C",
+              "meaning": "改变 URL 甚至过压烧毁（禁止）",
+              "color": "external"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 300 120\" width=\"300\" height=\"120\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><rect x=\"14\" y=\"18\" width=\"130\" height=\"84\" rx=\"7\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"1.4\"/><text x=\"79\" y=\"42\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">✓ 并联电容（欠补偿）</text><text x=\"79\" y=\"64\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"600\" fill=\"#047857\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">原负载电压 U 不变</text><text x=\"79\" y=\"84\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"600\" fill=\"#047857\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">电容小、最经济</text><rect x=\"156\" y=\"18\" width=\"130\" height=\"84\" rx=\"7\" fill=\"#FEF2F2\" stroke=\"#DC2626\" stroke-width=\"1.4\"/><text x=\"221\" y=\"42\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">✗ 串联电容（禁止）</text><text x=\"221\" y=\"64\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"600\" fill=\"#B91C1C\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">导致 URL > U 过压</text><text x=\"221\" y=\"84\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"600\" fill=\"#B91C1C\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">破坏额定工作状态</text></svg>",
+          "pitfall": "同理，串/并电阻或电感也不能用于提高功率因数（电阻白白耗能，电感反而拉低功率因数）。"
+        }
+      ]
+    },
+    {
+      "id": "ee-ch5-1",
+      "title": "【第5章·三相故障分析】星形联结不对称照明负载的中线作用、短路与断路故障",
+      "prompt": "三相四线制供电系统（线电压 $U_l = 380\\text{ V}$，相电压 $U_p = 220\\text{ V}$）接有星形联结不对称纯电阻照明负载：$R_1 = 5\\text{ }\\Omega$，$R_2 = 10\\text{ }\\Omega$，$R_3 = 20\\text{ }\\Omega$（PPT 第5章 例1–2 & 课本重点作业 5.2.5 同源）。\n请向猫猫讲清：\n(1) 正常有中线时，各相电流 $\\dot{I}_1, \\dot{I}_2, \\dot{I}_3$ 怎么算？中性线电流 $\\dot{I}_N$ 为何不为 $0$？\n(2) 若 **$L_1$ 相短路**：中性线未断 vs 中性线断开，另两相负载电压各是多少？会出什么事故？\n(3) 若 **$L_1$ 相断路**：中性线断开时，$L_2$ 相与 $L_3$ 相各承受多少电压？哪一相灯泡更亮（容易烧毁）？\n(4) 总结**中线的作用**，以及为什么中性线干线内**绝对不允许安装熔断器或刀闸开关**！",
+      "difficulty": "medium",
+      "tags": [
+        "第5章",
+        "三相电路",
+        "Y0联结",
+        "中线作用",
+        "故障分析",
+        "课本5.2.5"
+      ],
+      "diagramSvg": "<svg viewBox=\"0 0 325 170\" width=\"325\" height=\"170\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><line x1=\"36\" y1=\"26\" x2=\"176\" y2=\"26\" stroke=\"#DC2626\" stroke-width=\"1.8\"/><line x1=\"36\" y1=\"64\" x2=\"210\" y2=\"64\" stroke=\"#059669\" stroke-width=\"1.8\"/><line x1=\"36\" y1=\"102\" x2=\"250\" y2=\"102\" stroke=\"#2563EB\" stroke-width=\"1.8\"/><line x1=\"36\" y1=\"142\" x2=\"210\" y2=\"142\" stroke=\"#334155\" stroke-width=\"2\" stroke-dasharray=\"6 3\"/><text x=\"20\" y=\"30\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">L1</text><text x=\"20\" y=\"68\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">L2</text><text x=\"20\" y=\"106\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">L3</text><text x=\"20\" y=\"146\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"#334155\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">N</text><circle cx=\"210\" cy=\"142\" r=\"4\" fill=\"#334155\"/><text x=\"210\" y=\"158\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#334155\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">N′ (中点)</text><line x1=\"176\" y1=\"26\" x2=\"176\" y2=\"142\" stroke=\"#DC2626\" stroke-width=\"1.6\"/><rect x=\"169\" y=\"54\" width=\"14\" height=\"34\" fill=\"#FEF2F2\" stroke=\"#DC2626\" stroke-width=\"1.5\" rx=\"1\"/><text x=\"150\" y=\"75\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">R1=5Ω</text><line x1=\"210\" y1=\"64\" x2=\"210\" y2=\"142\" stroke=\"#059669\" stroke-width=\"1.6\"/><rect x=\"203\" y=\"84\" width=\"14\" height=\"34\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"1.5\" rx=\"1\"/><text x=\"232\" y=\"92\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">R2=10Ω</text><line x1=\"250\" y1=\"102\" x2=\"250\" y2=\"142\" stroke=\"#2563EB\" stroke-width=\"1.6\"/><line x1=\"176\" y1=\"142\" x2=\"250\" y2=\"142\" stroke=\"#334155\" stroke-width=\"1.8\"/><rect x=\"243\" y=\"108\" width=\"14\" height=\"26\" fill=\"#EFF6FF\" stroke=\"#2563EB\" stroke-width=\"1.5\" rx=\"1\"/><text x=\"280\" y=\"125\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">R3=20Ω</text><line x1=\"94\" y1=\"135\" x2=\"108\" y2=\"149\" stroke=\"#DC2626\" stroke-width=\"2.2\"/><line x1=\"108\" y1=\"135\" x2=\"94\" y2=\"149\" stroke=\"#DC2626\" stroke-width=\"2.2\"/><text x=\"101\" y=\"162\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">中线断开?</text></svg>",
+      "hint": "有中线时三相互不干扰，各相各自当 $220\\text{ V}$ 单相电路算！一旦没了中线，星形中点 $N'$ 就会漂移：一相短路，另两相直接吃 $380\\text{ V}$ 线电压；一相断路，另两相串联平分 $380\\text{ V}$，**电阻越大分压越高**！",
+      "keyPoints": [
+        {
+          "id": "ee-ch5-1-kp1",
+          "label": "正常有中线时各相独立计算：$I_1=44\\text{ A}, I_2=22\\text{ A}, I_3=11\\text{ A}$，$I_N \\approx 29\\text{ A}$",
+          "explanation": "有中线强制 $V_{N'}=V_N$，各相电压均为 $220\\text{ V}$。$\\dot{I}_1=44\\angle 0^\\circ\\text{ A}$，$\\dot{I}_2=22\\angle -120^\\circ\\text{ A}$，$\\dot{I}_3=11\\angle 120^\\circ\\text{ A}$。因三相负载不对称，相量合成 $\\dot{I}_N = \\dot{I}_1+\\dot{I}_2+\\dot{I}_3 = 29\\angle -19^\\circ\\text{ A} \\neq 0$。",
+          "keywords": [
+            "44A",
+            "22A",
+            "11A",
+            "29A",
+            "不对称",
+            "相量相加"
+          ],
+          "pitfall": "中线电流 $\\dot{I}_N$ 是三个电流的**相量和**，千万不能直接算 $44+22+11=77\\text{ A}$！"
+        },
+        {
+          "id": "ee-ch5-1-kp2",
+          "label": "$L_1$ 短路且无中线时，$L_2, L_3$ 承受 $380\\text{ V}$ 线电压烧毁",
+          "explanation": "有中线时 $L_1$ 熔断丝熔断，$L_2, L_3$ 仍为 $220\\text{ V}$ 正常工作。无中线时 $L_1$ 短路使负载中点 $N'$ 直接连到 $L_1$，导致 $L_2, L_3$ 两相负载分别承受线电压 $U_{12}=U_{31}=380\\text{ V} \\gg 220\\text{ V}$，全部烧毁！",
+          "keywords": [
+            "380V",
+            "线电压",
+            "N'连到L1",
+            "烧毁"
+          ],
+          "pitfall": "有中线时只有故障相跳闸，另两相不受影响；无中线时“一相短路、全军覆没”！"
+        },
+        {
+          "id": "ee-ch5-1-kp3",
+          "label": "$L_1$ 断路且无中线时，$L_2, L_3$ 串联分压 $380\\text{ V}$（$U_2'=127\\text{ V}, U_3'=254\\text{ V}$）",
+          "explanation": "无中线且 $L_1$ 断路，变为 $R_2=10\\text{ }\\Omega$ 与 $R_3=20\\text{ }\\Omega$ 串联接在 $U_{23}=380\\text{ V}$ 线电压上：$I = \\frac{380}{10+20}=12.7\\text{ A}$，故 $U_2'=127\\text{ V}$（变暗），$U_3'=254\\text{ V} > 220\\text{ V}$（过压烧毁！）。结论：**电阻越大（开灯越少的那相）分压越高**。",
+          "keywords": [
+            "串联",
+            "127V",
+            "254V",
+            "电阻越大电压越高"
+          ],
+          "pitfall": "注意：并联灯泡越多，该相总电阻越**小**，分压越低越暗；开灯越少的那一相电阻越**大**，反而最容易烧毁！"
+        },
+        {
+          "id": "ee-ch5-1-kp4",
+          "label": "中线作用及严禁装熔断器/刀闸的原因",
+          "explanation": "中线的作用是**保证星形联结三相不对称负载的相电压对称（恒为 $220\\text{ V}$）**。因此三相四线制照明电路的中性线干线内绝对不允许接熔断器或刀闸开关，防止中线意外断开造成负载电压失衡烧毁电器！",
+          "keywords": [
+            "保证相电压对称",
+            "不允许",
+            "熔断器",
+            "刀闸"
+          ],
+          "pitfall": "注意对称负载 $Y$ 联结时 $I_N=0$ 可以省掉中线，但照明等不对称负载**必须**有中线且干线严禁装保险丝！"
+        }
+      ],
+      "modelAnswer": "1. 有中线时各相独立承受 $220\\text{ V}$：$\\dot{I}_1=44\\angle 0^\\circ\\text{ A}, \\dot{I}_2=22\\angle -120^\\circ\\text{ A}, \\dot{I}_3=11\\angle 120^\\circ\\text{ A}$，中线电流 $\\dot{I}_N = \\dot{I}_1+\\dot{I}_2+\\dot{I}_3 = 29\\angle -19^\\circ\\text{ A}$。\n2. $L_1$ 短路：有中线时 $L_1$ 保险丝熔断，另两相仍 $220\\text{ V}$ 正常；无中线时 $N'$ 与 $L_1$ 等电位，另两相承受 $380\\text{ V}$ 线电压烧毁。\n3. $L_1$ 断路无中线：$R_2, R_3$ 串联接 $380\\text{ V}$，$I = 12.7\\text{ A}$，$U_2'=127\\text{ V}$（变暗），$U_3'=254\\text{ V}$（过压烧毁），电阻越大分压越高。\n4. 中线作用是强制不对称星形负载相电压对称，故中性线干线严禁接熔断器或刀闸。",
+      "analogy": "中线就像三层楼共用的稳压定海神针：有它在，每层楼独立拿 $220\\text{ V}$；一旦拔掉它，三层楼电压互相牵扯，开灯少的那层电阻大反而被高压冲爆！",
+      "solutionSteps": [
+        {
+          "id": "ee-ch5-1-s1",
+          "title": "正常有中线：各相独立计算 + 相量合成求 $\\dot{I}_N$",
+          "scope": "system",
+          "targetObject": "三相四线制正常运行",
+          "intuition": "带中线星形电路最省心：把三相拆成三个互不相干的 $220\\text{ V}$ 单相电路算，最后把三个电流相量加起来就是中线电流！",
+          "derivation": "设 $\\dot{U}_1 = 220\\angle 0^\\circ\\text{ V}$，$\\dot{U}_2 = 220\\angle -120^\\circ\\text{ V}$，$\\dot{U}_3 = 220\\angle 120^\\circ\\text{ V}$：\n1. 各线（相）电流：\n   $$\\dot{I}_1 = \\frac{220\\angle 0^\\circ}{5} = 44\\angle 0^\\circ\\text{ A},\\quad \\dot{I}_2 = 22\\angle -120^\\circ\\text{ A},\\quad \\dot{I}_3 = 11\\angle 120^\\circ\\text{ A}$$\n2. 中线电流（分解实部与虚部）：\n   $$\\dot{I}_N = 44 + 22(-0.5 - j0.866) + 11(-0.5 + j0.866) = 27.5 - j9.53 \\approx 29\\angle -19^\\circ\\text{ A}$$",
+          "keyEquations": [
+            "$$\\dot{I}_N = \\dot{I}_1 + \\dot{I}_2 + \\dot{I}_3 \\approx 29\\angle -19^\\circ\\text{ A}$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$\\dot{I}_1,\\dot{I}_2,\\dot{I}_3$",
+              "meaning": "三相线电流（互差 120°）",
+              "color": "gravity"
+            },
+            {
+              "symbol": "$\\dot{I}_N$",
+              "meaning": "中线不平衡合成电流 29A",
+              "color": "external"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 300 120\" width=\"300\" height=\"120\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><line x1=\"120\" y1=\"60\" x2=\"230\" y2=\"60\" stroke=\"#DC2626\" stroke-width=\"2\" marker-end=\"url(#arr-r)\"/><text x=\"242\" y=\"64\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">I1=44A</text><line x1=\"120\" y1=\"60\" x2=\"92\" y2=\"106\" stroke=\"#059669\" stroke-width=\"2\" marker-end=\"url(#arr-g)\"/><text x=\"62\" y=\"108\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">I2=22A</text><line x1=\"120\" y1=\"60\" x2=\"106\" y2=\"35\" stroke=\"#2563EB\" stroke-width=\"2\" marker-end=\"url(#arr-b)\"/><text x=\"76\" y=\"34\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">I3=11A</text><line x1=\"120\" y1=\"60\" x2=\"190\" y2=\"84\" stroke=\"#7C3AED\" stroke-width=\"2.2\" stroke-dasharray=\"4 2\" marker-end=\"url(#arr-p)\"/><text x=\"218\" y=\"92\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#7C3AED\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">IN=29∠−19°A</text></svg>",
+          "pitfall": "若三相对称（$R_1=R_2=R_3$），则 $\\dot{I}_N = 0$，此时中性线可省去。"
+        },
+        {
+          "id": "ee-ch5-1-s2",
+          "title": "无中线故障剖析：$L_1$ 短路（吃 $380\\text{ V}$）vs $L_1$ 断路（串联分压）",
+          "scope": "isolated",
+          "targetObject": "无中线故障等效电路",
+          "intuition": "没了中线，星形中点 $N'$ 失去束缚：短路把 $N'$ 拉到 $L_1$ 上，断路把 $R_2, R_3$ 变成串联！",
+          "derivation": "1. **$L_1$ 短路且无中线**：$N'$ 与 $L_1$ 短接 $\\implies U_1'=0$，$U_2'=U_{12}=380\\text{ V}$，$U_3'=U_{31}=380\\text{ V}$，两相全部过压烧毁。\n2. **$L_1$ 断路且无中线**：$R_2=10\\text{ }\\Omega$ 与 $R_3=20\\text{ }\\Omega$ 串联在 $U_{23}=380\\text{ V}$ 上：\n   $$I = \\frac{380}{10 + 20} = 12.7\\text{ A}$$\n   $$U_2' = 12.7\\times 10 = 127\\text{ V}\\;(\\text{暗}),\\quad U_3' = 12.7\\times 20 = 254\\text{ V}\\;(\\text{过压烧毁})$$",
+          "keyEquations": [
+            "$$L_1\\text{短路无中线：}U_2'=U_3'=380\\text{ V}$$",
+            "$$L_1\\text{断路无中线：}U_2'=127\\text{ V},\\;U_3'=254\\text{ V}$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$U_2'$",
+              "meaning": "R2=10Ω 分得 127V（欠压变暗）",
+              "color": "gravity"
+            },
+            {
+              "symbol": "$U_3'$",
+              "meaning": "R3=20Ω 分得 254V（过压烧毁）",
+              "color": "external"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 300 120\" width=\"300\" height=\"120\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><rect x=\"14\" y=\"18\" width=\"126\" height=\"84\" rx=\"7\" fill=\"#FEF2F2\" stroke=\"#DC2626\" stroke-width=\"1.4\"/><text x=\"77\" y=\"40\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">L1短路 + 无中线</text><text x=\"77\" y=\"62\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"600\" fill=\"#991B1B\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">N′ 直接连到 L1</text><text x=\"77\" y=\"84\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">U2′ = U3′ = 380V !</text><rect x=\"156\" y=\"18\" width=\"130\" height=\"84\" rx=\"7\" fill=\"#FEF3C7\" stroke=\"#D97706\" stroke-width=\"1.4\"/><text x=\"221\" y=\"40\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">L1断路 + 无中线</text><text x=\"221\" y=\"62\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"600\" fill=\"#92400E\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">R2(10Ω) 串 R3(20Ω)</text><text x=\"221\" y=\"84\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#B45309\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">U2′=127V, U3′=254V</text></svg>",
+          "pitfall": "课本例4“二三楼变暗且三楼更暗”正是因为二三楼串联接 380V，且三楼灯多 $\\implies$ 等效电阻 $R_3 < R_2 \\implies$ 三楼分压更低所以更暗！"
+        }
+      ]
+    },
+    {
+      "id": "ee-ch5-2",
+      "title": "【第5章·三相混联与功率】Δ 感性负载与 Y 阻性负载并联的线电流与三相有功功率",
+      "prompt": "线电压 $U_l = 380\\text{ V}$ 的对称三相电源上，并联接有两组对称三相负载（PPT 第5章 例2 & 课本习题 5.3.2 同源）：\n① 三角形（$\\Delta$）联结电感性负载，每相阻抗 $Z_\\Delta = 36.3\\angle 37^\\circ\\text{ }\\Omega$；\n② 星形（$Y$）联结纯电阻性负载，每相电阻 $R_Y = 10\\text{ }\\Omega$。\n请向猫猫讲清：\n(1) 设线电压 $\\dot{U}_{12} = 380\\angle 0^\\circ\\text{ V}$，则相电压 $\\dot{U}_1$ 相位是多少？（超前还是滞后 $30^\\circ$？）\n(2) 分别求出两组负载的相电流及 $L_1$ 线总电流 $\\dot{I}_1$（重点说清 $\\Delta$ 联结线电流相对相电流滞后 $30^\\circ$！）；\n(3) 计算总三相有功功率 $P$，并指出公式 $P = \\sqrt{3}U_l I_l \\cos\\varphi_p$ 中 $\\varphi_p$ 的确切物理含义！",
+      "difficulty": "hard",
+      "tags": [
+        "第5章",
+        "Δ联结",
+        "Y联结",
+        "三相功率",
+        "相量合成"
+      ],
+      "diagramSvg": "<svg viewBox=\"0 0 325 165\" width=\"325\" height=\"165\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><line x1=\"24\" y1=\"26\" x2=\"305\" y2=\"26\" stroke=\"#DC2626\" stroke-width=\"1.8\"/><line x1=\"24\" y1=\"54\" x2=\"305\" y2=\"54\" stroke=\"#059669\" stroke-width=\"1.8\"/><line x1=\"24\" y1=\"82\" x2=\"305\" y2=\"82\" stroke=\"#2563EB\" stroke-width=\"1.8\"/><text x=\"14\" y=\"30\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">L1</text><text x=\"14\" y=\"58\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">L2</text><text x=\"14\" y=\"86\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">L3</text><line x1=\"42\" y1=\"16\" x2=\"72\" y2=\"16\" stroke=\"#DC2626\" stroke-width=\"1.8\" marker-end=\"url(#arr-r)\"/><circle cx=\"57.0\" cy=\"1.4\" r=\"1.4\" fill=\"#DC2626\"/><text x=\"57\" y=\"12\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">I</tspan><tspan dy=\"3.5\" font-size=\"8.3\" font-style=\"normal\">1</tspan><tspan dy=\"-3.5\"></tspan></text><polygon points=\"122,102 88,150 156,150\" fill=\"#FEF3C7\" fill-opacity=\"0.45\" stroke=\"#D97706\" stroke-width=\"1.8\"/><line x1=\"122\" y1=\"26\" x2=\"122\" y2=\"102\" stroke=\"#DC2626\" stroke-width=\"1.4\"/><line x1=\"88\" y1=\"54\" x2=\"88\" y2=\"150\" stroke=\"#059669\" stroke-width=\"1.4\"/><line x1=\"156\" y1=\"82\" x2=\"156\" y2=\"150\" stroke=\"#2563EB\" stroke-width=\"1.4\"/><text x=\"122\" y=\"139\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11.5\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">Z</tspan><tspan dy=\"3.5\" font-size=\"8.3\" font-style=\"normal\">Δ</tspan><tspan dy=\"-3.5\"></tspan></text><text x=\"122\" y=\"162\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#92400E\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">36.3∠37°Ω</text><line x1=\"216\" y1=\"26\" x2=\"216\" y2=\"146\" stroke=\"#DC2626\" stroke-width=\"1.4\"/><line x1=\"248\" y1=\"54\" x2=\"248\" y2=\"146\" stroke=\"#059669\" stroke-width=\"1.4\"/><line x1=\"280\" y1=\"82\" x2=\"280\" y2=\"146\" stroke=\"#2563EB\" stroke-width=\"1.4\"/><line x1=\"216\" y1=\"146\" x2=\"280\" y2=\"146\" stroke=\"#334155\" stroke-width=\"1.8\"/><rect x=\"210\" y=\"104\" width=\"12\" height=\"28\" fill=\"#EFF6FF\" stroke=\"#1E3A8A\" stroke-width=\"1.5\" rx=\"1\"/><rect x=\"242\" y=\"104\" width=\"12\" height=\"28\" fill=\"#EFF6FF\" stroke=\"#1E3A8A\" stroke-width=\"1.5\" rx=\"1\"/><rect x=\"274\" y=\"104\" width=\"12\" height=\"28\" fill=\"#EFF6FF\" stroke=\"#1E3A8A\" stroke-width=\"1.5\" rx=\"1\"/><text x=\"248\" y=\"162\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">Y 联结 RY = 10Ω</text></svg>",
+      "hint": "两大 $30^\\circ$ 口诀千万别搞混：① 线电压超前相电压 $30^\\circ$（所以 $\\dot{U}_{12}=380\\angle 0^\\circ \\implies \\dot{U}_1 = 220\\angle -30^\\circ$）；② $\\Delta$ 联结线电流滞后相电流 $30^\\circ$（$\\dot{I}_{1\\Delta} = \\sqrt{3}\\dot{I}_{12\\Delta}\\angle -30^\\circ$）！",
+      "keyPoints": [
+        {
+          "id": "ee-ch5-2-kp1",
+          "label": "电压与两组相电流：$\\dot{U}_1 = 220\\angle -30^\\circ\\text{ V}$，$\\dot{I}_{12\\Delta}=10.47\\angle -37^\\circ\\text{ A}$，$\\dot{I}_{1Y}=22\\angle -30^\\circ\\text{ A}$",
+          "explanation": "线电压超前相电压 $30^\\circ$，故 $\\dot{U}_1 = 220\\angle -30^\\circ\\text{ V}$。$\\Delta$ 负载相电压等于线电压：$\\dot{I}_{12\\Delta} = \\frac{380\\angle 0^\\circ}{36.3\\angle 37^\\circ} = 10.47\\angle -37^\\circ\\text{ A}$；$Y$ 负载相电流即线电流：$\\dot{I}_{1Y} = \\frac{220\\angle -30^\\circ}{10} = 22\\angle -30^\\circ\\text{ A}$。",
+          "keywords": [
+            "220∠-30",
+            "10.47",
+            "-37",
+            "22∠-30"
+          ],
+          "pitfall": "算 $\\Delta$ 负载相电流时必须用**线电压 $380\\text{ V}$**，算 $Y$ 负载相电流时必须用**相电压 $220\\text{ V}$**！"
+        },
+        {
+          "id": "ee-ch5-2-kp2",
+          "label": "$\\Delta$ 线电流滞后相电流 $30^\\circ$：$\\dot{I}_{1\\Delta} = 18.13\\angle -67^\\circ\\text{ A}$，总电流 $\\dot{I}_1 \\approx 38\\angle -46.7^\\circ\\text{ A}$",
+          "explanation": "对称 $\\Delta$ 联结满足 $I_l = \\sqrt{3}I_p$ 且滞后 $30^\\circ$：$\\dot{I}_{1\\Delta} = 10.47\\sqrt{3}\\angle(-37^\\circ - 30^\\circ) = 18.13\\angle -67^\\circ\\text{ A}$。总线路电流为相量和：$\\dot{I}_1 = \\dot{I}_{1\\Delta} + \\dot{I}_{1Y} = 18.13\\angle -67^\\circ + 22\\angle -30^\\circ \\approx 38\\angle -46.7^\\circ\\text{ A}$。",
+          "keywords": [
+            "√3",
+            "滞后30",
+            "18.13",
+            "-67",
+            "38A",
+            "相量相加"
+          ],
+          "pitfall": "绝对不能直接把有效值相加（$18.13+22=40.13\\text{ A}$ 错！），因为两组负载阻抗角不同，必须做复数相量加法！"
+        },
+        {
+          "id": "ee-ch5-2-kp3",
+          "label": "三相有功功率 $P = P_\\Delta + P_Y \\approx 24.0\\text{ kW}$，且 $\\varphi_p$ 为相电压与相电流相位差",
+          "explanation": "$P_\\Delta = \\sqrt{3}U_l I_{1\\Delta}\\cos 37^\\circ = \\sqrt{3}\\times 380\\times 18.13\\times 0.8 \\approx 9.55\\text{ kW}$；$P_Y = \\sqrt{3}U_l I_{1Y}\\cos 0^\\circ = \\sqrt{3}\\times 380\\times 22 \\approx 14.48\\text{ kW}$。总有功功率 $P = 9.55 + 14.48 \\approx 24.0\\text{ kW}$。（注意：PPT 第5章第32页末行写 `2.4 kW` 为小数点笔误，正确为 `24.0 kW`！）。公式 $P = \\sqrt{3}U_l I_l \\cos\\varphi_p$ 中的 $\\varphi_p$ 永远是**每相负载的阻抗角（相电压与相电流的相位差）**，不是线电压与线电流的夹角！",
+          "keywords": [
+            "24",
+            "9546",
+            "14480",
+            "相电压与相电流",
+            "阻抗角"
+          ],
+          "pitfall": "课本选择题 5.4.1 必考：$P=\\sqrt{3}U_l I_l\\cos\\varphi$ 中的 $\\varphi$ 一定是**相电压与相电流的相位差**，千万别选“线电压与线电流的相位差”！"
+        }
+      ],
+      "modelAnswer": "1. 设 $\\dot{U}_{12} = 380\\angle 0^\\circ\\text{ V}$，则 $\\dot{U}_1 = 220\\angle -30^\\circ\\text{ V}$。\n2. $\\Delta$ 负载相电流 $\\dot{I}_{12\\Delta} = \\frac{380\\angle 0^\\circ}{36.3\\angle 37^\\circ} = 10.47\\angle -37^\\circ\\text{ A}$，线电流 $\\dot{I}_{1\\Delta} = \\sqrt{3}\\times 10.47\\angle(-37^\\circ-30^\\circ) = 18.13\\angle -67^\\circ\\text{ A}$；$Y$ 负载线（相）电流 $\\dot{I}_{1Y} = \\frac{220\\angle -30^\\circ}{10} = 22\\angle -30^\\circ\\text{ A}$。总线电流 $\\dot{I}_1 = \\dot{I}_{1\\Delta} + \\dot{I}_{1Y} = 38\\angle -46.7^\\circ\\text{ A}$。\n3. 总有功功率 $P = P_\\Delta + P_Y = 9546 + 14480 = 24026\\text{ W} \\approx 24.0\\text{ kW}$；$\\varphi_p$ 是每相电压与相电流的相位差（负载阻抗角）。",
+      "analogy": "线与相的 $30^\\circ$ 关系记一句顺口溜：“**压超流滞各三十**”（$Y$ 联结线电压超前相电压 $30^\\circ$，$\\Delta$ 联结线电流滞后相电流 $30^\\circ$），永远不混淆！",
+      "solutionSteps": [
+        {
+          "id": "ee-ch5-2-s1",
+          "title": "统一相位基准，分别求 $\\dot{I}_{1\\Delta}$、$\\dot{I}_{1Y}$ 与总电流 $\\dot{I}_1$",
+          "scope": "system",
+          "targetObject": "L1 相线电流相量合成",
+          "intuition": "先定死一个参考相量 $\\dot{U}_{12}=380\\angle 0^\\circ$，把所有电流都折算到同一参考系下再做矢量相加！",
+          "derivation": "1. 基准电压：$\\dot{U}_{12} = 380\\angle 0^\\circ\\text{ V} \\implies \\dot{U}_1 = 220\\angle -30^\\circ\\text{ V}$。\n2. $\\Delta$ 负载：$\\dot{I}_{12\\Delta} = \\frac{380\\angle 0^\\circ}{36.3\\angle 37^\\circ} = 10.47\\angle -37^\\circ\\text{ A}$，线电流乘 $\\sqrt{3}$ 并滞后 $30^\\circ$：\n   $$\\dot{I}_{1\\Delta} = 10.47\\sqrt{3}\\angle(-37^\\circ - 30^\\circ) = 18.13\\angle -67^\\circ\\text{ A}$$\n3. $Y$ 负载：$\\dot{I}_{1Y} = \\frac{220\\angle -30^\\circ}{10} = 22\\angle -30^\\circ\\text{ A}$。\n4. 合成总电流：$$\\dot{I}_1 = \\dot{I}_{1\\Delta} + \\dot{I}_{1Y} = (7.08 - j16.69) + (19.05 - j11.00) = 26.13 - j27.69 \\approx 38\\angle -46.7^\\circ\\text{ A}$$",
+          "keyEquations": [
+            "$$\\dot{I}_{1\\Delta} = 18.13\\angle -67^\\circ\\text{ A},\\quad \\dot{I}_{1Y} = 22\\angle -30^\\circ\\text{ A}$$",
+            "$$\\dot{I}_1 = 38\\angle -46.7^\\circ\\text{ A}$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$\\dot{U}_{12}$",
+              "meaning": "线电压基准 380∠0°V",
+              "color": "normal"
+            },
+            {
+              "symbol": "$\\dot{I}_{1Y}$",
+              "meaning": "Y 负载线电流 22∠-30°A",
+              "color": "gravity"
+            },
+            {
+              "symbol": "$\\dot{I}_{1\\Delta}$",
+              "meaning": "Δ 负载线电流 18.13∠-67°A",
+              "color": "tension"
+            },
+            {
+              "symbol": "$\\dot{I}_1$",
+              "meaning": "合成总电流 38∠-46.7°A",
+              "color": "external"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 300 140\" width=\"300\" height=\"140\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><line x1=\"48\" y1=\"26\" x2=\"230\" y2=\"26\" stroke=\"#334155\" stroke-width=\"1.8\" marker-end=\"url(#arr-s)\"/><circle cx=\"245.8\" cy=\"19.9\" r=\"1.4\" fill=\"#334155\"/><text x=\"242\" y=\"30\" text-anchor=\"start\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11\" font-weight=\"600\" fill=\"#334155\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">U</tspan><tspan dy=\"3.5\" font-size=\"7.9\" font-style=\"normal\">12</tspan><tspan dy=\"-3.5\"></tspan></text><line x1=\"48\" y1=\"26\" x2=\"176\" y2=\"96\" stroke=\"#2563EB\" stroke-width=\"2\" marker-end=\"url(#arr-b)\"/><text x=\"198\" y=\"92\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"600\" fill=\"#2563EB\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">I1Y (22∠−30°)</text><line x1=\"48\" y1=\"26\" x2=\"94\" y2=\"118\" stroke=\"#D97706\" stroke-width=\"2\" marker-end=\"url(#arr-a)\"/><text x=\"62\" y=\"128\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">I1Δ (18.1∠−67°)</text><line x1=\"48\" y1=\"26\" x2=\"206\" y2=\"124\" stroke=\"#DC2626\" stroke-width=\"2.4\" marker-end=\"url(#arr-r)\"/><text x=\"242\" y=\"126\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">I1=38∠−46.7°</text></svg>",
+          "pitfall": "若两组负载都是纯电阻，则 $\\dot{I}_{1\\Delta}$ 与 $\\dot{I}_{1Y}$ 同相，此时才可以把电流大小直接相加（如课本习题 5.3.1/5.3.2）！"
+        },
+        {
+          "id": "ee-ch5-2-s2",
+          "title": "分算两组三相有功功率并求和（附 PPT 笔误纠偏）",
+          "scope": "isolated",
+          "targetObject": "三相总有功功率计算",
+          "intuition": "有功功率具有可加性，直接把 $P_\\Delta$ 和 $P_Y$ 分别算出来相加就行！",
+          "derivation": "1. $\\Delta$ 负载三相有功功率（$\\cos 37^\\circ \\approx 0.8$）：\n   $$P_\\Delta = \\sqrt{3}U_l I_{1\\Delta}\\cos 37^\\circ = \\sqrt{3}\\times 380\\times 18.13\\times 0.8 \\approx 9546\\text{ W}$$\n2. $Y$ 负载三相有功功率（纯电阻 $\\cos 0^\\circ = 1$）：\n   $$P_Y = \\sqrt{3}U_l I_{1Y}\\cos 0^\\circ = \\sqrt{3}\\times 380\\times 22 \\approx 14480\\text{ W}$$\n3. 总有功功率：\n   $$P = P_\\Delta + P_Y = 9546 + 14480 = 24026\\text{ W} \\approx 24.0\\text{ kW}$$\n   （也可直接用总电流校核：$P = \\sqrt{3}U_l I_1 \\cos(46.7^\\circ - 30^\\circ) = \\sqrt{3}\\times 380\\times 38\\times \\cos 16.7^\\circ \\approx 23.95\\text{ kW}$，吻合！）",
+          "keyEquations": [
+            "$$P = P_\\Delta + P_Y = 9546 + 14480 \\approx 24.0\\text{ kW}$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$P_\\Delta$",
+              "meaning": "Δ 感性负载有功 9.55 kW",
+              "color": "tension"
+            },
+            {
+              "symbol": "$P_Y$",
+              "meaning": "Y 阻性负载有功 14.48 kW",
+              "color": "gravity"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 300 105\" width=\"300\" height=\"105\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><rect x=\"16\" y=\"16\" width=\"268\" height=\"72\" rx=\"8\" fill=\"#F8FAFC\" stroke=\"#CBD5E1\" stroke-width=\"1.3\"/><text x=\"150\" y=\"38\" text-anchor=\"middle\" font-size=\"10.8\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">PΔ = 9546 W   +   PY = 14480 W   =   24.0 kW</text><text x=\"150\" y=\"62\" text-anchor=\"middle\" font-size=\"9.6\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">提示：PPT 第5章 32页写 2.4 kW 系少一位，正确为 24.0 kW</text></svg>",
+          "pitfall": "用总电流 $\\dot{I}_1$ 算总功率时，注意 $\\varphi_{\\text{总}} = \\varphi_{U_1} - \\varphi_{I_1} = (-30^\\circ) - (-46.7^\\circ) = 16.7^\\circ$，千万别错代 $-46.7^\\circ$！"
+        }
+      ]
+    },
+    {
+      "id": "ee-ch6-1",
+      "title": "【第6章·磁路与变压器总决战】含气隙磁路 + 变压器阻抗匹配、同名端与互感器规范",
+      "prompt": "本章整合第 6 章四大必考核心（源自 PPT 第6章 例题 & 课本重点作业 6.3.9/6.3.10）：\n(1) 【交流铁心线圈】为何铁心要用彼此绝缘的硅钢片叠成？写出铁心主磁通与外加电压的近似公式 $U \\approx E = ?$，并说明含空气气隙的磁路为何要大幅增大励磁电流？\n(2) 【阻抗匹配】交流信号源 $E = 120\\text{ V}$，内阻 $R_0 = 800\\text{ }\\Omega$，接扬声器负载 $R_L = 8\\text{ }\\Omega$。若用理想变压器实现最大功率输出，变比 $K = N_1/N_2$ 应取多少？此时输出功率比直接连接提升了多少倍？\n(3) 【同名端与互感器安全】变压器一次侧有两个额定 $110\\text{ V}$ 绕组，接 $220\\text{ V}$ 时若**同名端接错（反串）**为何会烧毁变压器？电压互感器与电流互感器的二次侧分别严禁什么操作？",
+      "difficulty": "hard",
+      "tags": [
+        "第6章",
+        "磁路",
+        "变压器",
+        "阻抗匹配",
+        "同名端",
+        "互感器"
+      ],
+      "diagramSvg": "<svg viewBox=\"0 0 335 165\" width=\"335\" height=\"165\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><line x1=\"28\" y1=\"34\" x2=\"112\" y2=\"34\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><line x1=\"28\" y1=\"130\" x2=\"112\" y2=\"130\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><line x1=\"28\" y1=\"34\" x2=\"28\" y2=\"130\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><rect x=\"21\" y=\"46\" width=\"14\" height=\"28\" fill=\"#EFF6FF\" stroke=\"#1E3A8A\" stroke-width=\"1.5\" rx=\"1\"/><text x=\"56\" y=\"62\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">R0=800Ω</text><circle cx=\"28\" cy=\"100\" r=\"12\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"1.5\"/><text x=\"54\" y=\"104\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">E=120V</text><path d=\"M112,34 L112,50 C122,50 122,62 112,62 C122,62 122,74 112,74 C122,74 122,86 112,86 C122,86 122,98 112,98 L112,130\" fill=\"none\" stroke=\"#1E3A8A\" stroke-width=\"2\"/><circle cx=\"104\" cy=\"46\" r=\"3\" fill=\"#DC2626\"/><text x=\"98\" y=\"84\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11\" font-weight=\"600\" fill=\"#1E3A8A\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">N</tspan><tspan dy=\"3.5\" font-size=\"7.9\" font-style=\"normal\">1</tspan><tspan dy=\"-3.5\"></tspan></text><line x1=\"132\" y1=\"42\" x2=\"132\" y2=\"122\" stroke=\"#334155\" stroke-width=\"2.2\"/><line x1=\"140\" y1=\"42\" x2=\"140\" y2=\"122\" stroke=\"#334155\" stroke-width=\"2.2\"/><path d=\"M160,34 L160,50 C150,50 150,62 160,62 C150,62 150,74 160,74 C150,74 150,86 160,86 C150,86 150,98 160,98 L160,130\" fill=\"none\" stroke=\"#D97706\" stroke-width=\"2\"/><circle cx=\"168\" cy=\"46\" r=\"3\" fill=\"#DC2626\"/><text x=\"174\" y=\"84\" text-anchor=\"middle\" font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"11\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"><tspan font-style=\"italic\">N</tspan><tspan dy=\"3.5\" font-size=\"7.9\" font-style=\"normal\">2</tspan><tspan dy=\"-3.5\"></tspan></text><line x1=\"160\" y1=\"34\" x2=\"220\" y2=\"34\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><line x1=\"160\" y1=\"130\" x2=\"220\" y2=\"130\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><line x1=\"220\" y1=\"34\" x2=\"220\" y2=\"130\" stroke=\"#1E293B\" stroke-width=\"1.8\"/><rect x=\"213\" y=\"64\" width=\"14\" height=\"36\" fill=\"#FEF3C7\" stroke=\"#D97706\" stroke-width=\"1.6\" rx=\"1\"/><text x=\"248\" y=\"86\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">RL=8Ω</text><rect x=\"236\" y=\"18\" width=\"90\" height=\"44\" rx=\"6\" fill=\"#F8FAFC\" stroke=\"#059669\" stroke-width=\"1.3\"/><text x=\"281\" y=\"36\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">折算阻抗</text><text x=\"281\" y=\"53\" text-anchor=\"middle\" font-size=\"10.2\" font-weight=\"600\" fill=\"#047857\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">RL′ = K²RL</text><text x=\"136\" y=\"152\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">红点 • 为同名端（同极性端）</text></svg>",
+      "hint": "四个黄金考点串烧：① 硅钢片叠片减**涡流损耗**，公式 $U \\approx 4.44 f N B_m A$；② 折算阻抗 $R_L' = K^2 R_L = R_0$；③ 同名端接反 $\\implies$ 磁通抵消 $\\implies e=0 \\implies$ 电流剧增烧毁；④ 压互**禁短路**，流互**禁开路**！",
+      "keyPoints": [
+        {
+          "id": "ee-ch6-1-kp1",
+          "label": "铁损构成（磁滞+涡流）、$U \\approx 4.44 f N B_m A$ 与气隙磁阻效应",
+          "explanation": "铁损包括磁滞损耗（选窄磁滞回线软磁材料如硅钢）和涡流损耗（铁心用**彼此绝缘的硅钢片叠成**，把涡流限制在薄片内）。交流铁心线圈 $U \\approx E = 4.44 f N \\Phi_m = 4.44 f N B_m A$。空气磁导率 $\\mu_0$ 远小于铁心，气隙磁阻极大，故由 $NI = H_1 l_1 + H_0\\delta$ 知气隙虽短却占绝大部分磁压降，需大幅增大励磁电流。",
+          "keywords": [
+            "涡流损耗",
+            "磁滞损耗",
+            "硅钢片",
+            "4.44",
+            "气隙",
+            "磁阻大"
+          ],
+          "pitfall": "磁路欧姆定律 $\\Phi = F/R_m$ 因 $\\mu$ 非线性只能用于**定性分析**，定量计算必须查磁化曲线用 $NI = \\sum H_i l_i$！"
+        },
+        {
+          "id": "ee-ch6-1-kp2",
+          "label": "变压器阻抗匹配：$K = \\sqrt{R_0/R_L} = 10$，输出功率从 $0.176\\text{ W}$ 跃升至 $4.5\\text{ W}$",
+          "explanation": "原边等效电阻 $R_L' = K^2 R_L$。满足最大功率传输条件 $R_L' = R_0 = 800\\text{ }\\Omega$ 时，$K = \\sqrt{800/8} = 10$。匹配后输出功率 $P = (\\frac{120}{800+800})^2\\times 800 = 4.5\\text{ W}$；直接连接时 $P_0 = (\\frac{120}{800+8})^2\\times 8 = 0.176\\text{ W}$，提升了约 **25.6 倍**！",
+          "keywords": [
+            "K=10",
+            "K^2",
+            "4.5W",
+            "0.176W",
+            "阻抗匹配",
+            "最大功率"
+          ],
+          "pitfall": "折算到原边是乘以 $K^2$（不是 $K$！），因为电压变大 $K$ 倍而电流缩小 $K$ 倍，比值 $U_1/I_1$ 放大 $K^2$ 倍。"
+        },
+        {
+          "id": "ee-ch6-1-kp3",
+          "label": "同名端接错烧毁机理 + 压互禁短路、流互禁开路 + 铁心低压端接地",
+          "explanation": "① 双 $110\\text{ V}$ 绕组接 $220\\text{ V}$ 应顺串（尾连首，即 2-3 相连）；若反串（同名端相连），两绕组磁通相互抵消 $\\implies$ 合成磁通为 $0 \\implies$ 感应电动势 $e=0 \\implies$ 仅剩极小导线电阻限流，电流 $i_1 = u/R_1$ 极大烧毁变压器！② **电压互感器**二次侧**不能短路**（防过流烧毁）；**电流互感器**二次侧**不能开路**（防铁心高度饱和感应出危险高电压）；且两者铁心与二次低压绕组一端都必须可靠接地！",
+          "keywords": [
+            "磁通抵消",
+            "e=0",
+            "烧毁",
+            "电压互感器",
+            "不能短路",
+            "电流互感器",
+            "不能开路",
+            "接地"
+          ],
+          "pitfall": "压互/流互安全规范是每年必考送分题，死记：“**压怕短（过流），流怕开（高压），铁心副边必接地**”！"
+        }
+      ],
+      "modelAnswer": "1. 硅钢片叠片彼此绝缘是为了减小涡流损耗；近似公式 $U \\approx E = 4.44 f N B_m A$；空气磁阻远大于铁心，故含气隙磁路要获得相同磁密必须大幅增大励磁电流。\n2. 由阻抗匹配条件 $R_L' = K^2 R_L = R_0$ 得 $K = \\sqrt{800/8} = 10$；匹配后功率 $P = (120/1600)^2\\times 800 = 4.5\\text{ W}$，远大于直接连接时的 $0.176\\text{ W}$（提升约 25.6 倍）。\n3. 两绕组同名端反接串联时，磁通相互抵消使感应电动势 $e=0$，绕组仅剩极小电阻导致电流剧增烧毁变压器。安全规范：电压互感器二次侧严禁短路，电流互感器二次侧严禁开路，且铁心和低压绕组一端必须接地。",
+      "analogy": "变压器阻抗匹配就像自行车的变速齿轮——让发动机（高内阻信号源）和轮子（低阻扬声器）以最舒服的齿比 $K=10$ 咬合，输出功率瞬间暴涨 25 倍！",
+      "solutionSteps": [
+        {
+          "id": "ee-ch6-1-s1",
+          "title": "铁心线圈损耗、$4.44$ 公式与变压器阻抗匹配计算",
+          "scope": "system",
+          "targetObject": "变压器折算等效电路",
+          "intuition": "理想变压器三大变换口诀：**压正比、流反比、阻抗乘以变比平方**（$U_1/U_2=K, I_1/I_2=1/K, Z'=K^2 Z$）。",
+          "derivation": "1. 铁损 $\\Delta P_{\\text{Fe}} = \\Delta P_h + \\Delta P_e$：硅钢片窄磁滞回线减磁滞损，绝缘叠片限制涡流截面减涡流损。\n2. 主磁通感应电动势有效值：$U \\approx E = 4.44 f N \\Phi_m = 4.44 f N B_m A$。\n3. 最大功率匹配：\n   $$R_L' = K^2 R_L = R_0 \\implies K = \\sqrt{\\frac{800}{8}} = 10$$\n   $$P_{\\text{匹配}} = \\left(\\frac{120}{800+800}\\right)^2 \\times 800 = 4.5\\text{ W},\\quad P_{\\text{直连}} = \\left(\\frac{120}{800+8}\\right)^2 \\times 8 = 0.176\\text{ W}$$",
+          "keyEquations": [
+            "$$U \\approx E = 4.44 f N B_m A$$",
+            "$$K = \\sqrt{\\frac{R_0}{R_L}} = 10,\\quad P = 4.5\\text{ W}$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "$R_L'$",
+              "meaning": "折算至原边的等效负载 800Ω",
+              "color": "tension"
+            },
+            {
+              "symbol": "$P_{\\max}$",
+              "meaning": "匹配时最大输出功率 4.5W",
+              "color": "normal"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 300 120\" width=\"300\" height=\"120\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><rect x=\"18\" y=\"20\" width=\"118\" height=\"80\" rx=\"7\" fill=\"#ECFDF5\" stroke=\"#059669\" stroke-width=\"1.4\"/><text x=\"77\" y=\"42\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">接入 K=10 变压器</text><text x=\"77\" y=\"64\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#047857\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">RL′ = 10²×8 = 800Ω</text><text x=\"77\" y=\"86\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#059669\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">P = 4.5 W (提升25倍)</text><rect x=\"158\" y=\"20\" width=\"124\" height=\"80\" rx=\"7\" fill=\"#FEF2F2\" stroke=\"#DC2626\" stroke-width=\"1.4\"/><text x=\"220\" y=\"42\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">直接连接负载</text><text x=\"220\" y=\"64\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#991B1B\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">RL = 8Ω ≪ R0=800Ω</text><text x=\"220\" y=\"86\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">P = 0.176 W</text></svg>",
+          "pitfall": "交流电磁铁若被异物卡住吸合不上，气隙始终很大 $\\implies$ 磁阻大 $\\implies$ 电感和感抗一直很小 $\\implies$ 电流持续很大烧毁线圈！"
+        },
+        {
+          "id": "ee-ch6-1-s2",
+          "title": "同名端正确接法与互感器安全红线",
+          "scope": "isolated",
+          "targetObject": "同名端与互感器规范",
+          "intuition": "交流绕组靠感应电动势 $e$ 顶住电源电压 $u$；一旦同名端接反导致磁通抵消，$e=0$ 失去反抗，瞬间短路烧毁！",
+          "derivation": "1. **双 $110\\text{ V}$ 一次绕组接法**（设 1, 3 为同名端）：\n   - 接 $220\\text{ V}$：串联（连 2-3，1 与 4 接电源），总匝数 $2N$，磁通同向叠加；\n   - 接 $110\\text{ V}$：并联（连 1-3，2-4）；\n   - **若误连 2-4、1 与 3 接 $220\\text{ V}$**：两绕组磁通反相抵消 $\\implies \\Phi=0 \\implies e=0 \\implies i = u/R_1$ 极大烧毁！\n2. **互感器红线**：\n   - 电压互感器（$U_{2N}=100\\text{ V}$）：二次侧**严禁短路**；\n   - 电流互感器（$I_{2N}=5\\text{ A}$）：二次侧**严禁开路**；\n   - 共同要求：铁心及二次低压绕组一端必须可靠接地。",
+          "keyEquations": [
+            "$$\\text{反接：}\\Phi_{\\text{合}}=0 \\implies e=0 \\implies i_1=\\frac{u}{R_1}\\to\\text{烧毁}$$"
+          ],
+          "forceLegend": [
+            {
+              "symbol": "电压互感器",
+              "meaning": "二次侧严禁短路 + 接地",
+              "color": "external"
+            },
+            {
+              "symbol": "电流互感器",
+              "meaning": "二次侧严禁开路 + 接地",
+              "color": "tension"
+            }
+          ],
+          "fbdSvg": "<svg viewBox=\"0 0 300 115\" width=\"300\" height=\"115\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif\"><defs>\n  <marker id=\"arr-b\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#2563EB\"/></marker>\n  <marker id=\"arr-r\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#DC2626\"/></marker>\n  <marker id=\"arr-g\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#059669\"/></marker>\n  <marker id=\"arr-a\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#D97706\"/></marker>\n  <marker id=\"arr-p\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#7C3AED\"/></marker>\n  <marker id=\"arr-s\" viewBox=\"0 0 10 10\" refX=\"8.5\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M0,1.2 L9.5,5 L0,8.8 Z\" fill=\"#334155\"/></marker>\n</defs><rect x=\"14\" y=\"14\" width=\"130\" height=\"86\" rx=\"7\" fill=\"#FEF2F2\" stroke=\"#DC2626\" stroke-width=\"1.4\"/><text x=\"79\" y=\"36\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#DC2626\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">电压互感器 (PT)</text><text x=\"79\" y=\"58\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#991B1B\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">二次侧严禁短路!</text><text x=\"79\" y=\"80\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#7F1D1D\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">U2N=100V · 铁心接地</text><rect x=\"156\" y=\"14\" width=\"130\" height=\"86\" rx=\"7\" fill=\"#FEF3C7\" stroke=\"#D97706\" stroke-width=\"1.4\"/><text x=\"221\" y=\"36\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#D97706\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">电流互感器 (CT)</text><text x=\"221\" y=\"58\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"600\" fill=\"#92400E\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">二次侧严禁开路!</text><text x=\"221\" y=\"80\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"600\" fill=\"#78350F\" paint-order=\"stroke\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\">I2N=5A · 铁心接地</text></svg>",
+          "pitfall": "自耦变压器（调压器）一次、二次侧也千万不能对调使用，否则匝数 $N$ 变小导致磁通剧增、电流暴涨烧毁！"
+        }
+      ]
+    }
+  ]
+}

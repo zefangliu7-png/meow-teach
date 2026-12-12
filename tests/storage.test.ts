@@ -6,6 +6,7 @@ import {
   loadReports,
   loadSettings,
   loadTotalStudySec,
+  markBuiltInDeckDismissed,
   saveDecks,
   saveReport,
   saveSettings,
@@ -167,5 +168,33 @@ describe('auth & per-account isolated storage', () => {
     const loaded = loadReports('Alice');
     expect(loaded.map((r) => r.id)).toEqual(['r2', 'r1']);
     expect(loadReports('Bob')).toEqual([]);
+  });
+
+  it('auto-syncs newly added built-in decks (like electrical engineering) for MargarineL unless dismissed', () => {
+    const existingOwnerDeck: Deck = {
+      id: 'owner-custom-1',
+      title: '已有自定义题库',
+      description: '',
+      category: '力学',
+      icon: 'Atom',
+      color: 'amber',
+      createdAt: 1000,
+      questions: [],
+    };
+    saveDecks([existingOwnerDeck], 'MargarineL');
+
+    const synced = loadDecks('MargarineL');
+    const eeDeck = synced.find((d) => d.id === 'deck-ee-tech-review');
+    expect(eeDeck).toBeDefined();
+    expect(eeDeck?.questions.length).toBe(10);
+    expect(synced.some((d) => d.id === 'owner-custom-1')).toBe(true);
+
+    // Dismissing keeps it removed on subsequent loads
+    markBuiltInDeckDismissed('deck-ee-tech-review', 'MargarineL');
+    saveDecks(synced.filter((d) => d.id !== 'deck-ee-tech-review'), 'MargarineL');
+    expect(loadDecks('MargarineL').some((d) => d.id === 'deck-ee-tech-review')).toBe(false);
+
+    // Non-owner brand-new account still starts with 0 decks
+    expect(loadDecks('NewStudent')).toEqual([]);
   });
 });

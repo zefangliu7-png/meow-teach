@@ -32,6 +32,7 @@ import {
   loadReports,
   loadSettings,
   loadTotalStudySec,
+  markBuiltInDeckDismissed,
   removeMistake,
   saveDecks,
   saveReport,
@@ -343,6 +344,7 @@ export default function App() {
   };
 
   const handleDeleteDeck = (deckId: string) => {
+    markBuiltInDeckDismissed(deckId, accountId);
     const updated = decks.filter((d) => d.id !== deckId);
     setDecks(updated);
     saveDecks(updated, accountId);

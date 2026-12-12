@@ -3,6 +3,7 @@ import type { AppSettings, Deck, MistakeItem, Question, RoundReport } from '../t
 
 const KEYS = {
   DECKS: 'meowteach_decks_v1',
+  DISMISSED_BUILTINS: 'meowteach_dismissed_builtins_v1',
   REPORTS: 'meowteach_reports_v1',
   SETTINGS: 'meowteach_settings_v1',
   MISTAKES: 'meowteach_mistakes_v1',
@@ -62,10 +63,29 @@ function isOwnerAccountId(accountId?: string): boolean {
   return !accountId || accountId.trim().toLowerCase() === 'margarinel';
 }
 
+function loadDismissedBuiltIns(accountId?: string): Set<string> {
+  if (typeof localStorage === 'undefined') return new Set();
+  const arr = safeParse<string[]>(
+    localStorage.getItem(scopedKey(KEYS.DISMISSED_BUILTINS, accountId)),
+    []
+  );
+  return new Set(Array.isArray(arr) ? arr : []);
+}
+
+export function markBuiltInDeckDismissed(deckId: string, accountId?: string): void {
+  if (typeof localStorage === 'undefined') return;
+  const dismissed = loadDismissedBuiltIns(accountId);
+  dismissed.add(deckId);
+  localStorage.setItem(
+    scopedKey(KEYS.DISMISSED_BUILTINS, accountId),
+    JSON.stringify(Array.from(dismissed))
+  );
+}
+
 /**
  * Loads decks scoped strictly to the given account.
- * - For `MargarineL`, migrates any pre-existing legacy decks (and restores the
- *   dynamics deck on first load so existing work is never lost).
+ * - For `MargarineL`, migrates any pre-existing legacy decks and automatically
+ *   syncs newly added built-in course decks from `decks/*.json` unless dismissed.
  * - Every other newly registered account starts with 0 decks (empty array).
  */
 export function loadDecks(accountId?: string): Deck[] {
@@ -76,8 +96,20 @@ export function loadDecks(accountId?: string): Deck[] {
   if (rawScoped !== null) {
     const saved = safeParse<Deck[]>(rawScoped, []);
     const cleaned = saved.filter((deck) => !REMOVED_LEGACY_DECK_IDS.has(deck.id));
-    // For owner account, if scoped was initialized as [] before migration ran, restore legacy/default once
-    if (cleaned.length > 0 || !isOwnerAccountId(accountId)) {
+    if (!isOwnerAccountId(accountId)) {
+      return cleaned;
+    }
+    if (cleaned.length > 0) {
+      const dismissed = loadDismissedBuiltIns(accountId);
+      const existingIds = new Set(cleaned.map((d) => d.id));
+      const newBuiltIns = DEFAULT_DECKS.filter(
+        (d) => !existingIds.has(d.id) && !dismissed.has(d.id)
+      );
+      if (newBuiltIns.length > 0) {
+        const merged = [...newBuiltIns, ...cleaned];
+        localStorage.setItem(key, JSON.stringify(merged));
+        return merged;
+      }
       return cleaned;
     }
   }
