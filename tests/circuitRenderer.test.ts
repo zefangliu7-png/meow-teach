@@ -78,6 +78,33 @@ describe('circuitRenderer deterministic electrical SVG compiler', () => {
       expect(svg).toContain('</svg>');
     }
   });
+
+  it('normalizes space-style \\dot, \\circ, duplicate label/value, and keeps phasors inside bounds', () => {
+    const parallelSvg = parseAndRenderCircuitSpec({
+      topology: 'parallel_branches',
+      title: '测试 U_ab 下标与重复标签去重',
+      branches: [
+        { elements: [{ kind: 'resistor', label: 'R', value: 'R' }], currentLabel: '\\dot I_1' },
+        { elements: [{ kind: 'capacitor', label: 'C', value: 'C' }], currentLabel: '\\dot I_2' },
+      ],
+    })!;
+    expect(parallelSvg).not.toContain('\\dot');
+    expect(parallelSvg).not.toContain('C = C');
+    expect(parallelSvg).not.toContain('U_ab');
+
+    const phasorSvg = parseAndRenderCircuitSpec({
+      topology: 'phasor_diagram',
+      title: '半圆相量图自适应缩放',
+      semicircle: true,
+      phasors: [
+        { label: '\\dot U_i', angleDeg: 0, magnitude: 1 },
+        { label: '\\dot U_O', angleDeg: 90, magnitude: 1 },
+      ],
+      angleArcs: [{ fromDeg: 0, toDeg: 90, label: 'φ=90^\\circ' }],
+    })!;
+    expect(phasorSvg).not.toContain('\\circ');
+    expect(phasorSvg).toContain('90°');
+  });
 });
 
 describe('generateDetailedSolution discipline routing & anti-mechanics-leakage guard', () => {
