@@ -1,0 +1,13 @@
+{
+  "name": "meowteach-decks",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "meowteach-decks",
+    "database_id": "19fde985-a842-4470-8d33-481c972d39e3"
+  }]
+}

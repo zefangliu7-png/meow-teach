@@ -41,13 +41,13 @@ export async function exportStudy(password: string) {
   return file;
 }
 
-function validQuestion(q: Question) {
+export function validQuestion(q: Question) {
   return q && typeof q.id === 'string' && typeof q.title === 'string'
     && typeof q.prompt === 'string' && Array.isArray(q.tags) && Array.isArray(q.keyPoints);
 }
 
 // Study diagrams are rendered inline. Reject active content in imported illustrations.
-function readField(name: string, value: unknown) {
+export function readField(name: string, value: unknown) {
   if (name !== 'diagramSvg' && name !== 'fbdSvg') return value;
   if (!value) return undefined;
   if (typeof value !== 'string') throw new Error();
@@ -56,7 +56,7 @@ function readField(name: string, value: unknown) {
   for (const node of doc.querySelectorAll('*')) {
     if (!/^(svg|g|defs|marker|path|line|polygon|polyline|circle|ellipse|rect|text|tspan|title|desc|clipPath|linearGradient|radialGradient|stop|pattern)$/.test(node.localName)) return undefined;
     for (const attr of node.attributes) {
-      if (/^on|href|src|style/i.test(attr.name) || /url\(\s*[^#]/i.test(attr.value)) return undefined;
+      if (/^on|href|src|^style$/i.test(attr.name) || /url\(\s*[^#]/i.test(attr.value)) return undefined;
     }
   }
   return new XMLSerializer().serializeToString(doc.documentElement);

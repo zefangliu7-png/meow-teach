@@ -93,12 +93,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         <div className="w-full max-w-md space-y-6 paper p-6 sm:p-9">
           <div className="text-center space-y-1.5">
             <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-              {moving ? '从其他设备导入' : mode === 'login' ? '登录喵讲堂' : '创建学习账号'}
+              {moving ? '从备份文件恢复' : mode === 'login' ? '登录喵讲堂' : '创建学习账号'}
             </h1>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
               {moving ? '在原设备的设置里导出加密文件，传到本机后选择文件。请输入导出时的账号和密码，文件只在本浏览器解密。' : desktop
-                ? '首次升级请用原用户名创建桌面账号，设置全新密码。当前浏览器的题库和复盘会保留，密钥需重新配置一次。'
-                : '本浏览器独立保存离线账号。首次换设备请先导入，后续可直接登录。'}
+                ? '首次同步请登录后，在首页启用加密题库同步。'
+                : '在 Mac 首页启用同步后，直接用桌面账号和密码登录。仅同步题库，复盘和错题保留在本机。'}
             </p>
           </div>
 
@@ -130,13 +130,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
               }`}
             >
-              {desktop ? '创建桌面账号' : '注册新账号'}
+              {desktop ? '创建桌面账号' : '创建离线账号'}
             </button>
           </div>}
           {!desktop && <button type="button" disabled={isSubmitting} className="pick w-full border border-current" onClick={()=>{
             setMoving(!moving); setMode('login'); setErrorMsg(null); setFile(null); setShowPassword(false);
             setPassword(''); setConfirmPassword('');
-          }}>{moving ? '返回账号登录' : '从其他设备导入'}</button>}
+          }}>{moving ? '返回账号登录' : '从备份文件恢复'}</button>}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {moving && <label className="block text-sm">
@@ -181,7 +181,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder={moving ? '导出时的登录密码' : desktop ? '输入新设的桌面密码（至少 12 位）' : '输入密码（至少 4 位）'}
+                  placeholder={moving ? '导出时的登录密码' : desktop ? '输入新设的桌面密码（至少 12 位）' : '输入账号密码'}
                   required
                   className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-500"
                 />

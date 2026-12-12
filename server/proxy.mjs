@@ -1,3 +1,4 @@
+import { publish } from './sync.mjs';
 import { classifyLimit } from './limits.mjs';
 import { createServer } from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
@@ -33,13 +34,14 @@ function unwrap(key, owner, provider, bytes) {
   return Buffer.concat([cipher.update(bytes.subarray(28)),cipher.final()]).toString();
 }
 
-export function createApp({ database, master, dist, upstream = fetch }) {
+export function createApp({ database, master, dist, enroll, publisher = publish, upstream = fetch }) {
   const db = new DatabaseSync(database);
   db.exec(`
     PRAGMA foreign_keys = ON;
     PRAGMA secure_delete = ON;
     CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, name TEXT, normalized TEXT UNIQUE, salt BLOB, verifier BLOB);
     CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, owner TEXT REFERENCES users(id), expires INTEGER);
+    CREATE TABLE IF NOT EXISTS syncOwners(owner TEXT PRIMARY KEY REFERENCES users(id));
     CREATE TABLE IF NOT EXISTS vault(owner TEXT REFERENCES users(id), provider TEXT, secret BLOB, PRIMARY KEY(owner,provider));
   `);
   const counters = new Map();
@@ -56,7 +58,8 @@ export function createApp({ database, master, dist, upstream = fetch }) {
   }
   function status(user) {
     const configured = db.prepare('SELECT provider FROM vault WHERE owner=?').all(user.id).map(x=>x.provider);
-    return { username:user.name, id:user.id, configured };
+    const synced = !!db.prepare('SELECT 1 FROM syncOwners WHERE owner=?').get(user.id);
+    return { username:user.name, id:user.id, configured, synced };
   }
   let deriving = false;
   const server = createServer(async (req,res) => {
@@ -87,7 +90,7 @@ export function createApp({ database, master, dist, upstream = fetch }) {
       let size = 0;
       for await (const chunk of req) {
         size += chunk.length;
-        check(size <= (path.startsWith('/api/ai/') ? 24*1024*1024 : 16384),413,'请求过大，请减少图片数量');
+        check(size <= (path.startsWith('/api/ai/') ? 24*1024*1024 : ['/api/enroll','/api/password'].includes(path) ? 2600000 : 16384),413,'请求过大，请减少图片数量');
         buffers.push(chunk);
       }
       const body = JSON.parse(Buffer.concat(buffers).toString());
@@ -124,7 +127,7 @@ export function createApp({ database, master, dist, upstream = fetch }) {
         return send(200,status(account));
       }
       check(user && req.headers['x-account'] === user.id,401,'登录状态已变化，请重新登录');
-      if (path === '/api/verify' || path === '/api/password') {
+      if (['/api/verify','/api/password','/api/enroll'].includes(path)) {
         limit('auth',15);
         check(typeof body.password === 'string' && body.password.length <= 128);
         const change = path === '/api/password';
@@ -139,6 +142,12 @@ export function createApp({ database, master, dist, upstream = fetch }) {
           const options = {N:32768,r:8,p:3,maxmem:64*1024*1024};
           const verifier = await derive(body.password,row.salt,64,options);
           check(timingSafeEqual(row.verifier,verifier),403,'当前密码不正确');
+          if (path === '/api/enroll' || (change && status(user).synced)) {
+            check(enroll && body.sync,409,'请先连接云端并确认题库同步状态');
+            const code = await publisher(user.name,body.sync,enroll,change).catch(()=>502);
+            check(code === 204,code,code === 409 ? '云端题库已更新，请刷新后重试' : '云同步失败，请检查网络。原密码仍然有效');
+            db.prepare('INSERT OR IGNORE INTO syncOwners VALUES (?)').run(user.id);
+          }
           if (change) {
             const salt = randomBytes(16);
             const next = await derive(body.next,salt,64,options);

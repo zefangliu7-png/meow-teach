@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Download } from 'lucide-react';
-import { desktop, updateSession } from '../services/gateway';
+import { changePassword } from '../services/deckSync';
+import { desktop } from '../services/gateway';
 import { exportStudy } from '../services/transfer';
 
 export function AccountMove() {
@@ -17,11 +18,11 @@ export function AccountMove() {
     try {
       if (change) {
         if (next !== confirm) throw new Error('两次输入的新密码不一致');
-        await updateSession('password',{password,next});
+        await changePassword(password,next);
         setChange(false);
         setNext('');
         setConfirm('');
-        setMessage('桌面密码已更新，其他桌面登录已退出。请用新密码导出文件。');
+        setMessage('桌面密码已更新，其他桌面登录已退出。已开启同步的设备请用新密码重新登录。');
       } else {
         const blob = await exportStudy(password);
         const href = URL.createObjectURL(blob);
@@ -32,7 +33,7 @@ export function AccountMove() {
         link.click();
         link.remove();
         window.setTimeout(()=>URL.revokeObjectURL(href),60000);
-        setMessage('已生成换机文件。请传到新设备，在网页登录页选择「从其他设备导入」。');
+        setMessage('已生成换机文件。请传到新设备，在网页登录页选择「从备份文件恢复」。');
       }
       setPassword('');
     } catch (err) {
@@ -42,11 +43,11 @@ export function AccountMove() {
 
   const input = 'rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent w-full p-2.5 text-sm';
   return <details className="paper p-4 text-sm">
-    <summary className="cursor-pointer font-semibold">{desktop ? '换设备与修改密码' : '导出换机文件'}</summary>
+    <summary className="cursor-pointer font-semibold">{desktop ? '修改密码与离线备份' : '导出换机文件'}</summary>
     <div className="space-y-3 mt-3">
       <p className="text-xs leading-5">{change
-        ? '更改这台 Mac 的登录密码。旧换机文件和已导入的账号仍使用导出时的密码。'
-        : '用当前密码加密题库、复盘、错题和累计时长。文件不含 API 密钥。新设备导入后独立保存，不会自动同步。'}</p>
+        ? '同步已开启时将同时更新云端密码。旧备份仍使用导出时的密码。'
+        : '用当前密码加密题库、复盘、错题和累计时长。文件不含 API 密钥。自动同步题库无需导出。'}</p>
       <input className={input} type="password" autoComplete="current-password" placeholder="当前登录密码"
         aria-label="当前登录密码" value={password} onChange={e=>setPassword(e.target.value)}/>
       {change && <>

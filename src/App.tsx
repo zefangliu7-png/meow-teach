@@ -1,3 +1,4 @@
+import { DeckSync } from './components/DeckSync';
 import { EngineSwitch } from './components/EngineSwitch';
 import { planRound } from './services/practice';
 import { useEffect, useMemo, useState } from 'react';
@@ -34,7 +35,6 @@ import {
   loadReports,
   loadSettings,
   loadTotalStudySec,
-  markBuiltInDeckDismissed,
   removeMistake,
   saveDecks,
   saveReport,
@@ -371,7 +371,6 @@ export default function App() {
 
   const handleDeleteDeck = (deckId: string) => {
     if (!window.confirm('确定删除「' + decks.find(d => d.id === deckId)?.title + '」？复盘记录会保留。')) return;
-    markBuiltInDeckDismissed(deckId, accountId);
     const updated = decks.filter((d) => d.id !== deckId);
     setDecks(updated);
     saveDecks(updated, accountId);
@@ -543,6 +542,7 @@ export default function App() {
 
       {/* Main Content */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+        <DeckSync key={currentUser} name={currentUser} decks={decks} setDecks={setDecks} visible={activeTab === 'home'} />
         {activeTab === 'home' && (
           <HomeView
             onSwitchEngine={handleQuickSwitchProvider}

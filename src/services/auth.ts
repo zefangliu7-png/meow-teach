@@ -1,8 +1,10 @@
+import { connect, forgetSync, unlockDesktop } from './deckSync';
 import { account, desktop, updateSession } from './gateway';
 export interface UserAccount {
   username: string;
   passwordHash: string;
   salt?: string;
+  cloud?: boolean;
   createdAt: number;
 }
 
@@ -22,6 +24,9 @@ export const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 async function authenticate(action:'register'|'login', username:string,password:string,remember:boolean) {
   try {
     const user = await updateSession(action,{username,password,remember});
+    if (user?.synced) {
+      await unlockDesktop(user.username,password,remember);
+    }
     return {ok:true as const, username:user!.username};
   } catch (error) {
     return {ok:false as const,error:error instanceof Error ? error.message : '登录失败'};
@@ -200,21 +205,31 @@ export async function loginAccount(
   const accounts = loadAccounts();
   const normalized = username.toLowerCase();
   const found = accounts.find((a) => a.username.toLowerCase() === normalized);
-  if (!found) {
-    return { ok: false, error: '此浏览器还没有这个账号。换设备请先点「从其他设备导入」，无需重新注册。' };
+  const validLocal = found && await profileHash(found,password) === found.passwordHash;
+  if (!validLocal && found && !found.cloud) return {ok:false,error:'本浏览器已有同名离线账号，请使用该账号密码登录，或换一个浏览器登录云端。'};
+  if (password.length >= 12 && password.length <= 128 && username.length <= 24) {
+    try {
+      await connect(username,password,remember30Days);
+      const salt = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+      const passwordHash = await profileHash({username,salt},password);
+      const profile = {username:found?.username ?? username,salt,passwordHash,cloud:true,createdAt:found?.createdAt ?? Date.now()};
+      saveAccounts([...accounts.filter(u=>u!==found),profile]);
+      setCurrentUsername(profile.username,remember30Days);
+      return {ok:true,username:profile.username};
+    } catch (err) {
+      if (!validLocal || found?.cloud) return {ok:false,error:err instanceof Error ? err.message : '云端登录失败，请稍后再试'};
+    }
   }
-
-  const passwordHash = await profileHash(found, password);
-  if (passwordHash !== found.passwordHash) {
-    return { ok: false, error: '密码不正确，请重新输入' };
-  }
+  if (!found || !validLocal) return {ok:false,error:'本机未找到账号。请先在 Mac 首页启用同步，再使用桌面账号和密码登录。'};
 
   setCurrentUsername(found.username, remember30Days);
   return { ok: true, username: found.username };
 }
 
 export async function logoutAccount() {
+  const name = getCurrentUsername();
   if (desktop) await updateSession('logout');
+  if (name) await forgetSync(name);
   setCurrentUsername(null);
 }
 

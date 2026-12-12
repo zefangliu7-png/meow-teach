@@ -1,9 +1,11 @@
+import type { Collection } from './deckMerge';
 import { account, engines, type Online } from './gateway';
 import { DEFAULT_DECKS } from '../data/defaultDecks';
 import type { AppSettings, Deck, MistakeItem, Question, RoundReport } from '../types';
 
 export const KEYS = {
   DECKS: 'meowteach_decks_v1',
+  STAMPS: 'meowteach_deck_stamps_v1',
   DISMISSED_BUILTINS: 'meowteach_dismissed_builtins_v1',
   REPORTS: 'meowteach_reports_v1',
   SETTINGS: 'meowteach_settings_v1',
@@ -86,7 +88,7 @@ export function loadDecks(accountId?: string): Deck[] {
     if (!isOwnerAccountId(accountId)) {
       return cleaned;
     }
-    if (cleaned.length > 0) {
+    if (cleaned.length > 0 || loadDismissedBuiltIns(accountId).size > 0) {
       const dismissed = loadDismissedBuiltIns(accountId);
       const existingIds = new Set(cleaned.map((d) => d.id));
       const newBuiltIns = DEFAULT_DECKS.filter(
@@ -137,7 +139,50 @@ export function loadDecks(accountId?: string): Deck[] {
 
 export function saveDecks(decks: Deck[], accountId?: string): void {
   if (typeof localStorage === 'undefined') return;
-  localStorage.setItem(scopedKey(KEYS.DECKS, accountId), JSON.stringify(decks));
+  if (!accountId) {
+    localStorage.setItem(KEYS.DECKS,JSON.stringify(decks));
+    return;
+  }
+  const old = safeParse<Deck[]>(localStorage.getItem(scopedKey(KEYS.DECKS,accountId)),[]);
+  const stamps = new Map(safeParse<[string,number][]>(localStorage.getItem(scopedKey(KEYS.STAMPS,accountId)),[]));
+  const removed = loadDismissedBuiltIns(accountId);
+  const before = new Set(old.map(d=>d.id));
+  const after = new Set(decks.map(d=>d.id));
+  for (const id of new Set([...before,...after])) {
+    if (before.has(id) === after.has(id)) continue;
+    stamps.set(id,Math.max(Date.now(),(stamps.get(id) ?? 0)+1));
+    if (after.has(id)) removed.delete(id);
+    else removed.add(id);
+  }
+  writeCollection(accountId,{decks,removed:[...removed],stamps:[...stamps]});
+}
+
+export function readCollection(name:string): Collection {
+  return {
+    decks:loadDecks(name),
+    removed:[...loadDismissedBuiltIns(name)],
+    stamps:safeParse(localStorage.getItem(scopedKey(KEYS.STAMPS,name)),[]),
+  };
+}
+
+export function writeCollection(name:string, data:Collection) {
+  const entries = [
+    [scopedKey(KEYS.DECKS,name),JSON.stringify(data.decks)],
+    [scopedKey(KEYS.DISMISSED_BUILTINS,name),JSON.stringify(data.removed)],
+    [scopedKey(KEYS.STAMPS,name),JSON.stringify(data.stamps)],
+  ];
+  const originals = entries.map(([k])=>localStorage.getItem(k));
+  let count = 0;
+  try {
+    for (const [k,v] of entries) { localStorage.setItem(k,v); count++; }
+  } catch (e) {
+    for (let i=count-1;i>=0;i--) {
+      const old = originals[i];
+      if (old === null) localStorage.removeItem(entries[i][0]);
+      else localStorage.setItem(entries[i][0],old);
+    }
+    throw e;
+  }
 }
 
 export function loadReports(accountId?: string): RoundReport[] {

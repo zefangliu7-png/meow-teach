@@ -7,7 +7,7 @@ export const providerNames = {
 export const engines = (Object.keys(providerNames) as AIProvider[]).map(id => ({id,label:providerNames[id]}));
 export type Online = Exclude<AIProvider,'local'>;
 export type KeyChanges = Partial<Record<Online,string|null>>;
-type Session = { username:string; id:string; configured:Online[] };
+type Session = { username:string; id:string; configured:Online[]; synced:boolean };
 let session: Session | null = null;
 export const account = () => session;
 
@@ -37,7 +37,7 @@ export async function post(path: string, body: unknown = {}) {
   return response;
 }
 
-export async function updateSession(action: 'session'|'login'|'register'|'logout'|'keys'|'verify'|'password', body?:unknown) {
+export async function updateSession(action: 'session'|'login'|'register'|'logout'|'keys'|'verify'|'password'|'enroll', body?:unknown) {
   if (!desktop) throw new Error('请从本机桌面打开喵讲堂');
   const response = await post(action, body).catch(()=>null);
   const data = await response?.json().catch(()=>undefined);

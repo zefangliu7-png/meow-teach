@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS decks (
+  owner TEXT PRIMARY KEY,
+  verifier TEXT NOT NULL,
+  revision INTEGER NOT NULL,
+  sealed BLOB NOT NULL
+);
