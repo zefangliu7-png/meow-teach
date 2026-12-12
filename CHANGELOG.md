@@ -7,6 +7,23 @@
 
 ---
 
+## [v0.1.0] - 2026-12-12
+
+### 新增
+- **教材级电工电路与相量图确定性渲染引擎**（`src/services/circuitRenderer.ts`）：
+  - 内置 7 大标准电工图谱：`series_loop`（单回路串联）、`parallel_branches`（并联多支路）、`thevenin_equiv`（戴维南等效电路）、`phasor_diagram`（复平面/半圆相量图）、`three_phase`（三相 Y/Y0/Δ 电路）、`transformer`（单相变压器与阻抗匹配）、`power_balance`（功率平衡图）。
+  - 统一使用标准 IEC/GB 电气符号、真实数学下标（`<tspan>`）与相量点标注，彻底告别 AI 乱画或张冠李戴。
+- **电工学专属 AI 提示词与学科隔离路由**（`src/services/electricalGuide.ts`、`src/services/evaluator.ts`）：
+  - `generateDetailedSolution`（AI 重绘分步图解）与 `generateComprehensiveProblem`（按章节现出综合大题）全面接入学科自动路由：电工题库强制走电工 `circuitSpec` 渲染链路，**从代码底层彻底屏蔽力学受力图引擎**，无论使用 Gemini 还是 DeepSeek 都绝不会再把电路画成小车或滚轮。
+
+### 修复
+- 修复分步详解顶部导航胶囊中 `targetObject` 含 LaTeX 公式（如 `$R$`）时未渲染为数学公式的问题。
+
+### 测试
+- 新增 `tests/circuitRenderer.test.ts`（覆盖 7 大电路/相量拓扑编译与反力学泄漏拦截测试），全量 **7 个测试套件 / 29 项测试**全部通过。
+
+---
+
 ## [v0.0.2] - 2026-12-12
 
 ### 新增

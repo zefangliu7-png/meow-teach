@@ -1,0 +1,169 @@
+import { describe, expect, it, vi, afterEach } from 'vitest';
+import { parseAndRenderCircuitSpec } from '../src/services/circuitRenderer';
+import { generateDetailedSolution } from '../src/services/evaluator';
+import type { AppSettings, Question } from '../src/types';
+
+describe('circuitRenderer deterministic electrical SVG compiler', () => {
+  it('renders all 7 electrical topologies cleanly with math subscripts', () => {
+    const specs = [
+      {
+        topology: 'series_loop',
+        title: '单回路 KVL 分析',
+        left: { kind: 'current_source', label: 'I_S', value: '2A', polarity: 'up' },
+        top: { kind: 'resistor', label: 'R', value: '3Ω' },
+        right: { kind: 'voltage_source', label: 'E', value: '10V', polarity: '-' },
+        loopCurrentLabel: 'I = 2A',
+        portVoltageLabel: 'U_ab',
+        portLabels: ['a', 'b'],
+      },
+      {
+        topology: 'parallel_branches',
+        title: '并联电容功率因数补偿',
+        totalCurrentLabel: '\\dot{I}',
+        branches: [
+          { elements: [{ kind: 'voltage_source', label: '\\dot{U}' }] },
+          { elements: [{ kind: 'resistor', label: 'R' }, { kind: 'inductor', label: 'L' }], currentLabel: '\\dot{I}_1' },
+          { elements: [{ kind: 'capacitor', label: 'C' }], currentLabel: '\\dot{I}_C' },
+        ],
+      },
+      {
+        topology: 'thevenin_equiv',
+        title: '戴维南等效电路',
+        edLabel: 'E_d=9V',
+        rdLabel: 'R_d=57Ω',
+        loadLabel: 'R_L=33Ω',
+        loadVoltageLabel: 'U=3.3V',
+      },
+      {
+        topology: 'phasor_diagram',
+        title: 'RC 移相半圆相量图',
+        semicircle: true,
+        phasors: [
+          { label: '\\dot{U}_i', angleDeg: 0, magnitude: 1, color: 'green' },
+          { label: '\\dot{U}_R', angleDeg: 35, magnitude: 0.82, color: 'red' },
+        ],
+        angleArcs: [{ fromDeg: 0, toDeg: 35, label: 'φ' }],
+      },
+      {
+        topology: 'three_phase',
+        title: '三相四线制 Y0 负载',
+        connection: 'Y0',
+        neutralBroken: true,
+        phaseLabels: ['R_1', 'R_2', 'R_3'],
+      },
+      {
+        topology: 'transformer',
+        title: '变压器阻抗匹配',
+        sourceLabel: 'E=120V',
+        r0Label: 'R_0=800Ω',
+        secondaryLoadLabel: 'R_L=8Ω',
+        reflectedLabel: "R_L' = K²R_L = 800Ω",
+      },
+      {
+        topology: 'power_balance',
+        title: '功率平衡校验',
+        sources: [{ label: '电压源 E', value: '发出 20W' }],
+        loads: [
+          { label: '电阻 R', value: '吸收 12W' },
+          { label: '电流源 Is', value: '吸收 8W' },
+        ],
+        footerNote: 'ΣP发 = 20W = ΣP吸',
+      },
+    ];
+
+    for (const spec of specs) {
+      const svg = parseAndRenderCircuitSpec(spec);
+      expect(svg).toBeDefined();
+      expect(svg).toContain('<svg ');
+      expect(svg).toContain('</svg>');
+    }
+  });
+});
+
+describe('generateDetailedSolution discipline routing & anti-mechanics-leakage guard', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('uses electrical circuitSpec guide and blocks fbdSpec mechanics shapes on electrical questions', async () => {
+    let capturedBody = '';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        capturedBody = String(init?.body ?? '');
+        return new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [
+                    {
+                      text: JSON.stringify({
+                        steps: [
+                          {
+                            title: '单回路电流锁定',
+                            scope: 'system',
+                            targetObject: '单回路电路',
+                            intuition: '恒流源决定回路电流。',
+                            derivation: 'I = I_S = 2A',
+                            keyEquations: ['$$I = I_S = 2\\\\text{ A}$$'],
+                            // Even if an LLM mistakenly tries to emit fbdSpec, electrical mode must ignore it!
+                            fbdSpec: { bodyShape: 'cart_roller', bodyLabel: 'Loop' },
+                            circuitSpec: {
+                              topology: 'series_loop',
+                              title: '单回路电路图',
+                              left: { kind: 'current_source', label: 'I_S', value: '2A' },
+                              top: { kind: 'resistor', label: 'R', value: '3Ω' },
+                              right: { kind: 'voltage_source', label: 'E', value: '10V', polarity: '-' },
+                            },
+                          },
+                        ],
+                      }),
+                    },
+                  ],
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      })
+    );
+
+    const eeQuestion: Question = {
+      id: 'ee-test-1',
+      title: '【第1章·参考方向与功率平衡】理想电流源与电压源串联',
+      prompt: '已知理想电流源 $I_S=2\\text{ A}$，电阻 $R=3\\text{ }\\Omega$，理想电压源 $E=10\\text{ V}$。',
+      difficulty: 'easy',
+      tags: ['第1章', '电路'],
+      keyPoints: [],
+      modelAnswer: 'I = 2A',
+    };
+
+    const settings: AppSettings = {
+      provider: 'gemini',
+      apiKey: 'fake-key',
+      baseUrl: '',
+      model: 'gemini-2.5-flash',
+      strictness: 'standard',
+      speechLang: 'zh-CN',
+      autoSpeakFeedback: false,
+      speechRate: 1,
+      theme: 'light',
+      questionsPerRound: 3,
+    };
+
+    const steps = await generateDetailedSolution(eeQuestion, settings, {
+      title: '电工技术（上册）期末核心复习大题库',
+      category: '电工技术 · 期末复习',
+    });
+
+    expect(capturedBody).toContain('circuitSpec');
+    expect(capturedBody).not.toContain('cart_roller');
+    expect(steps).toHaveLength(1);
+    expect(steps[0].fbdSvg).toContain('<svg ');
+    expect(steps[0].fbdSvg).toContain('单回路电路图');
+    // Must NEVER contain the mechanics cart/roller label
+    expect(steps[0].fbdSvg).not.toContain('Loop');
+  });
+});

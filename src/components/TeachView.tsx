@@ -221,7 +221,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
     setSolutionGenError(null);
     setIsGeneratingSolution(true);
     try {
-      const steps = await generateDetailedSolution(currentQuestion, settings);
+      const steps = await generateDetailedSolution(currentQuestion, settings, deck);
       setGeneratedStepsMap((prev) => ({ ...prev, [currentQuestion.id]: steps }));
       onSaveSolutionSteps?.(deck.id, currentQuestion.id, steps);
     } catch (err) {

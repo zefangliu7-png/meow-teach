@@ -383,7 +383,7 @@ export const SolutionWalkthrough: React.FC<SolutionWalkthroughProps> = ({
                       isActive ? 'opacity-80' : 'text-zinc-400 dark:text-zinc-500'
                     }`}
                   >
-                    {s.targetObject}
+                    <MathText text={s.targetObject} />
                   </div>
                 </div>
               </button>
