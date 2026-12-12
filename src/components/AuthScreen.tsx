@@ -1,3 +1,4 @@
+import { importStudy } from '../services/transfer';
 import { desktop } from '../services/gateway';
 import React, { useState } from 'react';
 import { ArrowLeft, Eye, EyeOff, Lock, Moon, Sun, User, AlertCircle } from 'lucide-react';
@@ -16,6 +17,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   onBack,
   onAuthenticated,
 }) => {
+  const [moving,setMoving] = useState(false);
+  const [file,setFile] = useState<File | null>(null);
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -36,6 +39,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
     setIsSubmitting(true);
     try {
+      if (moving) {
+        if (!file) throw new Error('请先选择换机文件');
+        onAuthenticated(await importStudy(file,username,password,remember30Days));
+        return;
+      }
       const res =
         mode === 'register'
           ? await registerAccount(username, password, remember30Days)
@@ -45,6 +53,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         return;
       }
       onAuthenticated(res.username);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : '操作失败，请重试');
     } finally {
       setIsSubmitting(false);
     }
@@ -83,17 +93,17 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         <div className="w-full max-w-md space-y-6 paper p-6 sm:p-9">
           <div className="text-center space-y-1.5">
             <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-              {mode === 'login' ? '登录喵讲堂' : '创建学习账号'}
+              {moving ? '从其他设备导入' : mode === 'login' ? '登录喵讲堂' : '创建学习账号'}
             </h1>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              {desktop
+              {moving ? '在原设备的设置里导出加密文件，传到本机后选择文件。请输入导出时的账号和密码，文件只在本浏览器解密。' : desktop
                 ? '首次升级请用原用户名创建桌面账号，设置全新密码。当前浏览器的题库和复盘会保留，密钥需重新配置一次。'
-                : '网页版仅支持离线练习。账号和记录保存在当前浏览器，在线引擎请用桌面版。'}
+                : '本浏览器独立保存离线账号。首次换设备请先导入，后续可直接登录。'}
             </p>
           </div>
 
           {/* Mode Tabs */}
-          <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
+          {!moving && <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
             <button
               type="button"
               onClick={() => {
@@ -122,9 +132,19 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             >
               {desktop ? '创建桌面账号' : '注册新账号'}
             </button>
-          </div>
+          </div>}
+          {!desktop && <button type="button" disabled={isSubmitting} className="pick w-full border border-current" onClick={()=>{
+            setMoving(!moving); setMode('login'); setErrorMsg(null); setFile(null); setShowPassword(false);
+            setPassword(''); setConfirmPassword('');
+          }}>{moving ? '返回账号登录' : '从其他设备导入'}</button>}
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            {moving && <label className="block text-sm">
+              选择换机文件（.meow）
+              <input type="file" required className="block w-full text-xs my-2 file:rounded-lg file:bg-teal-100 file:px-3 file:py-2 file:mr-2 file:text-teal-900"
+                onChange={e=>setFile(e.target.files?.[0] ?? null)}/>
+              <span className="text-xs">仅导入自己导出的文件。导入后数据独立保存，不含 API 密钥。</span>
+            </label>}
             {errorMsg && (
               <div className="flex items-center gap-2 rounded-xl border border-rose-200 dark:border-rose-900 bg-rose-50/60 dark:bg-rose-950/30 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-400">
                 <AlertCircle className="w-4 h-4 shrink-0" />
@@ -161,7 +181,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder={desktop ? '输入新设的桌面密码（至少 12 位）' : '输入密码（至少 4 位）'}
+                  placeholder={moving ? '导出时的登录密码' : desktop ? '输入新设的桌面密码（至少 12 位）' : '输入密码（至少 4 位）'}
                   required
                   className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-500"
                 />
@@ -213,7 +233,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             >
               {isSubmitting
                 ? '处理中…'
-                : mode === 'login'
+                : moving ? '导入并登录' : mode === 'login'
                   ? '登录并开始学习'
                   : '创建账号并进入题库'}
             </button>

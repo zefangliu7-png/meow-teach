@@ -124,6 +124,34 @@ export function createApp({ database, master, dist, upstream = fetch }) {
         return send(200,status(account));
       }
       check(user && req.headers['x-account'] === user.id,401,'登录状态已变化，请重新登录');
+      if (path === '/api/verify' || path === '/api/password') {
+        limit('auth',15);
+        check(typeof body.password === 'string' && body.password.length <= 128);
+        const change = path === '/api/password';
+        if (change) {
+          check(typeof body.next === 'string' && body.next.length >= 12 && body.next.length <= 128
+            && body.next !== body.password,400,'新密码需为 12 至 128 位，且不能与原密码相同');
+        }
+        check(!deriving,429,'正在验证，请稍后重试');
+        deriving = true;
+        try {
+          const row = db.prepare('SELECT salt,verifier FROM users WHERE id=?').get(user.id);
+          const options = {N:32768,r:8,p:3,maxmem:64*1024*1024};
+          const verifier = await derive(body.password,row.salt,64,options);
+          check(timingSafeEqual(row.verifier,verifier),403,'当前密码不正确');
+          if (change) {
+            const salt = randomBytes(16);
+            const next = await derive(body.next,salt,64,options);
+            db.exec('BEGIN');
+            try {
+              db.prepare('UPDATE users SET salt=?,verifier=? WHERE id=?').run(salt,next,user.id);
+              db.prepare('DELETE FROM sessions WHERE owner=? AND token<>?').run(user.id,sid);
+              db.exec('COMMIT');
+            } catch (error) { db.exec('ROLLBACK'); throw error; }
+          }
+          return send(200,status(user));
+        } finally { deriving = false; }
+      }
       if (path === '/api/logout') {
         db.prepare('DELETE FROM sessions WHERE token=?').run(sid);
         res.setHeader('Set-Cookie','meow_session=; Path=/api; HttpOnly; SameSite=Strict; Max-Age=0');

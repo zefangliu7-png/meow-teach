@@ -2,6 +2,7 @@ import { account, desktop, updateSession } from './gateway';
 export interface UserAccount {
   username: string;
   passwordHash: string;
+  salt?: string;
   createdAt: number;
 }
 
@@ -11,7 +12,7 @@ export interface AuthSession {
   remember30Days: boolean;
 }
 
-const ACCOUNTS_KEY = 'meowteach_accounts_v1';
+export const ACCOUNTS_KEY = 'meowteach_accounts_v1';
 const LEGACY_CURRENT_USER_KEY = 'meowteach_current_user_v1';
 const SESSION_KEY = 'meowteach_session_v1';
 export const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
@@ -200,10 +201,10 @@ export async function loginAccount(
   const normalized = username.toLowerCase();
   const found = accounts.find((a) => a.username.toLowerCase() === normalized);
   if (!found) {
-    return { ok: false, error: '账号不存在，请先注册新账号' };
+    return { ok: false, error: '此浏览器还没有这个账号。换设备请先点「从其他设备导入」，无需重新注册。' };
   }
 
-  const passwordHash = await hashPassword(found.username, password);
+  const passwordHash = await profileHash(found, password);
   if (passwordHash !== found.passwordHash) {
     return { ok: false, error: '密码不正确，请重新输入' };
   }
@@ -215,4 +216,14 @@ export async function loginAccount(
 export async function logoutAccount() {
   if (desktop) await updateSession('logout');
   setCurrentUsername(null);
+}
+
+export async function profileHash(profile: Pick<UserAccount,'username'|'salt'>, password: string) {
+  if (!profile.salt) return hashPassword(profile.username,password);
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({
+    name:'PBKDF2', salt:encoder.encode(profile.salt), iterations:600000, hash:'SHA-256',
+  },key,256);
+  return btoa(String.fromCharCode(...new Uint8Array(bits)));
 }

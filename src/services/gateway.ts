@@ -37,7 +37,7 @@ export async function post(path: string, body: unknown = {}) {
   return response;
 }
 
-export async function updateSession(action: 'session'|'login'|'register'|'logout'|'keys', body?:unknown) {
+export async function updateSession(action: 'session'|'login'|'register'|'logout'|'keys'|'verify'|'password', body?:unknown) {
   if (!desktop) throw new Error('请从本机桌面打开喵讲堂');
   const response = await post(action, body).catch(()=>null);
   const data = await response?.json().catch(()=>undefined);

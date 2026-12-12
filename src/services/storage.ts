@@ -2,7 +2,7 @@ import { account, engines, type Online } from './gateway';
 import { DEFAULT_DECKS } from '../data/defaultDecks';
 import type { AppSettings, Deck, MistakeItem, Question, RoundReport } from '../types';
 
-const KEYS = {
+export const KEYS = {
   DECKS: 'meowteach_decks_v1',
   DISMISSED_BUILTINS: 'meowteach_dismissed_builtins_v1',
   REPORTS: 'meowteach_reports_v1',
@@ -41,7 +41,7 @@ function safeParse<T>(raw: string | null, fallback: T): T {
 
 const REMOVED_LEGACY_DECK_IDS = new Set(['deck-mechanics', 'deck-cs', 'deck-math']);
 
-function scopedKey(baseKey: string, accountId?: string): string {
+export function scopedKey(baseKey: string, accountId?: string): string {
   const id = accountId?.trim().toLowerCase();
   return id ? `meowteach_u_${encodeURIComponent(id)}_${baseKey}` : baseKey;
 }
@@ -50,7 +50,7 @@ function isOwnerAccountId(accountId?: string): boolean {
   return !accountId || accountId.trim().toLowerCase() === 'margarinel';
 }
 
-function loadDismissedBuiltIns(accountId?: string): Set<string> {
+export function loadDismissedBuiltIns(accountId?: string): Set<string> {
   if (typeof localStorage === 'undefined') return new Set();
   const arr = safeParse<string[]>(
     localStorage.getItem(scopedKey(KEYS.DISMISSED_BUILTINS, accountId)),

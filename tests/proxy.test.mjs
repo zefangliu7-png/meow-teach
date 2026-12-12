@@ -83,6 +83,12 @@ it('supports encrypted account keys, restart, independent logins, all providers 
     expect(calls.length).toBe(6);
     await second('keys',{gemini:null});
     expect((await first('session')).configured).not.toContain('gemini');
+    await second('verify',{password:login.password});
+    const next = 'new-test-password-only';
+    await second('password',{password:login.password,next});
+    expect(await first('session')).toBeNull();
+    await first('login',{...login,password:next});
+    expect((await first('session')).configured).toContain('openai');
     await second('logout');
     expect(await second('session')).toBeNull();
   } finally {

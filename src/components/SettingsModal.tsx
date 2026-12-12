@@ -1,3 +1,4 @@
+import { AccountMove } from './AccountMove';
 import { desktop, updateSession, type KeyChanges } from '../services/gateway';
 import { EngineSwitch } from './EngineSwitch';
 import React, { useState } from 'react';
@@ -85,6 +86,7 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
         </div>
 
         <div className="p-6 space-y-6">
+          <AccountMove/>
           {/* Provider Selection */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
