@@ -187,7 +187,7 @@ export interface RoundReport {
   weakQuestionIds: string[];
 }
 
-export type AIProvider = 'local' | 'gemini' | 'deepseek' | 'openai';
+export type AIProvider = 'local' | 'deepseek' | 'qwen' | 'siliconflow' | 'gemini' | 'openai';
 
 export interface ProviderProfile {
 
@@ -201,7 +201,7 @@ export interface AppSettings {
   configured: AIProvider[];
   model: string;
   /** Only non-sensitive model preferences are stored in the browser. */
-  profiles?: Partial<Record<'gemini' | 'deepseek' | 'openai', ProviderProfile>>;
+  profiles?: Partial<Record<Exclude<AIProvider, 'local'>, ProviderProfile>>;
   strictness: Strictness;
   speechLang: 'zh-CN' | 'en-US';
   autoSpeakFeedback: boolean;

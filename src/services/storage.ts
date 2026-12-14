@@ -1,5 +1,5 @@
 import type { Collection } from './deckMerge';
-import { account, desktop, engines, type Online } from './gateway';
+import { account, desktop, engines, validModelName, type Online } from './gateway';
 import { DEFAULT_DECKS } from '../data/defaultDecks';
 import type { AppSettings, Deck, MistakeItem, Question, RoundReport } from '../types';
 
@@ -16,6 +16,8 @@ export const KEYS = {
 export const DEFAULT_PROVIDER_PROFILES = {
   gemini: { model: 'gemini-flash-latest' },
   deepseek: { model: 'deepseek-flash' },
+  qwen: { model: 'qwen-vl-max' },
+  siliconflow: { model: 'Qwen/Qwen2.5-VL-72B-Instruct' },
   openai: { model: 'gpt-4o-mini' },
 } satisfies Record<Online,{model:string}>;
 
@@ -225,7 +227,7 @@ function preferences(saved: Partial<AppSettings>) {
   for (const {id} of engines) {
     if (id === 'local') continue;
     const model = saved.provider === id ? saved.model : saved.profiles?.[id]?.model;
-    if (model && /^[a-zA-Z0-9_.:-]{1,128}$/.test(model)) profiles[id] = {model};
+    if (model && validModelName(id,model)) profiles[id] = {model};
   }
   const {provider, strictness, speechLang, autoSpeakFeedback, speechRate, theme, questionsPerRound} =
     {...DEFAULT_SETTINGS,...saved};

@@ -1,5 +1,6 @@
 import { publish } from './sync.mjs';
-import { classifyLimit } from './limits.mjs';
+import location from '../cloud/location.json' with {type:'json'};
+import { chatEndpoints, classifyLimit, modelRoute } from './limits.mjs';
 import { createServer } from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
 import { createHash, createCipheriv, createDecipheriv, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
@@ -9,7 +10,7 @@ import { resolve, extname, sep } from 'node:path';
 
 const derive = promisify(scrypt);
 const hash = text => createHash('sha256').update(text).digest('hex');
-const providers = ['gemini','deepseek','openai'];
+const providers = ['gemini',...Object.keys(chatEndpoints)];
 const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.mjs':'text/javascript',
   '.css':'text/css', '.svg':'image/svg+xml', '.woff2':'font/woff2', '.woff':'font/woff',
   '.ttf':'font/ttf', '.webmanifest':'application/manifest+json', '.png':'image/png' };
@@ -34,7 +35,30 @@ function unwrap(key, owner, provider, bytes) {
   return Buffer.concat([cipher.update(bytes.subarray(28)),cipher.final()]).toString();
 }
 
-export function createApp({ database, master, dist, enroll, publisher = publish, upstream = fetch }) {
+// The enrollment secret can only go to the endpoint trusted by the Mac process.
+// The renderer's endpoint is used solely to detect mismatched deployments.
+async function publishDesktop(name,data,secret,rotate) {
+  const configured = process.env.MEOW_PUBLIC_SYNC_ENDPOINT?.trim().replace(/\/+$/,'');
+  const url = new URL(configured || location.endpoint);
+  if (url.username || url.password || url.search || url.hash ||
+      !(url.protocol === 'https:' || (url.protocol === 'http:' && url.hostname === 'localhost'))) return 400;
+  const endpoint = url.href.replace(/\/+$/,'');
+  if ((data.endpoint ?? location.endpoint) !== endpoint) return 400;
+  if (endpoint === location.endpoint) return publish(name,data,secret,rotate);
+  if (!secret || !/^[0-9a-f]{64}$/.test(data.proof) || typeof data.blob !== 'string') return 400;
+  const response = await fetch(endpoint+(rotate ? '/rotate' : '/enroll'),{
+    method:'POST',redirect:'error',signal:AbortSignal.timeout(9000),
+    headers:{
+      'X-Owner':hash('meowteach:v1:'+name.trim().toLowerCase()), 'X-Enroll':secret,
+      Authorization:'Bearer '+data.proof, 'Content-Type':'application/octet-stream',
+      'X-Revision':String(data.revision ?? 0), ...(rotate ? {'X-New-Proof':data.nextProof} : {}),
+    },
+    body:Buffer.from(data.blob,'base64'),
+  });
+  return response.status;
+}
+
+export function createApp({ database, master, dist, enroll, publisher = publishDesktop, upstream = fetch }) {
   const db = new DatabaseSync(database);
   db.exec(`
     PRAGMA foreign_keys = ON;
@@ -182,11 +206,10 @@ export function createApp({ database, master, dist, enroll, publisher = publish,
         } catch (error) { db.exec('ROLLBACK'); throw error; }
         return send(200,status(user));
       }
-      const route = path.match(/^\/api\/ai\/(gemini|deepseek|openai)\/(models|[a-zA-Z0-9_.-]{1,128}:generateContent|chat)$/);
+      const route = path.startsWith('/api/ai/') && modelRoute(path.slice(8));
       check(route,404);
-      const [,provider,op] = route;
+      const {provider,op} = route;
       const gemini = provider === 'gemini';
-      check(gemini ? op !== 'chat' : op === 'chat');
       const bucket = user.id+':'+provider;
       const cooldown = cooldowns.get(bucket);
       if (cooldown) {
@@ -202,7 +225,7 @@ export function createApp({ database, master, dist, enroll, publisher = publish,
       check(row,409,'请在设置中为当前账号保存密钥');
       const secret = unwrap(master,user.id,provider,row.secret);
       const url = gemini ? 'https://generativelanguage.googleapis.com/v1beta/models'+(op === 'models' ? '' : '/'+op)
-        : provider === 'deepseek' ? 'https://api.deepseek.com/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions';
+        : chatEndpoints[provider];
       const headers = gemini ? {'x-goog-api-key':secret} : {Authorization:'Bearer '+secret};
       const payload = gemini ? {contents:body.contents,generationConfig:body.generationConfig}
         : {model:body.model,messages:body.messages,temperature:body.temperature};
@@ -222,7 +245,7 @@ export function createApp({ database, master, dist, enroll, publisher = publish,
       check(result.ok,result.status,[401,403].includes(result.status) ? '供应商拒绝访问，请检查密钥和模型权限' : '模型服务请求失败，请检查模型、额度或稍后重试');
       const data = await result.json();
       const output = op === 'models' ? {models:data.models} : gemini ? {candidates:data.candidates} : {choices:data.choices};
-      check(!JSON.stringify(output).includes(secret),502);
+      check(!JSON.stringify(output).includes(JSON.stringify(secret).slice(1,-1)),502);
       send(200,output);
     } catch (e) {
       if (e instanceof RequestError && e.retryAfter) {

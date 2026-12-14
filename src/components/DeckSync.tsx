@@ -91,7 +91,7 @@ export function DeckSync({name,decks,setDecks,visible}:Props) {
       <div className="flex items-center gap-2 min-w-0 flex-1" role="status">
         {state==='done' ? null : state==='error' ? <CloudOff className="shrink-0" size={18}/> : <Cloud size={18}/>}
         {busy ? '正在同步题库…' : state==='done' ? null : state==='error' ? message :
-          desktop ? '将题库带到其他设备' : '本机题库 · 如已开启云同步，请重新登录'}
+          desktop ? '将题库带到其他设备' : '本机账号 · 已支持直连国内模型；需要跨设备同步题库时可启用云同步'}
       </div>
       {enabled ? <button disabled={busy} className="pick" onClick={reload}>
         <RefreshCw size={14} className={busy?'animate-spin':''}/>立即同步
@@ -105,7 +105,7 @@ export function DeckSync({name,decks,setDecks,visible}:Props) {
         <input className="min-w-0 flex-1 border rounded-xl px-3 py-2" type="password" autoComplete="current-password" aria-label={currentLabel}
           placeholder={currentLabel} required value={password} onChange={e=>setPassword(e.target.value)}/>
         {!desktop && <label className="w-full text-xs leading-5">
-          云同步密码（如原离线密码不足 12 位，请在此设置 12 至 128 位新密码）
+          云同步密码（如原本机密码不足 12 位，请在此设置 12 至 128 位新密码）
           <input className="block w-full border rounded-xl px-3 py-2 my-1 text-sm" type="password" autoComplete="new-password"
             placeholder="选填，留空沿用当前密码" value={cloudPassword} onChange={e=>setCloudPassword(e.target.value)}/>
           设置新密码后，本机和其他设备都请使用新密码登录。

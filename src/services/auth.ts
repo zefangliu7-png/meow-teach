@@ -227,32 +227,28 @@ export async function loginAccount(
 
   const normalized = username.toLowerCase();
   const found = loadAccounts().find((a) => a.username.toLowerCase() === normalized);
-  const missing = '未找到该账号或密码有误。如尚未注册，请切换到「创建账号」注册云同步账号。';
-  // Protect an existing offline collection before connect merges it with cloud data.
+  const missing = '未找到该账号或密码有误。本机账号请用原浏览器登录，新用户可选择「创建账号」。';
   const offlineProfile = found && !found.cloud ? found : undefined;
-  if (offlineProfile && await profileHash(offlineProfile,password) !== offlineProfile.passwordHash) {
-    return {ok:false,error:'本浏览器已有同名离线账号，请使用该账号密码登录，或换一个浏览器登录云端。'};
+  if (offlineProfile) {
+    if (await profileHash(offlineProfile,password) !== offlineProfile.passwordHash) {
+      return {ok:false,error:'本浏览器已有同名本机账号，请使用该账号密码登录，或换一个浏览器登录云端。'};
+    }
+    setCurrentUsername(offlineProfile.username, remember30Days);
+    return { ok: true, username: offlineProfile.username };
   }
   if (password.length >= 12 && password.length <= 128) {
     const name = found?.username ?? username;
     try {
       await connect(name,password,remember30Days);
     } catch (err) {
-      if (!offlineProfile) {
-        if (!found && err instanceof CloudAuthError) return {ok:false,error:missing};
-        return {ok:false,error:err instanceof Error ? err.message : '云端登录失败，请稍后再试'};
-      }
-      setCurrentUsername(name,remember30Days);
-      return {ok:true,username:name};
+      if (!found && err instanceof CloudAuthError) return {ok:false,error:missing};
+      return {ok:false,error:err instanceof Error ? err.message : '云端登录失败，请稍后再试'};
     }
     await saveCloudProfile(name,password);
     setCurrentUsername(name,remember30Days);
     return {ok:true,username:name};
   }
-  if (!offlineProfile) return {ok:false,error:missing};
-
-  setCurrentUsername(offlineProfile.username, remember30Days);
-  return { ok: true, username: offlineProfile.username };
+  return {ok:false,error:missing};
 }
 
 export async function logoutAccount() {

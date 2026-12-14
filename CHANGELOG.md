@@ -7,6 +7,26 @@
 
 ---
 
+## [v1.5.0] - 2026-12-14
+
+### 新增
+- **中国大陆免 VPN 直连模型与视觉拍照批改**（`src/services/gateway.ts`、`src/services/webModels.ts`、`src/services/evaluator.ts`、`src/components/SettingsModal.tsx`、`server/proxy.mjs`、`cloud/models.mjs`）新增 **通义千问（阿里云百炼 `qwen`）** 与 **硅基流动（`siliconflow`）** 官方白名单支持，与 **DeepSeek** 一并支持网页端中国大陆浏览器直连（经实时 CORS 核验），不经过被阻断的 `workers.dev` 域名。通义千问（`qwen-vl-max` / `qwen-vl-plus`）与硅基流动（`Qwen/Qwen2.5-VL-72B-Instruct`）全面支持手写解答过程拍照批改、说服力评判与图片识题。
+- **本机独立加密密钥库**（`src/services/webModels.ts`）解除本机账号无法配置在线模型的限制：未开启云同步的本机账号自动生成每账号独立的非导出 AES-GCM 256 位随机密钥存于 IndexedDB，加密保存模型 API Key 且支持后续升级云同步无缝保留。
+- **独立国内 Node.js 同步后端与部署文档**（`cloud/node-sync.mjs`、`cloud/DEPLOY_CN.md`、`cloud/worker.mjs`、`src/services/deckSync.ts`）解耦同步端点（支持 `MEOW_PUBLIC_SYNC_ENDPOINT` 配置自定义域名或国内节点），Worker 支持 `ALLOWED_ORIGINS` 扩展自定义前端域，并提供零依赖 Node.js + SQLite 同协议同步服务端，方便未来接入自有域名或国内服务器实现全网直连云同步。
+
+### 修复
+- **本机长密码登录免卡死**（`src/services/auth.ts`）修复本机非云端账号使用 12 位及以上密码登录时仍尝试访问云端并超时等待的问题，现直接完成本机秒登录。
+- **Chrome 大陆语音识别容错引导**（`src/services/speech.ts`）当 Chrome 内置语音因 Google 服务受限触发 `network` 错误时，给出明确引导（改用 Safari / Edge、系统键盘听写或拍照上传解答过程）。
+
+### 优化
+- **大陆无 VPN 注册/登录体验**（`src/components/AuthScreen.tsx`、`src/components/DeckSync.tsx`、`src/index.css`）网页版注册默认推荐「本机直连账号（大陆免 VPN）」，4 位密码即可秒注册并直连国内模型，同时保留「云同步账号」选项与 9 秒快速超时提示；优化顶栏与设置页六引擎切换布局，新增通义千问与硅基流动一键视觉/文本模型预设，模型名校验支持 `Qwen/Qwen2.5-VL-72B-Instruct` 斜杠格式并继续防路径穿越。
+
+### 测试
+- 全量 **15 个测试套件 / 178 项测试**全部通过，`tsc -b` 与 `oxlint` 零错误。
+- 实测核验 DeepSeek、阿里云百炼 DashScope、硅基流动官方接口浏览器 CORS 响应，更新部署 Cloudflare Worker，并完成生产构建。
+
+---
+
 ## [v1.4.0] - 2026-12-14
 
 ### 新增

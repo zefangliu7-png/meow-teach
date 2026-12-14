@@ -1,3 +1,19 @@
+export const chatEndpoints = Object.freeze({
+  deepseek:'https://api.deepseek.com/v1/chat/completions',
+  qwen:'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
+  siliconflow:'https://api.siliconflow.cn/v1/chat/completions',
+  openai:'https://api.openai.com/v1/chat/completions',
+});
+
+// Paths are relative to /ai/. Never use an unvalidated segment as a fetch URL.
+export function modelRoute(path) {
+  const match = /^([a-z]+)\/(chat|models|[a-zA-Z0-9_.-]{1,128}:generateContent)$/.exec(path);
+  if (!match || path.includes('..')) return null;
+  const [,provider,op] = match;
+  if (provider === 'gemini' ? op === 'chat' : op !== 'chat' || !Object.hasOwn(chatEndpoints,provider)) return null;
+  return {provider,op};
+}
+
 // Only forward known categories. Provider responses may contain private details.
 const billing = new Map([
   ['credit_balance_exhausted', 'API 余额已用完，请查看 API 账单并补充余额。'],
@@ -19,7 +35,7 @@ export async function classifyLimit(result, provider) {
   const payload = await result.json().catch(() => null);
   const code = payload?.error?.code;
   const type = payload?.error?.type;
-  const name = {openai:'OpenAI',deepseek:'DeepSeek',gemini:'Gemini'}[provider];
+  const name = {openai:'OpenAI',deepseek:'DeepSeek',qwen:'通义千问',siliconflow:'硅基流动',gemini:'Gemini'}[provider];
   const reason = billing.get(code) ?? billing.get(type);
   if (provider === 'openai' && reason) {
     return {kind:'billing', message:'OpenAI（429）'+reason+' ChatGPT 订阅不含 API 额度。'};

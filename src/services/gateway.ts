@@ -2,10 +2,18 @@ import type { AIProvider } from '../types';
 
 export const desktop = location.origin === 'http://localhost:5173' && import.meta.env.PROD;
 export const providerNames = {
-  gemini: 'Gemini', deepseek: 'DeepSeek', openai: 'OpenAI 兼容', local: '离线',
+  deepseek: 'DeepSeek', qwen: '通义千问', siliconflow: '硅基流动',
+  gemini: 'Gemini', openai: 'OpenAI', local: '离线',
 } satisfies Record<AIProvider, string>;
 export const engines = (Object.keys(providerNames) as AIProvider[]).map(id => ({id,label:providerNames[id]}));
 export type Online = Exclude<AIProvider,'local'>;
+export const directCnProviders = new Set<Online>(['deepseek', 'qwen', 'siliconflow']);
+
+export function validModelName(provider: Online, model: string): boolean {
+  if (typeof model !== 'string' || !model.length || model.length > 128 || model.includes('..')) return false;
+  if (provider === 'gemini') return /^[a-zA-Z0-9_.-]{1,128}$/.test(model);
+  return /^[a-zA-Z0-9_.:-]+(?:\/[a-zA-Z0-9_.:-]+){0,2}$/.test(model);
+}
 export type KeyChanges = Partial<Record<Online,string|null>>;
 type Session = { username:string; id:string; configured:Online[]; synced:boolean };
 let session: Session | null = null;

@@ -1,6 +1,13 @@
 import { forwardModel } from './models.mjs';
 // The worker stores one opaque, compressed-and-encrypted snapshot per account.
 const allowed = new Set(['http://localhost:5173','https://zefangliu7-png.github.io']);
+function allowsOrigin(origin, extra = '') {
+  if (allowed.has(origin)) return true;
+  if (!origin || !origin.startsWith('https://') || !extra.split(',').some(value=>value.trim() === origin)) return false;
+  try {
+    return !origin.includes('*') && new URL(origin).origin === origin;
+  } catch { return false; }
+}
 const hex = /^[0-9a-f]{64}$/;
 async function digest(input) {
   const bytes = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(input));
@@ -22,7 +29,7 @@ export default {
       return new Response(body,{status,headers});
     }
     if (!admin) {
-      if ((!model && !['/decks','/register','/rotate'].includes(path)) || !allowed.has(origin)) return reply(403);
+      if ((!model && !['/decks','/register','/rotate'].includes(path)) || !allowsOrigin(origin,env.ALLOWED_ORIGINS)) return reply(403);
       headers.set('Access-Control-Allow-Origin',origin);
       headers.set('Access-Control-Allow-Methods',path === '/decks' ? 'POST, GET, OPTIONS' : 'POST, OPTIONS');
       headers.set('Access-Control-Allow-Headers','Authorization, X-Owner, X-Revision, Content-Type'+(path === '/rotate' ? ', X-New-Proof' : ''));

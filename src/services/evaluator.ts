@@ -1,4 +1,5 @@
-import { post, ModelLimit } from './gateway';
+import { post, ModelLimit, providerNames } from './gateway';
+import { DEFAULT_PROVIDER_PROFILES } from './storage';
 import { MAX_SOLUTION_PHOTOS } from './imageUpload';
 import { persuasionVerdictFor } from './synthesis';
 import type {
@@ -453,21 +454,24 @@ export async function fetchAvailableGeminiModels(): Promise<string[]> {
   return models;
 }
 
+type ModelImage = Pick<SolutionPhoto, 'mimeType' | 'dataUrl'>;
+
 async function callGeminiOnce(
   model: string,
   prompt: string,
-  photos: SolutionPhoto[]
+  photos: ModelImage[],
+  temperature: number
 ): Promise<{ ok: true; text: string } | { ok: false; status: number; errText: string }> {
   const parts = [
     { text: prompt },
     ...photos.map(({ mimeType, dataUrl }) => ({
-      inlineData: { mimeType, data: dataUrl.slice(dataUrl.indexOf(',') + 1) },
+      inlineData: { mimeType: mimeType || 'image/jpeg', data: dataUrl.slice(dataUrl.indexOf(',') + 1) },
     })),
   ];
   const res = await post('ai/gemini/' + encodeURIComponent(model) + ':generateContent', {
       contents: [{ role: 'user', parts }],
       generationConfig: {
-        temperature: 0.4,
+        temperature,
         responseMimeType: 'application/json',
       },
   });
@@ -489,12 +493,12 @@ function sleep(ms: number): Promise<void> {
 }
 
 function isTransientStatus(status: number): boolean {
-  return status === 500 || status === 502 || status === 503 || status === 504;
+  return status >= 500 && status < 600;
 }
 
 function formatFriendlyApiError(providerLabel: string, status: number, errText: string): string {
   if (status === 503) {
-    return `${providerLabel} 当前请求量过大暂时繁忙（503），已自动重试并尝试切换备用模型仍未成功，请稍后再试或在设置中切换其他模型`;
+    return `${providerLabel} 服务繁忙（503），请稍后再试或在设置中切换其他模型。`;
   }
   if (status === 401 || status === 403) {
     return `${providerLabel} API Key 无效或无权限（${status}），请在右上角设置中检查 API Key`;
@@ -517,16 +521,17 @@ async function callLLM(
   prompt: string,
   settings: AppSettings,
   systemPrompt = '你是一个严谨且温柔的费曼学习法 AI 听众，始终严格按要求输出合法 JSON。',
-  photos: SolutionPhoto[] = []
+  photos: ModelImage[] = [],
+  temperature = 0.4
 ): Promise<string> {
-  if (!settings.configured.includes(settings.provider)) {
+  if (settings.provider === 'local' || !settings.configured.includes(settings.provider)) {
     throw new Error('未配置 API Key');
   }
 
   if (settings.provider === 'gemini') {
     const preferredModel = (settings.model || 'gemini-flash-latest').trim();
     const combinedPrompt = systemPrompt ? `${systemPrompt}\n\n${prompt}` : prompt;
-    const request = (model: string) => callGeminiOnce(model, combinedPrompt, photos);
+    const request = (model: string) => callGeminiOnce(model, combinedPrompt, photos, temperature);
     let lastResult = await request(preferredModel);
     if (lastResult.ok) return lastResult.text;
 
@@ -575,8 +580,8 @@ async function callLLM(
     throw new Error(formatFriendlyApiError('Gemini API', lastResult.status, lastResult.errText));
   }
 
-  const isDeepSeek = settings.provider === 'deepseek';
-  const defaultModel = isDeepSeek ? 'deepseek-flash' : 'gpt-4o-mini';
+  const label = providerNames[settings.provider];
+  const defaultModel = DEFAULT_PROVIDER_PROFILES[settings.provider].model;
   const modelName = (settings.model || defaultModel).trim();
   const isReasoner = modelName.includes('reasoner');
   const content = photos.length === 0 ? prompt : [
@@ -587,12 +592,12 @@ async function callLLM(
   const payload: Record<string, unknown> = {
     model: modelName,
     messages: [
-      { role: 'system', content: systemPrompt },
+      ...(systemPrompt ? [{ role: 'system', content: systemPrompt }] : []),
       { role: 'user', content },
     ],
   };
   if (!isReasoner) {
-    payload.temperature = 0.4;
+    payload.temperature = temperature;
   }
 
   const doOpenAIRequest = () => post('ai/' + settings.provider + '/chat',payload);
@@ -604,20 +609,25 @@ async function callLLM(
   }
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(formatFriendlyApiError(isDeepSeek ? 'DeepSeek API' : 'OpenAI API', res.status, errText));
+    const hint = photos.length && (settings.provider === 'qwen' || settings.provider === 'siliconflow')
+      && (res.status === 400 || res.status === 422)
+      ? ' 当前所选模型可能不支持识图，建议在设置中切换为 qwen-vl-max 或 Qwen/Qwen2.5-VL-72B-Instruct。' : '';
+    throw new Error(formatFriendlyApiError(label + ' API', res.status, errText) + hint);
   }
   const data = (await res.json()) as {
     choices?: Array<{ message?: { content?: string } }>;
   };
   const text = data.choices?.[0]?.message?.content;
-  if (!text) throw new Error(`${isDeepSeek ? 'DeepSeek' : 'OpenAI'} API 返回内容为空`);
+  if (!text) throw new Error(`${label} API 返回内容为空`);
   return text;
 }
 
-export function supportsSolutionPhotos(settings: AppSettings): boolean {
-  return (settings.provider === 'gemini' || settings.provider === 'openai')
-    && settings.configured.includes(settings.provider);
+export const visionProviders = ['qwen','siliconflow','gemini','openai'] as const;
+export function supportsVision(settings: AppSettings): boolean {
+  return visionProviders.some(id => id === settings.provider && settings.configured.includes(id));
 }
+export const supportsSolutionPhotos = supportsVision;
+const visionHint = '请先在设置中配置并选择通义千问、硅基流动、Gemini 或 OpenAI 的视觉模型。';
 
 function parseScore(value: unknown): number | undefined {
   const n = typeof value === 'string' && value.trim() ? Number(value) : value;
@@ -634,7 +644,7 @@ export async function evaluateExplanation(
   photos: SolutionPhoto[] = []
 ): Promise<{ feedback: FeedbackResult; warning?: string }> {
   if (photos.length && !supportsSolutionPhotos(settings)) {
-    throw new Error('拍照上传解答过程需要支持视觉的 Gemini 或 OpenAI 模型，请先切换到 Gemini / OpenAI 并在设置中配置密钥。');
+    throw new Error('拍照上传解答过程需要识图能力。' + visionHint);
   }
   if (settings.provider === 'local' || !settings.configured.includes(settings.provider)) {
     return {
@@ -937,7 +947,7 @@ export async function generateComprehensiveProblem(
   settings: AppSettings
 ): Promise<Question> {
   if (settings.provider === 'local' || !settings.configured.includes(settings.provider)) {
-    throw new Error('请先在右上角「设置」中配置 Google Gemini 或 OpenAI 兼容 API Key，再使用 AI 现出大题功能！');
+    throw new Error('请先在右上角「设置」中配置在线模型密钥，再使用 AI 现出大题功能。');
   }
 
   const chapters =
@@ -1079,7 +1089,7 @@ export async function generateDetailedSolution(
   deck?: Pick<Deck, 'title' | 'category'> | null
 ): Promise<SolutionStep[]> {
   if (settings.provider === 'local' || !settings.configured.includes(settings.provider)) {
-    throw new Error('请先在右上角「设置」中配置 DeepSeek / Gemini 或 OpenAI 兼容 API Key，再使用 AI 生成分步详解。');
+    throw new Error('请先在右上角「设置」中配置在线模型密钥，再使用 AI 生成分步详解。');
   }
 
   const subject = getSubjectProfileForDeck(deck, question);
@@ -1160,12 +1170,7 @@ ${
   });
 }
 
-/**
- * Generates structured Feynman teach-back questions directly from uploaded images
- * (photos of textbook pages, handwritten notes, PPT slides, or WeChat screenshots)
- * using Gemini Vision or OpenAI Vision. Automatically reuses the user's saved Gemini
- * key even if DeepSeek is currently selected as the primary text provider!
- */
+/** Only upload images to the explicitly selected vision provider. */
 export async function generateQuestionsFromImages(
   images: Array<{ dataUrl: string; mimeType: string; name: string }>,
   extraNotes: string,
@@ -1177,17 +1182,7 @@ export async function generateQuestionsFromImages(
   }
 
   if (settings.provider === 'local') throw new Error('离线模式不会上传图片，请先切换在线引擎。');
-  const geminiReady = settings.provider === 'gemini' && settings.configured.includes('gemini');
-  const geminiModel =
-    settings.provider === 'gemini'
-      ? settings.model || 'gemini-flash-latest'
-      : settings.profiles?.gemini?.model || 'gemini-flash-latest';
-
-  const openaiReady = settings.provider === 'openai' && settings.configured.includes('openai');
-  const openaiModel =
-    settings.provider === 'openai'
-      ? settings.model || 'gpt-4o-mini'
-      : settings.profiles?.openai?.model || 'gpt-4o-mini';
+  if (!supportsVision(settings)) throw new Error(visionHint);
 
   const promptText = `你是一位擅长把课本照片、PPT 截图和手写笔记转化为高质量“费曼讲题任务”的大学金牌导师。
 请仔细识别图片中的题目、公式、图表或知识点${extraNotes.trim() ? `（用户补充说明：${extraNotes.trim()}）` : ''}，生成 ${count} 道适合学习者口述讲解的题目。
@@ -1219,49 +1214,7 @@ export async function generateQuestionsFromImages(
   ]
 }`;
 
-  let rawText = '';
-
-  if (geminiReady) {
-    const parts: Array<Record<string, unknown>> = [{ text: promptText }];
-    for (const img of images.slice(0, 6)) {
-      const base64 = img.dataUrl.includes(',') ? img.dataUrl.split(',')[1] : img.dataUrl;
-      parts.push({
-        inlineData: {
-          mimeType: img.mimeType || 'image/jpeg',
-          data: base64,
-        },
-      });
-    }
-    const res = await post('ai/gemini/' + encodeURIComponent(geminiModel) + ':generateContent', {
-      contents: [{ role: 'user', parts }],
-      generationConfig: { temperature: 0.35, responseMimeType: 'application/json' },
-    });
-    if (!res.ok) {
-      throw new Error(formatFriendlyApiError('Gemini Vision', res.status, await res.text()));
-    }
-    const data = (await res.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-    };
-    rawText = data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
-  } else if (openaiReady) {
-    const content: Array<Record<string, unknown>> = [{ type: 'text', text: promptText }];
-    for (const img of images.slice(0, 6)) {
-      content.push({ type: 'image_url', image_url: { url: img.dataUrl } });
-    }
-    const res = await post('ai/openai/chat',{
-      model: openaiModel, temperature: 0.35, messages: [{ role: 'user', content }],
-    });
-    if (!res.ok) {
-      throw new Error(formatFriendlyApiError('Vision API', res.status, await res.text()));
-    }
-    const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
-    rawText = data.choices?.[0]?.message?.content ?? '';
-  } else {
-    throw new Error(
-      '请先切换到支持图片的 Gemini 或 OpenAI 模型，再上传图片。'
-    );
-  }
-
+  const rawText = await callLLM(promptText, settings, '', images.slice(0, 6), 0.35);
   const parsed = extractJsonObject(rawText);
   const list = Array.isArray(parsed.questions) ? parsed.questions : [];
   if (list.length === 0) {

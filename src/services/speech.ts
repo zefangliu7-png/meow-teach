@@ -120,7 +120,7 @@ export class VoiceInputController {
         return;
       }
       if (code === 'network') {
-        this.callbacks.onError('语音识别服务需要网络连接，请检查网络或先改用键盘输入。');
+        this.callbacks.onError('语音识别服务连接失败（Chrome 内置语音需访问境外服务）。中国大陆直连建议改用 Safari / Edge、系统输入法语音听写，或直接拍照上传解答过程。');
       } else if (code !== 'aborted') {
         this.callbacks.onError(`语音识别遇到小问题（${code}），可以重新点击麦克风或直接打字补充。`);
       }

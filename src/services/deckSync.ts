@@ -1,14 +1,28 @@
-import { endpoint } from '../../cloud/location.json';
+import { endpoint as defaultEndpoint } from '../../cloud/location.json';
 import { account, desktop, updateSession } from './gateway';
 import { readCollection, writeCollection, scopedKey, KEYS } from './storage';
 import { mergeDecks, type Collection } from './deckMerge';
 import { readField, validQuestion } from './transfer';
 
+function configuredEndpoint() {
+  const value = (import.meta.env?.MEOW_PUBLIC_SYNC_ENDPOINT as string | undefined)?.trim().replace(/\/+$/, '');
+  if (!value || !/^https?:\/\/[^/]/i.test(value) || /[\s\\?#]/.test(value)) return defaultEndpoint;
+  try {
+    const url = new URL(value);
+    if (url.username || url.password) return defaultEndpoint;
+    if (url.protocol === 'https:' || (url.protocol === 'http:' && url.hostname === 'localhost')) {
+      return url.href.replace(/\/+$/, '');
+    }
+  } catch { /* Invalid build configuration, keep the bundled endpoint. */ }
+  return defaultEndpoint;
+}
+export const syncEndpoint = configuredEndpoint();
 const encoder = new TextEncoder();
 const maxBytes = 1900000;
 const invalid = '无法验证云端账号。请检查账号和密码，或先在首页启用题库同步。';
 export class CloudAuthError extends Error {}
-const offline = '云端暂时无法连接，本机更改已保留，联网后会重试。';
+const networkHint = '中国大陆免 VPN 可创建本机直连账号，使用国内模型。云同步需能访问同步节点，或由部署者配置自定义域名。';
+const offline = '云端暂时无法连接，本机更改已保留，联网后会重试。' + networkHint;
 type Access = {owner:string; encryption:CryptoKey; authentication:CryptoKey};
 type Snapshot = { revision:number; value:Collection };
 const memory = new Map<string,Access>();
@@ -75,15 +89,15 @@ export async function unseal(data:ArrayBuffer, key:Access):Promise<Collection> {
   return value;
 }
 async function send(path:'/decks'|'/register'|'/rotate',key:Access,headers:Record<string,string>,blob?:Blob) {
-  return fetch(endpoint+path,{
+  return fetch(syncEndpoint+path,{
     method:blob?'POST':'GET',credentials:'omit',redirect:'error',cache:'no-store',
     headers:{'X-Owner':key.owner,'Authorization':'Bearer '+await proof(key),...headers},
-    body:blob,signal:AbortSignal.timeout(18000),
+    body:blob,signal:AbortSignal.timeout(9000),
   }).catch(()=>null);
 }
 async function request(key:Access, revision:number, blob?:Blob) {
   const response = await send('/decks',key,{'X-Revision':String(revision)},blob);
-  if (!response) throw new Error(revision ? offline : '无法连接云端，请检查网络后重试。');
+  if (!response) throw new Error(revision ? offline : '无法连接云端，请检查网络后重试。' + networkHint);
   if (response.status === 401) throw new CloudAuthError(invalid);
   if (!response.ok && response.status !== 409) throw new Error(offline);
   return response;
@@ -107,7 +121,7 @@ export async function registerCloudSync(name:string,password:string,remember=tru
   const value = readCollection(name);
   const response = await send('/register',key,{},await seal(value,key));
   if (response?.status === 409) throw new Error('该账号已被注册，请直接登录或更换用户名。');
-  if (response?.status !== 204) throw new Error('无法连接云端完成注册，请检查网络后重试。');
+  if (response?.status !== 204) throw new Error('无法连接云端完成注册，请检查网络后重试。' + networkHint);
   latest.set(id(name),{revision:Number(response.headers.get('X-Revision')) || 1,value});
   await keep(name,key,remember);
 }
@@ -131,7 +145,7 @@ export async function enableSync(name:string,password:string,newCloudPassword?:s
   const key = await deriveAccess(name,password);
   if (!account()?.synced) {
     const value = readCollection(name);
-    await updateSession('enroll',{password,sync:{proof:await proof(key),blob:await packageForMac(key,value)}});
+    await updateSession('enroll',{password,sync:{endpoint:syncEndpoint,proof:await proof(key),blob:await packageForMac(key,value)}});
     latest.delete(id(name));
   } else latest.set(id(name),await download(key));
   await keep(name,key);
@@ -201,7 +215,7 @@ export async function changePassword(password:string,next:string) {
   const replacement = await deriveAccess(name,next);
   const nextProof = await proof(replacement);
   if (desktop) {
-    const sync = {proof:await proof(old),nextProof,revision:remote.revision,
+    const sync = {endpoint:syncEndpoint,proof:await proof(old),nextProof,revision:remote.revision,
       blob:await packageForMac(replacement,remote.value)};
     await updateSession('password',{password,next,sync});
   } else {
@@ -222,6 +236,6 @@ export async function changePassword(password:string,next:string) {
 
 export async function modelAccess(name:string) {
   const key = memory.get(id(name)) ?? await deviceKeys(name);
-  if (!key) throw new Error('请先在首页启用题库同步，或用已开启同步的账号重新登录，再设置在线模型。');
+  if (!key) throw new CloudAuthError('请先在首页启用题库同步，或用已开启同步的账号重新登录，再使用 Gemini / OpenAI。');
   return {owner:key.owner, encryption:key.encryption, token:await proof(key)};
 }

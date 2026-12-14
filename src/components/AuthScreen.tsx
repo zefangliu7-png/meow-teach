@@ -20,7 +20,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const [moving,setMoving] = useState(false);
   const [file,setFile] = useState<File | null>(null);
   const [mode, setMode] = useState<'login' | 'register'>('login');
-  const [offlineOnly, setOfflineOnly] = useState(false);
+  const [offlineOnly, setOfflineOnly] = useState(true);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -100,10 +100,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               {moving ? '在原设备的设置里导出加密文件，传到本机后选择文件。请输入导出时的账号和密码，文件只在本浏览器解密。' : desktop
                 ? '首次同步请登录后，在首页启用加密题库同步。'
                 : mode === 'login'
-                  ? '云同步账号可在任意设备登录，复盘和错题保留在本机。离线账号请在原浏览器登录。'
-                  : offlineOnly
-                    ? '离线账号仅保存在此浏览器，密码至少 4 位。登录后可在首页启用题库同步。'
-                    : '在任意设备注册即可同步题库并配置在线模型。请设置 12 至 128 位密码。'}
+                  ? '本机直连账号请用原浏览器登录。云同步账号可跨设备登录，复盘和错题保留在本机。'
+                  : '两种账号都能直连国内模型，密钥仅加密保存在当前浏览器。'}
             </p>
           </div>
 
@@ -144,6 +142,23 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           }}>{moving ? '返回账号登录' : '从备份文件恢复'}</button>}
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            {!desktop && mode === 'register' && (
+              <fieldset disabled={isSubmitting} className="space-y-2">
+                <legend className="sr-only">账号类型</legend>
+                {[
+                  {local:true,title:'本机直连账号（推荐 · 大陆免 VPN）',
+                    detail:'密码至少 4 位，注册和登录无需联网。可直连 DeepSeek、通义千问和硅基流动，后两者的视觉模型支持拍照批改。可用 .meow 备份换机，或随时在首页升级云同步。'},
+                  {local:false,title:'云同步账号（跨设备自动同步）',
+                    detail:'密码 12 至 128 位，题库在本机加密后同步。默认云端节点需能访问外网，也可由部署者配置自定义域名。'},
+                ].map(({local,title,detail})=>(
+                  <label key={title} className={`flex gap-2 p-3 rounded-xl border cursor-pointer text-xs leading-5 ${offlineOnly === local ? 'border-[var(--accent)] bg-[var(--mist)]' : 'border-[var(--line)]'}`}>
+                    <input type="radio" name="accountType" className="shrink-0 mt-1 self-start"
+                      checked={offlineOnly === local} onChange={()=>{setOfflineOnly(local);setErrorMsg(null);}}/>
+                    <span><strong className="block">{title}</strong>{detail}</span>
+                  </label>
+                ))}
+              </fieldset>
+            )}
             {moving && <label className="block text-sm">
               选择换机文件（.meow）
               <input type="file" required className="block w-full text-xs my-2 file:rounded-lg file:bg-teal-100 file:px-3 file:py-2 file:mr-2 file:text-teal-900"
@@ -188,7 +203,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={moving ? '导出时的登录密码' : mode === 'login' ? '输入账号密码'
                     : desktop ? '输入新设的桌面密码（至少 12 位）'
-                    : offlineOnly ? '离线密码（至少 4 位）' : '云同步密码（12 至 128 位）'}
+                    : offlineOnly ? '本机密码（至少 4 位）' : '云同步密码（12 至 128 位）'}
                   required
                   className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-500"
                 />
@@ -223,13 +238,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               </div>
             )}
 
-            {!desktop && mode === 'register' && (
-              <label className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 cursor-pointer">
-                <input type="checkbox" className="w-4 h-4 shrink-0" checked={offlineOnly} disabled={isSubmitting}
-                  onChange={e=>{setOfflineOnly(e.target.checked); setErrorMsg(null);}}/>
-                仅创建本机离线账号（不同步题库、不配置在线模型）
-              </label>
-            )}
             <label className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400 select-none cursor-pointer pt-0.5">
               <input
                 type="checkbox"

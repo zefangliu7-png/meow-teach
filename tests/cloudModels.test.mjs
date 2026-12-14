@@ -2,6 +2,8 @@
 import { expect, it, vi, afterEach } from 'vitest';
 import { createHash } from 'node:crypto';
 import worker from '../cloud/worker.mjs';
+import { createSyncServer } from '../cloud/node-sync.mjs';
+import { Readable } from 'node:stream';
 
 afterEach(()=>vi.unstubAllGlobals());
 const origin = 'https://zefangliu7-png.github.io';
@@ -16,6 +18,18 @@ function syncRequest(path,env,headers={},size=28,method='POST') {
     body:method==='POST' ? new Uint8Array(size) : undefined,
   }),env);
 }
+
+it('only extends the default CORS allowlist with exact HTTPS origins',async()=>{
+  const env = {ALLOWED_ORIGINS:'https://first.test, https://cn.test:8443 ,http://plain.test,*,https://bad.test/path'};
+  for (const Origin of [origin,'https://first.test','https://cn.test:8443','http://localhost:5173']) {
+    const response = await syncRequest('/decks',env,{Origin},0,'OPTIONS');
+    expect(response.status).toBe(204);
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBe(Origin);
+  }
+  for (const Origin of ['https://cn.test','https://first.test.example','http://plain.test','null','*','https://bad.test/path']) {
+    expect((await syncRequest('/register',env,{Origin},0,'OPTIONS')).status).toBe(403);
+  }
+});
 
 it('registers once and never looks up or replaces a duplicate account',async()=>{
   const bind = vi.fn();
@@ -86,6 +100,8 @@ it.each([
   ['gemini/models','generativelanguage.googleapis.com','models'],
   ['gemini/test:generateContent','generativelanguage.googleapis.com','candidates'],
   ['deepseek/chat','api.deepseek.com','choices'],
+  ['qwen/chat','dashscope.aliyuncs.com','choices'],
+  ['siliconflow/chat','api.siliconflow.cn','choices'],
   ['openai/chat','api.openai.com','choices'],
 ])('routes %s to the selected provider only',async(path,host,field)=>{
   const send=vi.fn(async()=>Response.json({[field]:[],private:'fixture-token'}));
@@ -102,6 +118,9 @@ it('requires an active account and restricts operations',async()=>{
   vi.stubGlobal('fetch',send);
   expect((await call('openai/chat',false)).status).toBe(401);
   expect((await call('deepseek/models')).status).toBe(400);
+  expect((await call('qwen/models')).status).toBe(400);
+  expect((await call('siliconflow/model:generateContent')).status).toBe(400);
+  expect((await call('unknown/chat')).status).toBe(400);
   expect(send).not.toHaveBeenCalled();
 });
 it('does not echo provider errors or retry billing failures',async()=>{
@@ -123,4 +142,43 @@ it.each([301,302,307,308])('stops at a provider redirect (%i) without relaying t
   expect(response.headers.has('Location')).toBe(false);
   expect(await response.text()).not.toContain('example.test');
   expect(send).toHaveBeenCalledTimes(1);
+});
+
+it('runs the Worker protocol against in-memory SQLite without opening a socket',async()=>{
+  const server = createSyncServer({database:':memory:',allowedOrigins:'https://cn.test'});
+  const snapshot = Buffer.alloc(28,7);
+  function request(url,method='GET',headers={},body=snapshot) {
+    const req = Object.assign(Readable.from([body]),{url,method,headers:{
+      origin:'https://cn.test','x-owner':owner,authorization:'Bearer '+proof,...headers,
+    }});
+    return new Promise(resolve=>{
+      const res = {
+        setHeader(){},
+        writeHead(status,values){this.status=status;this.headers=values;return this;},
+        end(data){resolve({status:this.status,headers:this.headers,data});},
+      };
+      server.emit('request',req,res);
+    });
+  }
+  try {
+    expect((await request('/healthz')).status).toBe(200);
+    expect((await request('/register','POST',{origin:'https://other.test'})).status).toBe(403);
+    expect((await request('/register','POST')).status).toBe(204);
+    expect((await request('/register','POST')).status).toBe(409);
+    expect(await request('/decks')).toMatchObject({status:200,headers:{'x-revision':'1'},data:snapshot});
+    expect((await request('/decks','GET',{'x-revision':'1'})).status).toBe(204);
+    expect((await request('/decks','POST',{'x-revision':'1'})).status).toBe(204);
+    expect((await request('/decks','POST',{'x-revision':'1'})).status).toBe(409);
+    const upstream = vi.fn(async()=>Response.json({choices:[]}));
+    vi.stubGlobal('fetch',upstream);
+    const payload = Buffer.from(JSON.stringify({secret:'fixture-token',body:{model:'test',messages:[]}}));
+    expect((await request('/ai/qwen/chat','POST',{},payload)).status).toBe(200);
+    expect(upstream.mock.calls[0][0]).toBe('https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions');
+    const changed = Buffer.alloc(32,9);
+    expect((await request('/rotate','POST',{'x-revision':'2','x-new-proof':next},changed)).status).toBe(204);
+    expect((await request('/decks')).status).toBe(401);
+    expect(await request('/decks','GET',{authorization:'Bearer '+next})).toMatchObject({
+      status:200,headers:{'x-revision':'3'},data:changed,
+    });
+  } finally { server.close(); }
 });

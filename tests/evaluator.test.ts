@@ -4,6 +4,7 @@ import {
   evaluateExplanation,
   evaluateLocally,
   extractJsonObject,
+  generateQuestionsFromImages,
   generateQuestionsFromNotes,
 } from '../src/services/evaluator';
 import { DEFAULT_SETTINGS } from '../src/services/storage';
@@ -130,13 +131,13 @@ describe('evaluateExplanation solution photos', () => {
 
   afterEach(() => { vi.restoreAllMocks(); });
 
-  it.each(['local', 'deepseek', 'gemini', 'openai'] as const)(
+  it.each(['local', 'deepseek', 'gemini', 'openai', 'qwen', 'siliconflow'] as const)(
     'rejects %s when unsupported or not configured before making any request',
     async provider => {
       const request = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('unexpected request'));
       await expect(evaluateExplanation(question, '补充说明', [], {
         ...DEFAULT_SETTINGS, provider, configured: ['deepseek'],
-      }, [photo])).rejects.toThrow('拍照上传解答过程需要支持视觉的 Gemini 或 OpenAI 模型，请先切换到 Gemini / OpenAI 并在设置中配置密钥。');
+      }, [photo])).rejects.toThrow('通义千问、硅基流动、Gemini 或 OpenAI');
       expect(request).not.toHaveBeenCalled();
     }
   );
@@ -160,6 +161,33 @@ describe('evaluateExplanation solution photos', () => {
       persuasionComment: grading.persuasionComment,
     });
     expect(result.feedback.score).toBeLessThan(80);
+  });
+
+  it.each(['qwen','siliconflow'] as const)('grades and extracts questions from images with %s',async provider=>{
+    const settings = {...DEFAULT_SETTINGS,provider,configured:[provider],model:DEFAULT_SETTINGS.profiles![provider]!.model};
+    const request = vi.spyOn(globalThis,'fetch')
+      .mockResolvedValueOnce(new Response(null,{status:502}))
+      .mockResolvedValueOnce(completion(grading))
+      .mockResolvedValueOnce(completion({questions:[{title:'例题'}]}));
+    const {feedback} = await evaluateExplanation(question,'列出方程',[],settings,[photo]);
+    expect(feedback).toMatchObject({engine:'ai',persuasionScore:60,persuasionVerdict:'needs_bridge',
+      persuasionComment:grading.persuasionComment});
+    const questions = await generateQuestionsFromImages([photo],'',1,settings);
+    expect(questions[0].title).toBe('例题');
+    expect(request).toHaveBeenCalledTimes(3);
+    for (const [path,init] of request.mock.calls) {
+      expect(path).toBe('/api/ai/'+provider+'/chat');
+      const body = JSON.parse(String(init?.body));
+      expect(body.model).toBe(settings.model);
+      expect(body.messages.at(-1).content[1]).toEqual({type:'image_url',image_url:{url:photo.dataUrl}});
+    }
+  });
+
+  it.each([400,422])('suggests vision presets on image rejection (%i)',async status=>{
+    vi.spyOn(globalThis,'fetch').mockResolvedValue(new Response(null,{status}));
+    await expect(evaluateExplanation(question,'',[],{
+      ...DEFAULT_SETTINGS,provider:'qwen',configured:['qwen'],model:'qwen-plus',
+    },[photo])).rejects.toThrow('qwen-vl-max 或 Qwen/Qwen2.5-VL-72B-Instruct');
   });
 
   it('sends OpenAI text and image_url together and reads the listener feedback', async () => {

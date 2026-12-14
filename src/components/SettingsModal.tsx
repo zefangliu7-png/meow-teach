@@ -1,11 +1,27 @@
 import { AccountMove } from './AccountMove';
-import { desktop, updateSession, type KeyChanges } from '../services/gateway';
+import { desktop, directCnProviders, providerNames, updateSession, validModelName, type KeyChanges } from '../services/gateway';
 import { EngineSwitch } from './EngineSwitch';
 import React, { useState } from 'react';
 import { X, Save, RefreshCw } from 'lucide-react';
 import type { AIProvider, AppSettings, Strictness } from '../types';
 import { fetchAvailableGeminiModels } from '../services/evaluator';
-import { switchProviderProfile } from '../services/storage';
+import { DEFAULT_PROVIDER_PROFILES, switchProviderProfile } from '../services/storage';
+
+const presets = {
+  deepseek: [
+    { id: 'deepseek-flash', label: 'Flash' },
+    { id: 'deepseek-v4-pro', label: 'V4-Pro（深度推理）' },
+  ],
+  qwen: [
+    { id: 'qwen-vl-max', label: 'qwen-vl-max（支持拍照批改）' },
+    { id: 'qwen-vl-plus', label: 'qwen-vl-plus' },
+    { id: 'qwen-plus', label: 'qwen-plus' },
+  ],
+  siliconflow: [
+    { id: 'Qwen/Qwen2.5-VL-72B-Instruct', label: 'Qwen/Qwen2.5-VL-72B-Instruct（支持拍照批改）' },
+    { id: 'deepseek-ai/DeepSeek-V3', label: 'deepseek-ai/DeepSeek-V3' },
+  ],
+};
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -61,7 +77,7 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
     try {
       if (selected !== 'local' && pending !== null) {
         if (!saved && !pending) throw new Error('请先填写密钥，或选择离线练习。');
-        if (!/^[a-zA-Z0-9_.-]{1,128}$/.test(draft.model)) throw new Error('请检查模型名称。');
+        if (!validModelName(selected,draft.model)) throw new Error('请检查模型名称。');
       }
       const payload = Object.fromEntries(Object.entries(changes).filter(([,v])=>v !== ''));
       const configured = Object.keys(payload).length
@@ -101,18 +117,16 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
             <EngineSwitch expanded settings={draft} select={handleSelectProvider}/>
             <p className="text-xs leading-5 text-zinc-500 dark:text-zinc-400">
               {desktop ? '密钥按账号加密保存在这台 Mac。'
-                : '密钥按账号加密保存在此浏览器，使用时经喵讲堂转发给所选服务商。新注册的云同步账号可直接使用；旧离线账号请先在首页启用题库同步。'}
+                : selected === 'local' ? '离线练习无需密钥。切换到国内模型即可使用本机账号直连。'
+                : directCnProviders.has(selected) ? '中国大陆浏览器直连官方接口，无需 VPN；密钥加密保存在当前浏览器。'
+                : 'Gemini / OpenAI 网页端需开启云同步。密钥加密保存在当前浏览器，请求时经同步节点转发给所选服务商。'}
             </p>
             {selected !== 'local' && (
               <div className="space-y-3 pt-2">
-                {/* DeepSeek Quick Model Presets */}
-                {draft.provider === 'deepseek' && (
+                {(selected === 'deepseek' || selected === 'qwen' || selected === 'siliconflow') && (
                   <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                    <span className="text-zinc-400">DeepSeek V4 模型：</span>
-                    {[
-                      { id: 'deepseek-flash', label: 'Flash' },
-                      { id: 'deepseek-v4-pro', label: 'V4-Pro（深度推理）' },
-                    ].map((m) => (
+                    <span className="text-zinc-400">{providerNames[selected]} 快捷模型</span>
+                    {presets[selected].map((m) => (
                       <button
                         key={m.id}
                         type="button"
@@ -122,7 +136,7 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
                             model: m.id,
                           }))
                         }
-                        className={`px-2.5 py-1 rounded-md border transition-colors cursor-pointer ${
+                        className={`max-w-full wrap-anywhere px-2.5 py-1 rounded-md border transition-colors cursor-pointer ${
                           draft.model === m.id
                             ? 'border-zinc-900 dark:border-zinc-100 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 font-medium'
                             : 'border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-zinc-400'
@@ -136,14 +150,10 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
 
                 <div>
                   <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                    {draft.provider === 'deepseek'
-                      ? 'DeepSeek API Key'
-                      : draft.provider === 'gemini'
-                        ? 'Google Gemini API Key'
-                        : 'API 密钥'}
+                    {providerNames[selected]} API Key
                   </label>
                   <input key={selected} type="password" autoComplete="off" spellCheck={false}
-                    aria-label="API 密钥" value={pending ?? ''} disabled={saving || pending === null}
+                    aria-label={providerNames[selected]+' API Key'} value={pending ?? ''} disabled={saving || pending === null}
                     onChange={e => setChanges({...changes,[selected]:e.target.value.trim()})}
                     placeholder={pending === null ? '保存后移除' : saved ? '已保存 · 留空保持不变' : '粘贴新密钥'}
                     className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm"/>
@@ -179,13 +189,7 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
                     type="text"
                     value={draft.model}
                     onChange={(e) => setDraft((d) => ({ ...d, model: e.target.value }))}
-                    placeholder={
-                      draft.provider === 'gemini'
-                        ? 'gemini-flash-latest'
-                        : draft.provider === 'deepseek'
-                          ? 'deepseek-flash'
-                          : 'gpt-4o-mini'
-                    }
+                    placeholder={DEFAULT_PROVIDER_PROFILES[selected].model}
                     className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-500"
                   />
                   {detectedModels.length > 0 && draft.provider === 'gemini' && (

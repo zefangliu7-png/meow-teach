@@ -26,7 +26,8 @@ import type {
   SolutionPhoto,
   SolutionStep,
 } from '../types';
-import { diagramSubject, evaluateExplanation, generateDetailedSolution, regenerateQuestionDiagram, supportsSolutionPhotos } from '../services/evaluator';
+import { diagramSubject, evaluateExplanation, generateDetailedSolution, regenerateQuestionDiagram, supportsVision, visionProviders } from '../services/evaluator';
+import { providerNames } from '../services/gateway';
 import { compressSolutionImage, MAX_SOLUTION_PHOTOS } from '../services/imageUpload';
 import { persuasionLabel } from '../services/synthesis';
 import { speakText, stopSpeaking } from '../services/speech';
@@ -105,20 +106,20 @@ export const TeachView: React.FC<TeachViewProps> = ({
   const canDraw = onSaveQuestionDiagram && (subject.kind === 'mechanics' || subject.kind === 'electrical');
   const online = settings.provider !== 'local' && settings.configured.includes(settings.provider);
   const drawing = drawingId === currentQuestion.id;
-  const needsVision = pendingPhotos.length > 0 && !supportsSolutionPhotos(settings);
-  const target = (['gemini', 'openai'] as const).find(id => settings.configured.includes(id));
+  const needsVision = pendingPhotos.length > 0 && !supportsVision(settings);
+  const target = visionProviders.find(id => settings.configured.includes(id));
   const photoNotice = [
     photoError,
-    needsVision && '手写解答需要使用已配置的 Gemini 或 OpenAI 视觉模型。',
+    needsVision && '批改手写解答需要通义千问、硅基流动、Gemini 或 OpenAI 的视觉模型。',
   ].filter(Boolean).join(' ');
   const visionAction = !needsVision ? null
     : target && onSwitchEngine
       ? {
-          label: `切换到 ${target === 'gemini' ? 'Gemini' : 'OpenAI'}`,
+          label: `切换到 ${providerNames[target]}`,
           onClick: () => { setWarningMsg(null); onSwitchEngine(target); },
         }
       : onOpenSettings
-        ? { label: '去设置配置 Gemini / OpenAI', onClick: () => { setWarningMsg(null); onOpenSettings(); } }
+        ? { label: '去设置配置视觉模型', onClick: () => { setWarningMsg(null); onOpenSettings(); } }
         : null;
 
   const handleAddPhotos = async (files: FileList) => {
