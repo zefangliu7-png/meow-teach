@@ -1,4 +1,21 @@
-import type { Deck } from '../types';
+import type { Deck, Question } from '../types';
+
+// Diagram revisions travel with the question, independently of deck creation/deletion stamps.
+type IllustratedQuestion = Question & { diagramUpdatedAt?: number };
+export function withQuestionDiagram(question: IllustratedQuestion, diagramSvg: string): IllustratedQuestion {
+  return { ...question, diagramSvg, diagramUpdatedAt: Math.max(Date.now(), (question.diagramUpdatedAt ?? 0) + 1) };
+}
+
+function mergeQuestion(remote: IllustratedQuestion, local: IllustratedQuestion): IllustratedQuestion {
+  let merged = remote;
+  if (!remote.solutionSteps?.length && local.solutionSteps?.length) {
+    merged = { ...merged, solutionSteps: local.solutionSteps };
+  }
+  if (local.diagramSvg && (!remote.diagramSvg || (local.diagramUpdatedAt ?? 0) > (remote.diagramUpdatedAt ?? 0))) {
+    merged = { ...merged, diagramSvg: local.diagramSvg, diagramUpdatedAt: local.diagramUpdatedAt };
+  }
+  return merged;
+}
 
 export type Collection = { decks: Deck[]; removed: string[]; stamps: [string,number][] };
 
@@ -31,7 +48,7 @@ export function mergeDecks(remote: Collection, local: Collection): Collection {
     for (const q of y.questions) {
       const old = questions.get(q.id);
       if (!old) additions.push(q);
-      else if (!old.solutionSteps?.length && q.solutionSteps?.length) questions.set(q.id,q);
+      else questions.set(q.id, mergeQuestion(old, q));
     }
     result.decks.push({...preferred,questions:[...additions,...questions.values()]});
   }

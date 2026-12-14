@@ -1,4 +1,4 @@
-import { connect, forgetSync, unlockDesktop } from './deckSync';
+import { CloudAuthError, connect, forgetSync, registerCloudSync, unlockDesktop } from './deckSync';
 import { account, desktop, updateSession } from './gateway';
 export interface UserAccount {
   username: string;
@@ -18,8 +18,6 @@ export const ACCOUNTS_KEY = 'meowteach_accounts_v1';
 const LEGACY_CURRENT_USER_KEY = 'meowteach_current_user_v1';
 const SESSION_KEY = 'meowteach_session_v1';
 export const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
-
-// Static Pages profiles are local only and never authorize proxy requests.
 
 async function authenticate(action:'register'|'login', username:string,password:string,remember:boolean) {
   try {
@@ -71,6 +69,18 @@ export function loadAccounts(): UserAccount[] {
 function saveAccounts(accounts: UserAccount[]): void {
   if (typeof localStorage === 'undefined') return;
   localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+}
+
+export async function saveCloudProfile(username: string, password: string) {
+  const salt = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+  const passwordHash = await profileHash({username,salt},password);
+  const accounts = loadAccounts();
+  const found = accounts.find(a => a.username.toLowerCase() === username.toLowerCase());
+  const profile = {
+    username: found?.username ?? username, salt, passwordHash, cloud: true,
+    createdAt: found?.createdAt ?? Date.now(),
+  };
+  saveAccounts([...accounts.filter(a => a !== found), profile]);
 }
 
 function parseSession(raw: string | null): AuthSession | null {
@@ -164,11 +174,19 @@ export function setCurrentUsername(username: string | null, remember30Days = tru
 export async function registerAccount(
   usernameInput: string,
   password: string,
-  remember30Days = true
+  remember30Days = true,
+  options?: { cloud?: boolean }
 ): Promise<{ ok: true; username: string } | { ok: false; error: string }> {
   if (desktop) return authenticate('register',usernameInput,password,remember30Days);
   const username = usernameInput.trim();
-  if (username.length < 2 || username.length > 24) {
+  if (options?.cloud) {
+    if (!/^[\p{L}\p{N}_.@ -]{2,24}$/u.test(username)) {
+      return { ok: false, error: '账号需为 2 至 24 个字符，可使用字母、汉字、数字、空格和 _ . @ -' };
+    }
+    if (password.length < 12 || password.length > 128) {
+      return { ok: false, error: '云同步密码需为 12 至 128 位。' };
+    }
+  } else if (username.length < 2 || username.length > 24) {
     return { ok: false, error: '账号长度需在 2~24 个字符之间' };
   }
   if (password.length < 4) {
@@ -181,12 +199,17 @@ export async function registerAccount(
     return { ok: false, error: '该账号已存在，请直接登录或更换用户名' };
   }
 
-  const passwordHash = await hashPassword(username, password);
-  const next: UserAccount[] = [
-    ...accounts,
-    { username, passwordHash, createdAt: Date.now() },
-  ];
-  saveAccounts(next);
+  if (options?.cloud) {
+    try {
+      await registerCloudSync(username,password,remember30Days);
+    } catch (err) {
+      return {ok:false,error:err instanceof Error ? err.message : '云端注册失败，请稍后再试。'};
+    }
+    await saveCloudProfile(username,password);
+  } else {
+    const passwordHash = await hashPassword(username, password);
+    saveAccounts([...accounts, { username, passwordHash, createdAt: Date.now() }]);
+  }
   setCurrentUsername(username, remember30Days);
   return { ok: true, username };
 }
@@ -202,28 +225,34 @@ export async function loginAccount(
     return { ok: false, error: '请输入账号和密码' };
   }
 
-  const accounts = loadAccounts();
   const normalized = username.toLowerCase();
-  const found = accounts.find((a) => a.username.toLowerCase() === normalized);
-  const validLocal = found && await profileHash(found,password) === found.passwordHash;
-  if (!validLocal && found && !found.cloud) return {ok:false,error:'本浏览器已有同名离线账号，请使用该账号密码登录，或换一个浏览器登录云端。'};
-  if (password.length >= 12 && password.length <= 128 && username.length <= 24) {
-    try {
-      await connect(username,password,remember30Days);
-      const salt = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
-      const passwordHash = await profileHash({username,salt},password);
-      const profile = {username:found?.username ?? username,salt,passwordHash,cloud:true,createdAt:found?.createdAt ?? Date.now()};
-      saveAccounts([...accounts.filter(u=>u!==found),profile]);
-      setCurrentUsername(profile.username,remember30Days);
-      return {ok:true,username:profile.username};
-    } catch (err) {
-      if (!validLocal || found?.cloud) return {ok:false,error:err instanceof Error ? err.message : '云端登录失败，请稍后再试'};
-    }
+  const found = loadAccounts().find((a) => a.username.toLowerCase() === normalized);
+  const missing = '未找到该账号或密码有误。如尚未注册，请切换到「创建账号」注册云同步账号。';
+  // Protect an existing offline collection before connect merges it with cloud data.
+  const offlineProfile = found && !found.cloud ? found : undefined;
+  if (offlineProfile && await profileHash(offlineProfile,password) !== offlineProfile.passwordHash) {
+    return {ok:false,error:'本浏览器已有同名离线账号，请使用该账号密码登录，或换一个浏览器登录云端。'};
   }
-  if (!found || !validLocal) return {ok:false,error:'本机未找到账号。请先在 Mac 首页启用同步，再使用桌面账号和密码登录。'};
+  if (password.length >= 12 && password.length <= 128) {
+    const name = found?.username ?? username;
+    try {
+      await connect(name,password,remember30Days);
+    } catch (err) {
+      if (!offlineProfile) {
+        if (!found && err instanceof CloudAuthError) return {ok:false,error:missing};
+        return {ok:false,error:err instanceof Error ? err.message : '云端登录失败，请稍后再试'};
+      }
+      setCurrentUsername(name,remember30Days);
+      return {ok:true,username:name};
+    }
+    await saveCloudProfile(name,password);
+    setCurrentUsername(name,remember30Days);
+    return {ok:true,username:name};
+  }
+  if (!offlineProfile) return {ok:false,error:missing};
 
-  setCurrentUsername(found.username, remember30Days);
-  return { ok: true, username: found.username };
+  setCurrentUsername(offlineProfile.username, remember30Days);
+  return { ok: true, username: offlineProfile.username };
 }
 
 export async function logoutAccount() {

@@ -1,4 +1,4 @@
-import { repairSavedCircuit } from '../services/circuitRenderer';
+import { diagnoseSavedDiagram } from '../services/sceneDiagramRenderer';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -10,33 +10,40 @@ import {
   Volume2,
   VolumeX,
   Loader2,
+  RefreshCw,
   MessageCircleQuestion,
   BookOpenCheck,
   Flag,
 } from 'lucide-react';
 import type {
+  AIProvider,
   AppSettings,
   Deck,
   DialogueTurn,
   FeedbackResult,
   Question,
   QuestionAttempt,
+  SolutionPhoto,
   SolutionStep,
 } from '../types';
-import { evaluateExplanation, generateDetailedSolution } from '../services/evaluator';
+import { diagramSubject, evaluateExplanation, generateDetailedSolution, regenerateQuestionDiagram, supportsSolutionPhotos } from '../services/evaluator';
+import { compressSolutionImage, MAX_SOLUTION_PHOTOS } from '../services/imageUpload';
+import { persuasionLabel } from '../services/synthesis';
 import { speakText, stopSpeaking } from '../services/speech';
-import { VoiceRecorder } from './VoiceRecorder';
+import { SolutionPhotoGrid, VoiceRecorder } from './VoiceRecorder';
 import { MathText } from './MathText';
 import { SolutionWalkthrough } from './SolutionWalkthrough';
-import { getSubjectProfileForDeck } from '../services/subjectProfile';
 
 interface TeachViewProps {
   deck: Deck;
   questions: Question[];
   settings: AppSettings;
+  onSwitchEngine?: (provider: AIProvider) => void;
+  onOpenSettings?: () => void;
   mistakeIds: Set<string>;
   onGiveUpQuestion: (question: Question) => void;
   onSaveSolutionSteps?: (deckId: string, questionId: string, steps: SolutionStep[]) => void;
+  onSaveQuestionDiagram?: (deckId: string, questionId: string, diagramSvg: string) => void;
   onUpdateSpeechLang: (lang: 'zh-CN' | 'en-US') => void;
   onCompleteRound: (attempts: QuestionAttempt[], totalDurationSec: number) => void;
   onExit: () => void;
@@ -52,15 +59,22 @@ export const TeachView: React.FC<TeachViewProps> = ({
   deck,
   questions,
   settings,
+  onSwitchEngine,
+  onOpenSettings,
   mistakeIds,
   onGiveUpQuestion,
   onSaveSolutionSteps,
+  onSaveQuestionDiagram,
   onUpdateSpeechLang,
   onCompleteRound,
   onExit,
 }) => {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [inputText, setInputText] = useState('');
+  const [pendingPhotos, setPendingPhotos] = useState<SolutionPhoto[]>([]);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [turnPhotosMap, setTurnPhotosMap] = useState<Record<number, string[]>>({});
   const [turns, setTurns] = useState<DialogueTurn[]>([]);
   const [latestFeedback, setLatestFeedback] = useState<FeedbackResult | null>(null);
   const [isEvaluating, setIsEvaluating] = useState(false);
@@ -73,6 +87,8 @@ export const TeachView: React.FC<TeachViewProps> = ({
   const [generatedStepsMap, setGeneratedStepsMap] = useState<Record<string, SolutionStep[]>>({});
   const [isGeneratingSolution, setIsGeneratingSolution] = useState(false);
   const [solutionGenError, setSolutionGenError] = useState<string | null>(null);
+  const [drawingId, setDrawingId] = useState<string | null>(null);
+  const [drawingError, setDrawingError] = useState<{ id: string; message: string } | null>(null);
 
   const roundStartRef = useRef<number>(0);
   const questionStartRef = useRef<number>(0);
@@ -82,9 +98,68 @@ export const TeachView: React.FC<TeachViewProps> = ({
   const currentQuestion: Question = generatedStepsMap[rawQuestion.id]
     ? { ...rawQuestion, solutionSteps: generatedStepsMap[rawQuestion.id] }
     : rawQuestion;
-  const diagram = currentQuestion.id.startsWith('ai-calc-')
-    ? repairSavedCircuit(currentQuestion.diagramSvg,currentQuestion.title+' '+currentQuestion.prompt)
-    : currentQuestion.diagramSvg;
+  const subject = diagramSubject(deck, currentQuestion);
+  const { svg: diagram, mismatchReason } = diagnoseSavedDiagram(
+    currentQuestion.diagramSvg, currentQuestion.title + ' ' + currentQuestion.prompt, subject.kind
+  );
+  const canDraw = onSaveQuestionDiagram && (subject.kind === 'mechanics' || subject.kind === 'electrical');
+  const online = settings.provider !== 'local' && settings.configured.includes(settings.provider);
+  const drawing = drawingId === currentQuestion.id;
+  const needsVision = pendingPhotos.length > 0 && !supportsSolutionPhotos(settings);
+  const target = (['gemini', 'openai'] as const).find(id => settings.configured.includes(id));
+  const photoNotice = [
+    photoError,
+    needsVision && '手写解答需要使用已配置的 Gemini 或 OpenAI 视觉模型。',
+  ].filter(Boolean).join(' ');
+  const visionAction = !needsVision ? null
+    : target && onSwitchEngine
+      ? {
+          label: `切换到 ${target === 'gemini' ? 'Gemini' : 'OpenAI'}`,
+          onClick: () => { setWarningMsg(null); onSwitchEngine(target); },
+        }
+      : onOpenSettings
+        ? { label: '去设置配置 Gemini / OpenAI', onClick: () => { setWarningMsg(null); onOpenSettings(); } }
+        : null;
+
+  const handleAddPhotos = async (files: FileList) => {
+    if (photoBusy || isEvaluating) return;
+    const available = MAX_SOLUTION_PHOTOS - pendingPhotos.length;
+    const selected = Array.from(files).slice(0, available);
+    const notices = new Set<string>();
+    if (files.length > available) notices.add(`每次最多上传 ${MAX_SOLUTION_PHOTOS} 张，已忽略超出的照片。`);
+    setPhotoBusy(true);
+    setPhotoError(null);
+    setWarningMsg(null);
+    try {
+      // Decode one full-resolution camera image at a time on mobile.
+      for (const file of selected) {
+        try {
+          const photo = await compressSolutionImage(file);
+          setPendingPhotos(prev => [...prev, photo]);
+        } catch (error) {
+          notices.add(error instanceof Error ? error.message : '照片处理失败，请重新选择。');
+        }
+      }
+      setPhotoError([...notices].join(' ') || null);
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  const handleRedraw = async () => {
+    if (!onSaveQuestionDiagram || drawingId || !online) return;
+    const id = currentQuestion.id;
+    setDrawingId(id);
+    setDrawingError(null);
+    try {
+      const svg = await regenerateQuestionDiagram(currentQuestion, settings, deck);
+      onSaveQuestionDiagram(deck.id, id, svg);
+    } catch (error) {
+      setDrawingError({ id, message: error instanceof Error ? error.message : '示意图生成失败，请稍后重试。' });
+    } finally {
+      setDrawingId(null);
+    }
+  };
   const isLastQuestion = currentIdx === questions.length - 1;
 
   useEffect(() => {
@@ -110,7 +185,8 @@ export const TeachView: React.FC<TeachViewProps> = ({
 
   const handleSubmitExplanation = async () => {
     const trimmed = inputText.trim();
-    if (!trimmed || isEvaluating) return;
+    const photoCount = pendingPhotos.length;
+    if ((!trimmed && !photoCount) || isEvaluating || photoBusy) return;
 
     setWarningMsg(null);
     setIsEvaluating(true);
@@ -119,19 +195,21 @@ export const TeachView: React.FC<TeachViewProps> = ({
       role: 'user',
       content: trimmed,
       timestamp: Date.now(),
+      inputMode: photoCount ? (trimmed ? 'hybrid' : 'photo') : 'voice_text',
+      photoCount,
+      photoNames: pendingPhotos.map(photo => photo.name),
     };
-    const nextTurns = [...turns, userTurn];
-    setTurns(nextTurns);
-    setInputText('');
-
-    const { feedback, warning } = await evaluateExplanation(
-      currentQuestion,
-      trimmed,
-      turns,
-      settings
-    );
-
-    if (warning) setWarningMsg(warning);
+    let feedback: FeedbackResult;
+    try {
+      const result = await evaluateExplanation(currentQuestion, trimmed, turns, settings, pendingPhotos);
+      feedback = result.feedback;
+      if (result.warning) setWarningMsg(result.warning);
+    } catch (error) {
+      setWarningMsg(error instanceof Error ? error.message : '评估失败，请重试。');
+      return;
+    } finally {
+      setIsEvaluating(false);
+    }
 
     const mentorSummary = feedback.followUpQuestion
       ? `${feedback.summary}\n\n追问：${feedback.followUpQuestion}`
@@ -144,9 +222,14 @@ export const TeachView: React.FC<TeachViewProps> = ({
       feedback,
     };
 
-    setTurns([...nextTurns, mentorTurn]);
+    if (photoCount) {
+      setTurnPhotosMap(prev => ({ ...prev, [turns.length]: pendingPhotos.map(photo => photo.dataUrl) }));
+    }
+    setTurns([...turns, userTurn, mentorTurn]);
     setLatestFeedback(feedback);
-    setIsEvaluating(false);
+    setInputText('');
+    setPendingPhotos([]);
+    setPhotoError(null);
 
     if (settings.autoSpeakFeedback) {
       speakText(`${feedback.summary} ${feedback.followUpQuestion ?? ''}`, settings.speechLang, settings.speechRate);
@@ -197,6 +280,9 @@ export const TeachView: React.FC<TeachViewProps> = ({
     } else {
       setCurrentIdx((i) => i + 1);
       setInputText('');
+      setPendingPhotos([]);
+      setPhotoError(null);
+      setTurnPhotosMap({});
       setTurns([]);
       setLatestFeedback(null);
       setShowHint(false);
@@ -294,7 +380,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
                 {showHint ? '收起提示' : '思路提示'}
               </button>
             )}
-            {!showFullSolution && !latestFeedback && !isEvaluating && (
+            {!showFullSolution && !latestFeedback && !isEvaluating && !photoBusy && (
               <button
                 type="button"
                 onClick={() => handleRevealSolution(true)}
@@ -316,14 +402,27 @@ export const TeachView: React.FC<TeachViewProps> = ({
             <MathText text={currentQuestion.prompt} />
           </p>
 
-          {diagram && (
-            <figure className="w-full lg:w-[40%] min-w-0 flex flex-col items-center bg-white py-2 lg:pl-5 lg:border-l border-zinc-200">
-              <div
-                className="max-w-full overflow-x-auto [&>svg]:mx-auto [&>svg]:max-w-full [&>svg]:h-auto"
-                dangerouslySetInnerHTML={{ __html: diagram }}
-              />
-              <figcaption className="mt-1.5 text-xs text-zinc-600">
-                {getSubjectProfileForDeck(deck, currentQuestion).diagramCaption}
+          {(diagram || mismatchReason || canDraw) && (
+            <figure className={diagram || mismatchReason ? 'w-full lg:w-[43%] min-w-0 space-y-2 text-center' : 'shrink-0'}>
+              {diagram && (
+                <div className="bg-white rounded-lg p-2 max-w-full overflow-x-auto [&>svg]:mx-auto [&>svg]:max-w-full [&>svg]:h-auto"
+                  dangerouslySetInnerHTML={{ __html: diagram }}
+                />
+              )}
+              <figcaption className="space-y-1.5 text-xs text-zinc-600 dark:text-zinc-300">
+                {diagram && <p>{subject.diagramCaption}</p>}
+                {mismatchReason && <p role="status">{mismatchReason}</p>}
+                {canDraw && (
+                  <button type="button" onClick={handleRedraw} disabled={!online || !!drawingId}
+                    title={online ? '根据题干重新绘制并保存到题库' : '请先在设置中配置并选择在线模型'}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 enabled:hover:bg-zinc-100 dark:enabled:hover:bg-zinc-800 enabled:cursor-pointer disabled:opacity-50">
+                    {drawing ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
+                    {drawing ? '正在绘制…' : mismatchReason ? 'AI 重绘考卷图' : diagram ? '重绘示意图' : 'AI 生成考卷图'}
+                  </button>
+                )}
+                {drawingError?.id === currentQuestion.id && (
+                  <p role="alert" className="max-w-xs text-rose-600 dark:text-rose-400">{drawingError.message}</p>
+                )}
               </figcaption>
             </figure>
           )}
@@ -340,21 +439,6 @@ export const TeachView: React.FC<TeachViewProps> = ({
         )}
       </section>
 
-      {warningMsg && (
-        <div className="flex items-center gap-2 rounded-lg border border-rose-200 dark:border-rose-900 bg-rose-50/50 dark:bg-rose-950/30 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-400">
-          <AlertTriangle className="w-4 h-4 shrink-0" strokeWidth={1.75} />
-          <span>{warningMsg}</span>
-        </div>
-      )}
-
-      {/* Evaluating Indicator */}
-      {isEvaluating && (
-        <div className="flex items-center gap-2.5 py-3 border-y border-zinc-200 dark:border-zinc-800 text-sm text-zinc-600 dark:text-zinc-300">
-          <Loader2 className="w-4 h-4 animate-spin text-zinc-500" strokeWidth={1.75} />
-          <span>正在评估你的讲解…</span>
-        </div>
-      )}
-
       {/* Dialogue & Evaluation History */}
       {turns.length > 0 && (
         <section className="space-y-6 pt-4 border-t border-zinc-200 dark:border-zinc-800">
@@ -362,9 +446,19 @@ export const TeachView: React.FC<TeachViewProps> = ({
             turn.role === 'user' ? (
               <div key={idx} className="space-y-1">
                 <div className="text-xs font-medium text-zinc-400 dark:text-zinc-500">你的讲解</div>
-                <p className="text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed whitespace-pre-wrap pl-3 border-l-2 border-zinc-300 dark:border-zinc-700">
-                  {turn.content}
-                </p>
+                <div className="text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed pl-3 border-l-2 border-zinc-300 dark:border-zinc-700">
+                  {!!turn.photoCount && (
+                    <>
+                      <span className="text-xs text-zinc-500 dark:text-zinc-400">拍照上传了 {turn.photoCount} 张解答过程</span>
+                      {turnPhotosMap[idx] && (
+                        <SolutionPhotoGrid photos={turnPhotosMap[idx].map((dataUrl, i) => ({
+                          id: String(i), name: turn.photoNames?.[i] ?? `解答过程 ${i + 1}`, dataUrl,
+                        }))} />
+                      )}
+                    </>
+                  )}
+                  {turn.content && <p className="whitespace-pre-wrap">{turn.content}</p>}
+                </div>
               </div>
             ) : (
               turn.feedback && (
@@ -385,6 +479,7 @@ export const TeachView: React.FC<TeachViewProps> = ({
                       </span>
                       <span className="text-xs text-zinc-400 dark:text-zinc-500 tabular-nums">
                         准确 {turn.feedback.accuracyScore} · 完整 {turn.feedback.completenessScore} · 清晰 {turn.feedback.clarityScore}
+                        {turn.feedback.persuasionScore !== undefined && ` · 说服力 ${turn.feedback.persuasionScore}`}
                       </span>
                     </div>
 
@@ -410,6 +505,25 @@ export const TeachView: React.FC<TeachViewProps> = ({
                   <p className="text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed">
                     <MathText text={turn.feedback.summary} />
                   </p>
+
+                  {(turn.feedback.persuasionScore !== undefined || turn.feedback.persuasionComment) && (
+                    <section className="space-y-2 border-l-2 border-zinc-800 dark:border-zinc-200 pl-3">
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-zinc-800 dark:text-zinc-200">
+                        <h3>能否说服他人</h3>
+                        <span className="rounded-md bg-zinc-100 dark:bg-zinc-800 px-2 py-1">
+                          {persuasionLabel(turn.feedback)}
+                        </span>
+                        {turn.feedback.persuasionScore !== undefined && (
+                          <span className="tabular-nums">{turn.feedback.persuasionScore} 分</span>
+                        )}
+                      </div>
+                      {turn.feedback.persuasionComment && (
+                        <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
+                          <MathText text={turn.feedback.persuasionComment} />
+                        </p>
+                      )}
+                    </section>
+                  )}
 
                   {/* Key Point Assessments — flat 1px divided list */}
                   <div className="divide-y divide-zinc-100 dark:divide-zinc-800/80 border-y border-zinc-200 dark:border-zinc-800">
@@ -451,26 +565,52 @@ export const TeachView: React.FC<TeachViewProps> = ({
         </section>
       )}
 
-      {/* Voice & Text Composer (hidden once full solution is revealed) */}
+      {warningMsg && (
+        <div role="alert" className="flex items-center gap-2 rounded-lg border border-rose-200 dark:border-rose-900 bg-rose-50/50 dark:bg-rose-950/30 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-400">
+          <AlertTriangle className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+          <span>{warningMsg}</span>
+        </div>
+      )}
+
+      {isEvaluating && (
+        <div role="status" className="flex items-center gap-2.5 py-3 border-y border-zinc-200 dark:border-zinc-800 text-sm text-zinc-600 dark:text-zinc-300">
+          <Loader2 className="w-4 h-4 animate-spin text-zinc-500" strokeWidth={1.75} />
+          <span>正在评估你的讲解…</span>
+        </div>
+      )}
+
+      {/* Composer (hidden once full solution is revealed) */}
       {!showFullSolution && (
         <VoiceRecorder
           value={inputText}
+          photos={pendingPhotos}
+          onAddPhotos={handleAddPhotos}
+          onRemovePhoto={id => {
+            setPendingPhotos(prev => prev.filter(photo => photo.id !== id));
+            setPhotoError(null);
+            setWarningMsg(null);
+          }}
+          photoBusy={photoBusy}
+          photoNotice={photoNotice}
+          visionAction={visionAction}
           onChange={setInputText}
           onSubmit={handleSubmitExplanation}
           lang={settings.speechLang}
           onLangChange={onUpdateSpeechLang}
           disabled={isEvaluating}
           placeholder={
-            latestFeedback
-              ? '回答上方追问补充漏掉的步骤，或点击下方结束本题查看完整解答…'
-              : '点击麦克风直接口述解题思路与核心方程，也可在此打字编辑…'
+            pendingPhotos.length
+              ? '可直接提交照片，也可打字或口述补充方法、前提和推导理由…'
+              : latestFeedback
+                ? '回答上方追问补充漏掉的步骤，或点击下方结束本题查看完整解答…'
+                : '点击麦克风直接口述解题思路与核心方程，也可在此打字编辑…'
           }
           submitLabel={latestFeedback ? '提交补充' : '提交讲解'}
         />
       )}
 
       {/* Post-Evaluation Action Row */}
-      {latestFeedback && !showFullSolution && !isEvaluating && (
+      {latestFeedback && !showFullSolution && !isEvaluating && !photoBusy && (
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           <button
             type="button"

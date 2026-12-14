@@ -13,7 +13,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import type { Deck, RoundReport } from '../types';
-import { exportReportToMarkdown } from '../services/synthesis';
+import { exportReportToMarkdown, persuasionLabel } from '../services/synthesis';
 import { MathText } from './MathText';
 import { SolutionWalkthrough } from './SolutionWalkthrough';
 
@@ -255,12 +255,29 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
                     <p>
                       <MathText text={a.finalFeedback.summary} />
                     </p>
+                    {(a.finalFeedback.persuasionScore !== undefined || a.finalFeedback.persuasionComment) && (
+                      <div className="space-y-1.5 text-xs leading-relaxed">
+                        <span className="inline-flex items-center gap-2 rounded-md bg-zinc-100 dark:bg-zinc-800 px-2 py-1 font-medium tabular-nums text-zinc-800 dark:text-zinc-200">
+                          能否说服他人
+                          {a.finalFeedback.persuasionScore !== undefined && ` · ${a.finalFeedback.persuasionScore} 分`}
+                          <span>{persuasionLabel(a.finalFeedback)}</span>
+                        </span>
+                        {a.finalFeedback.persuasionComment && <p><MathText text={a.finalFeedback.persuasionComment} /></p>}
+                      </div>
+                    )}
                     {a.turns.filter((t) => t.role === 'user').length > 0 && (
                       <div className="pl-3 border-l-2 border-zinc-200 dark:border-zinc-700 text-xs text-zinc-500 dark:text-zinc-400 space-y-1">
                         {a.turns
                           .filter((t) => t.role === 'user')
                           .map((t, ti) => (
-                            <p key={ti}>{t.content}</p>
+                            <div key={ti} className="space-y-1">
+                              {!!t.photoCount && (
+                                <span className="inline-block rounded bg-zinc-100 dark:bg-zinc-800 px-2 py-1">
+                                  已拍照上传 {t.photoCount} 张解答过程
+                                </span>
+                              )}
+                              {t.content && <p className="whitespace-pre-wrap">{t.content}</p>}
+                            </div>
                           ))}
                       </div>
                     )}

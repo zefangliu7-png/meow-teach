@@ -1,4 +1,6 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { webcrypto } from 'node:crypto';
+import { Blob } from 'node:buffer';
 import {
   DEFAULT_SETTINGS,
   clearLegacySettings,
@@ -13,13 +15,61 @@ import {
   saveSettings,
   switchProviderProfile,
 } from '../src/services/storage';
-import { getCurrentUsername, loginAccount, registerAccount } from '../src/services/auth';
+import { getCurrentUsername, loadAccounts, loginAccount, logoutAccount, profileHash, registerAccount } from '../src/services/auth';
+import { hasSync } from '../src/services/deckSync';
 import type { Deck, RoundReport } from '../src/types';
 
 describe('auth & per-account isolated storage', () => {
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
+    vi.stubGlobal('fetch',vi.fn().mockRejectedValue(new Error('offline')));
+  });
+  afterEach(()=>vi.unstubAllGlobals());
+
+  it('creates a web cloud profile and restores its keys on login', async () => {
+    vi.stubGlobal('crypto',webcrypto);
+    vi.stubGlobal('Blob',Blob);
+    const send = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(null,{status:204,headers:{'X-Revision':'1'}}));
+    vi.stubGlobal('fetch',send);
+    const username = '学习者_A';
+    const password = 'cloud-fixture-123';
+    const result = await registerAccount(' '+username+' ',password,false,{cloud:true});
+    expect(result).toEqual({ok:true,username});
+    expect(getCurrentUsername()).toBe(username);
+    expect(localStorage.getItem('meowteach_session_v1')).toBeNull();
+    expect(await hasSync(username)).toBe(true);
+    expect(send.mock.calls[0][0]).toMatch(/\/register$/);
+    const [profile] = loadAccounts();
+    expect(profile).toMatchObject({username,cloud:true});
+    expect(atob(profile.salt!)).toHaveLength(16);
+    expect(profile.passwordHash).toBe(await profileHash(profile,password));
+    expect(JSON.stringify(localStorage)).not.toContain(password);
+    await logoutAccount();
+    expect(await hasSync(username)).toBe(false);
+    const body = send.mock.calls[0][1]?.body as Blob;
+    send.mockResolvedValueOnce(new Response(body,{headers:{'X-Revision':'1'}}));
+    expect(await loginAccount(username.toLowerCase(),password)).toEqual({ok:true,username});
+    expect(loadAccounts()).toHaveLength(1);
+    expect(loadAccounts()[0].salt).not.toBe(profile.salt);
+    expect(await hasSync(username)).toBe(true);
+    await logoutAccount();
+  });
+
+  it('rejects invalid cloud registrations and local duplicates without sending data', async()=>{
+    const cloud = {cloud:true};
+    const password = 'valid-test-password';
+    for (const name of ['x','x'.repeat(25),'bad/name']) {
+      expect((await registerAccount(name,password,true,cloud)).ok).toBe(false);
+    }
+    for (const pass of ['short','x'.repeat(129)]) {
+      expect((await registerAccount('NewUser',pass,true,cloud)).ok).toBe(false);
+    }
+    await registerAccount('Local','1234',true,{cloud:false});
+    expect((await registerAccount('LOCAL',password,true,cloud)).ok).toBe(false);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(loadAccounts()).toHaveLength(1);
+    expect(loadAccounts()[0].cloud).toBeUndefined();
   });
 
   it('starts every new account with 0 decks and isolates decks & API keys across accounts', async () => {

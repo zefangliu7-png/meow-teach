@@ -6,7 +6,8 @@ import { readField, validQuestion } from './transfer';
 
 const encoder = new TextEncoder();
 const maxBytes = 1900000;
-const invalid = '无法验证云端账号。请检查密码，或先在 Mac 首页启用题库同步。';
+const invalid = '无法验证云端账号。请检查账号和密码，或先在首页启用题库同步。';
+export class CloudAuthError extends Error {}
 const offline = '云端暂时无法连接，本机更改已保留，联网后会重试。';
 type Access = {owner:string; encryption:CryptoKey; authentication:CryptoKey};
 type Snapshot = { revision:number; value:Collection };
@@ -73,14 +74,17 @@ export async function unseal(data:ArrayBuffer, key:Access):Promise<Collection> {
       !Array.isArray(value.removed) || !Array.isArray(value.stamps)) throw new Error('云端题库格式异常，本机题库未更改');
   return value;
 }
-async function request(key:Access, revision:number, blob?:Blob) {
-  const response = await fetch(endpoint+'/decks',{
+async function send(path:'/decks'|'/register'|'/rotate',key:Access,headers:Record<string,string>,blob?:Blob) {
+  return fetch(endpoint+path,{
     method:blob?'POST':'GET',credentials:'omit',redirect:'error',cache:'no-store',
-    headers:{'X-Owner':key.owner,'Authorization':'Bearer '+await proof(key),'X-Revision':String(revision)},
+    headers:{'X-Owner':key.owner,'Authorization':'Bearer '+await proof(key),...headers},
     body:blob,signal:AbortSignal.timeout(18000),
   }).catch(()=>null);
+}
+async function request(key:Access, revision:number, blob?:Blob) {
+  const response = await send('/decks',key,{'X-Revision':String(revision)},blob);
   if (!response) throw new Error(revision ? offline : '无法连接云端，请检查网络后重试。');
-  if (response.status === 401) throw new Error(invalid);
+  if (response.status === 401) throw new CloudAuthError(invalid);
   if (!response.ok && response.status !== 409) throw new Error(offline);
   return response;
 }
@@ -98,8 +102,31 @@ async function packageForMac(key:Access,value:Collection) {
   return btoa(binary);
 }
 
-export async function enableSync(name:string,password:string) {
-  if (!desktop || !account() || account()?.username!==name) throw new Error('请在 Mac 登录后启用同步');
+export async function registerCloudSync(name:string,password:string,remember=true) {
+  const key = await deriveAccess(name,password);
+  const value = readCollection(name);
+  const response = await send('/register',key,{},await seal(value,key));
+  if (response?.status === 409) throw new Error('该账号已被注册，请直接登录或更换用户名。');
+  if (response?.status !== 204) throw new Error('无法连接云端完成注册，请检查网络后重试。');
+  latest.set(id(name),{revision:Number(response.headers.get('X-Revision')) || 1,value});
+  await keep(name,key,remember);
+}
+
+export async function enableSync(name:string,password:string,newCloudPassword?:string) {
+  if (!desktop) {
+    const {getCurrentUsername,loadAccounts,profileHash,saveCloudProfile} = await import('./auth');
+    if (!name || getCurrentUsername() !== name) throw new Error('请先登录当前账号再启用同步。');
+    const user = loadAccounts().find(a=>id(a.username) === id(name));
+    if (!user || await profileHash(user,password) !== user.passwordHash) throw new Error('当前登录密码有误。');
+    const cloudPass = newCloudPassword?.trim() ? newCloudPassword : password;
+    if (cloudPass.length < 12 || cloudPass.length > 128) {
+      throw new Error('云同步密码需为 12 至 128 位，请设置新的云同步密码。');
+    }
+    await registerCloudSync(name,cloudPass,true);
+    await saveCloudProfile(name,cloudPass);
+    return;
+  }
+  if (!account() || account()?.username!==name) throw new Error('请在 Mac 登录后启用同步');
   await updateSession('verify',{password});
   const key = await deriveAccess(name,password);
   if (!account()?.synced) {
@@ -161,20 +188,40 @@ export function syncDecks(name:string):Promise<boolean> {
 }
 
 export async function changePassword(password:string,next:string) {
-  const user = account();
-  if (!user?.synced) return updateSession('password',{password,next});
-  const old = await deriveAccess(user.username,password);
+  const user = desktop ? account() : null;
+  if (desktop && !user?.synced) return updateSession('password',{password,next});
+  const name = desktop ? user?.username : (await import('./auth')).getCurrentUsername();
+  if (!name) throw new Error('请先登录后再修改密码。');
+  if (!desktop) {
+    if (next.length < 12 || next.length > 128) throw new Error('新密码需为 12 至 128 位。');
+    if (next === password) throw new Error('新密码不能与当前密码相同。');
+  }
+  const old = await deriveAccess(name,password);
   const remote = await download(old);
-  const replacement = await deriveAccess(user.username,next);
-  const sync = {proof:await proof(old),nextProof:await proof(replacement),revision:remote.revision,
-    blob:await packageForMac(replacement,remote.value)};
-  await updateSession('password',{password,next,sync});
-  latest.delete(id(user.username));
-  await keep(user.username,replacement);
+  const replacement = await deriveAccess(name,next);
+  const nextProof = await proof(replacement);
+  if (desktop) {
+    const sync = {proof:await proof(old),nextProof,revision:remote.revision,
+      blob:await packageForMac(replacement,remote.value)};
+    await updateSession('password',{password,next,sync});
+  } else {
+    const response = await send('/rotate',old,{
+      'X-Revision':String(remote.revision),'X-New-Proof':nextProof,
+    },await seal(remote.value,replacement));
+    if (response?.status === 401) throw new CloudAuthError(invalid);
+    if (response?.status === 409) throw new Error('云端题库或密码已变更，请重新登录后重试。');
+    if (response?.status !== 204) throw new Error('无法确认云端密码是否已更新，请检查网络后重新登录。');
+    const {saveCloudProfile} = await import('./auth');
+    await saveCloudProfile(name,next);
+    const {rewrapWebKeys} = await import('./webModels');
+    await rewrapWebKeys(name,old,replacement);
+  }
+  latest.delete(id(name));
+  await keep(name,replacement);
 }
 
 export async function modelAccess(name:string) {
   const key = memory.get(id(name)) ?? await deviceKeys(name);
-  if (!key) throw new Error('请用已开启题库同步的账号重新登录，再设置在线模型。');
+  if (!key) throw new Error('请先在首页启用题库同步，或用已开启同步的账号重新登录，再设置在线模型。');
   return {owner:key.owner, encryption:key.encryption, token:await proof(key)};
 }

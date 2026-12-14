@@ -7,9 +7,28 @@ import {
   generateQuestionsFromNotes,
 } from '../src/services/evaluator';
 import { DEFAULT_SETTINGS } from '../src/services/storage';
+import { compressSolutionImage } from '../src/services/imageUpload';
+import type { AppSettings, SolutionPhoto } from '../src/types';
 
 describe('evaluateLocally', () => {
   const sampleQuestion = DEFAULT_DECKS[0].questions[0];
+
+  it('rewards explaining the reasoning over listing the same keywords', () => {
+    const keywords = sampleQuestion.keyPoints.map(kp => kp.keywords.slice(0, 3).join('、')).join('；');
+    const bare = evaluateLocally(sampleQuestion, keywords, []);
+    const reasoned = evaluateLocally(sampleQuestion,
+      `首先明确研究对象和方向，因为题设满足使用这个方法的前提，所以可以逐步推出：${keywords}。`, []);
+
+    expect(reasoned.persuasionScore).toBeGreaterThan(bare.persuasionScore!);
+    expect(reasoned.persuasionScore).toBeGreaterThanOrEqual(80);
+    expect(reasoned.persuasionScore).toBeLessThanOrEqual(100);
+    expect(reasoned.persuasionVerdict).toBe('convincing');
+    expect(reasoned.persuasionComment).toMatch(/我/);
+    expect(bare.persuasionScore).toBeGreaterThanOrEqual(0);
+    expect(bare.persuasionScore).toBeLessThanOrEqual(60);
+    expect(bare.score).toBeLessThan(80);
+    expect(evaluateLocally(sampleQuestion, '答案是 42', []).persuasionVerdict).toBe('unconvincing');
+  });
 
   it('scores a thorough explanation highly and marks key points mastered', () => {
     const goodAnswer = sampleQuestion.keyPoints
@@ -66,6 +85,118 @@ describe('generateQuestionsFromNotes (local mode)', () => {
     expect(questions).toHaveLength(2);
     expect(questions[0].keyPoints.length).toBeGreaterThanOrEqual(2);
     expect(questions[0].prompt).toContain('达朗贝尔原理');
+  });
+});
+
+describe('compressSolutionImage', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it('uses the image extension and keeps the original bytes without canvas support', async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    const photo = await compressSolutionImage(new File(['abc'], '解答.JPG'));
+    expect(photo).toMatchObject({
+      name: '解答.JPG', mimeType: 'image/jpeg', dataUrl: 'data:image/jpeg;base64,YWJj', size: 3,
+    });
+    expect(photo.id).toBeTruthy();
+  });
+
+  it('rejects non-images and enforces the upload limit even without canvas', async () => {
+    await expect(compressSolutionImage(new File(['abc'], '解答.txt'))).rejects.toThrow('图片');
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    const large = new File([new Uint8Array(4 * 1024 * 1024)], '解答.png', { type: 'image/png' });
+    await expect(compressSolutionImage(large)).rejects.toThrow('图片过大，请裁切或重新拍摄清晰的解答过程');
+  });
+});
+
+describe('evaluateExplanation solution photos', () => {
+  const question = DEFAULT_DECKS[0].questions[0];
+  const photo: SolutionPhoto = {
+    id: 'p1', name: '解答.jpg', dataUrl: 'data:image/jpeg;base64,YWJj', mimeType: 'image/jpeg', size: 3,
+  };
+  const gemini: AppSettings = {
+    ...DEFAULT_SETTINGS, provider: 'gemini', configured: ['gemini'], model: 'gemini-flash-latest',
+  };
+  const openai: AppSettings = {
+    ...DEFAULT_SETTINGS, provider: 'openai', configured: ['openai'], model: 'gpt-4o-mini',
+  };
+  const grading = {
+    score: 95, accuracyScore: 94, completenessScore: 90, clarityScore: 80,
+    persuasionScore: 60, persuasionVerdict: 'needs_bridge',
+    persuasionComment: '我看懂了计算，但不知道为什么要选这个参考方向。',
+  };
+  const completion = (feedback: unknown) => Response.json({
+    choices: [{ message: { content: JSON.stringify(feedback) } }],
+  });
+
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it.each(['local', 'deepseek', 'gemini', 'openai'] as const)(
+    'rejects %s when unsupported or not configured before making any request',
+    async provider => {
+      const request = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('unexpected request'));
+      await expect(evaluateExplanation(question, '补充说明', [], {
+        ...DEFAULT_SETTINGS, provider, configured: ['deepseek'],
+      }, [photo])).rejects.toThrow('拍照上传解答过程需要支持视觉的 Gemini 或 OpenAI 模型，请先切换到 Gemini / OpenAI 并在设置中配置密钥。');
+      expect(request).not.toHaveBeenCalled();
+    }
+  );
+
+  it('sends up to three Gemini inline images even after a 404 model fallback', async () => {
+    const request = vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response('', { status: 404 }))
+      .mockResolvedValueOnce(Response.json({ models: [] }))
+      .mockResolvedValue(Response.json({
+        candidates: [{ content: { parts: [{ text: JSON.stringify(grading) }] } }],
+      }));
+    const result = await evaluateExplanation(question, '', [], gemini, [photo, photo, photo, photo]);
+    for (const index of [0, 2]) {
+      const parts = JSON.parse(String(request.mock.calls[index][1]?.body)).contents[0].parts;
+      expect(parts).toHaveLength(4);
+      expect(parts[0].text).toContain('能否说服他人');
+      expect(parts[1]).toEqual({ inlineData: { mimeType: 'image/jpeg', data: 'YWJj' } });
+    }
+    expect(result.feedback).toMatchObject({
+      engine: 'ai', persuasionScore: 60, persuasionVerdict: 'needs_bridge',
+      persuasionComment: grading.persuasionComment,
+    });
+    expect(result.feedback.score).toBeLessThan(80);
+  });
+
+  it('sends OpenAI text and image_url together and reads the listener feedback', async () => {
+    const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(completion(grading));
+    const result = await evaluateExplanation(question, '先隔离圆轮', [], openai, [photo]);
+    const messages = JSON.parse(String(request.mock.calls[0][1]?.body)).messages;
+    expect(messages[1]).toEqual({ role: 'user', content: [
+      { type: 'text', text: expect.stringContaining('先隔离圆轮') },
+      { type: 'image_url', image_url: { url: photo.dataUrl } },
+    ] });
+    expect(result.feedback).toMatchObject({
+      engine: 'ai', persuasionScore: 60, persuasionVerdict: 'needs_bridge',
+      persuasionComment: grading.persuasionComment,
+    });
+  });
+
+  it('preserves rate limits and refuses to grade invalid photo responses locally', async () => {
+    const request = vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(Response.json({}, { status: 429 }))
+      .mockResolvedValueOnce(completion({}))
+      .mockResolvedValue(Response.json({}, { status: 429 }));
+    await expect(evaluateExplanation(question, '', [], openai, [photo])).rejects.toThrow('429');
+    await expect(evaluateExplanation(question, '说明', [], openai, [photo])).rejects.toThrow('有效评分');
+    const textOnly = await evaluateExplanation(question, '纯文字', [], openai);
+    expect(textOnly.feedback.engine).toBe('local');
+    expect(textOnly.warning).toContain('429');
+    expect(request).toHaveBeenCalledTimes(3);
+  });
+
+  it('normalizes malformed persuasion fields and keeps zero as a valid score', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(completion({
+      ...grading, persuasionScore: '0', persuasionVerdict: 'convincing', persuasionComment: '  ',
+    }));
+    const { feedback } = await evaluateExplanation(question, '', [], openai, [photo]);
+    expect(feedback.persuasionScore).toBe(0);
+    expect(feedback.persuasionVerdict).toBe('unconvincing');
+    expect(feedback.persuasionComment).toMatch(/我/);
   });
 });
 
@@ -145,6 +276,9 @@ describe('evaluateExplanation Gemini 503 resilience', () => {
     expect(res.warning).toBeUndefined();
     expect(res.feedback.engine).toBe('ai');
     expect(res.feedback.score).toBe(88);
+    expect(res.feedback.persuasionScore).toBe(89);
+    expect(res.feedback.persuasionVerdict).toBe('convincing');
+    expect(res.feedback.persuasionComment).toBeTruthy();
   });
 });
 

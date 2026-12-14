@@ -1,14 +1,16 @@
-export const CIRCUIT_FIELDS = `\`circuitSpec.topology\` 只能从以下 7 种标准电工图谱中择一：
-   - \`"series_loop"\`：单回路串联电路（用于参考方向、KVL、单回路相量、RLC 串联）。字段：
-     \`left\`, \`top\`, \`right\`, \`bottom\`（元件对象 \`{ "kind": "voltage_source|current_source|resistor|inductor|capacitor|impedance|wire", "label": "E", "value": "10V", "polarity": "+|-|up|down" }\`），可选 \`loopCurrentLabel\`, \`portVoltageLabel\`, \`portLabels: ["a","b"]\`。
-   - \`"parallel_branches"\`：并联多支路电路（用于电源互换合并、节点电压法、并联电容功率因数补偿）。字段：
-     \`branches: [{ "elements": [...], "currentLabel": "I_1", "currentDir": "down" }]\`（2~4 条支路），可选 \`totalCurrentLabel\`。
-   - \`"thevenin_equiv"\`：戴维南等效电路（虚线框内 \`E_d\` 串 \`R_d\` 接外部负载 \`R_L\`）。字段：\`edLabel\`, \`rdLabel\`, \`loadLabel\`, \`loadVoltageLabel\`, \`loadCurrentLabel\`。
-   - \`"phasor_diagram"\`：精确复平面相量图（用于 RLC 串联、RC 移相半圆图、并联电容补偿、三相相量合成）。字段：
-     \`phasors: [{ "label": "\\\\dot{U}", "angleDeg": 0, "magnitude": 0.9, "color": "blue|red|green|amber|purple|slate", "dashed": false }]\`，可选 \`semicircle: true\`, \`angleArcs: [{ "fromDeg": 0, "toDeg": -53, "label": "-53°" }]\`。
-   - \`"three_phase"\`：三相交流电路（\`connection: "Y0" | "Y" | "Delta"\`, \`neutralBroken: true|false\`, \`phaseLabels: ["R_1","R_2","R_3"]\`, \`lineVoltageLabel\`）。
-   - \`"transformer"\`：单相变压器与阻抗匹配电路（\`sourceLabel\`, \`r0Label\`, \`n1Label\`, \`n2Label\`, \`secondaryLoadLabel\`, \`reflectedLabel\`）。
-   - \`"power_balance"\`：功率平衡或分压汇总图（\`sources: [{ "label": "电压源 E", "value": "发出 20W" }]\`, \`loads: [{ "label": "电阻 R", "value": "吸收 12W" }]\`, \`footerNote\`）。`;
+export const CIRCUIT_FIELDS = `circuitSpec 为对象，含 topology 及对应字段。以下 11 种拓扑中只选一种。
+元件对象字段为 kind（voltage_source/current_source/resistor/inductor/capacitor/impedance/wire），可选短符号 label、数值 value、极性或方向 polarity（+/-/up/down/left/right）。支路数组按从上到下或从左到右列 1~2 个元件。
+- series_loop 单回路。left、top、right、bottom 各一个元件，至少两个非导线。可选 loopCurrentLabel、portVoltageLabel、portLabels[2]。
+- parallel_branches 并联。branches 为 2~4 个支路对象，每个含 elements 元件数组，可选 currentLabel、currentDir(up/down)。可选 totalCurrentLabel。
+- two_mesh 双网孔或 T 形原电路。leftBranch、middleBranch、rightBranch 为支路数组，topLeft、topRight 各一个元件，中支路必有元件，全图至少三个非导线。可选 nodeLabels[2]、branchCurrentLabels[3]。
+- bridge 电桥。topLeft、bottomLeft、topRight、bottomRight 各一个桥臂元件。可选 diagonal 中间支路数组、inputLabel、outputLabel、bridgeNodes[2]。
+- rc_rl_switch 一阶换路。source 为电压源或电流源，storage 为电容或电感，switchAction(close/open)，可选 switchLabel、串联电阻 r1、并联电阻 r2。
+- magnetic_circuit 气隙铁心磁路。turnsLabel、currentLabel、coreLabel、airGapLabel、fluxLabel。
+- thevenin_equiv 戴维南等效图。edLabel、rdLabel、loadLabel、loadVoltageLabel、loadCurrentLabel。要求求解等效参数时只画原电路。
+- phasor_diagram 相量图。phasors 数组含 label、angleDeg、magnitude、color、dashed，可选 semicircle、angleArcs 数组（fromDeg、toDeg、label）。
+- three_phase 三相。connection(Y/Y0/Delta)、neutralBroken、phaseLabels[3]、lineVoltageLabel。
+- transformer 变压器。sourceLabel、r0Label、n1Label、n2Label、secondaryLoadLabel、reflectedLabel。
+- power_balance 功率平衡。sources、loads 数组各含 1~3 个 label 和 value 对象，可选 footerNote。`;
 
 /**
  * System guide for Electrical Engineering (电工学 / 电路分析 / 正弦交流 / 三相电路 / 磁路与变压器)

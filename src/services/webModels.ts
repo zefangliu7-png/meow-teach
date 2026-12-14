@@ -30,6 +30,31 @@ export async function saveWebKeys(changes:KeyChanges) {
   return webConfigured(name);
 }
 
+export async function rewrapWebKeys(name:string, old:{owner:string; encryption:CryptoKey}, next:{owner:string; encryption:CryptoKey}) {
+  const records = modelRecords(name);
+  const ids = Object.keys(records) as Online[];
+  if (!ids.length) return;
+  const updated:Partial<Record<Online,string>> = {};
+  for (const id of ids) {
+    const record = records[id];
+    if (!record) continue;
+    try {
+      const bytes = Uint8Array.from(atob(record),c=>c.charCodeAt(0));
+      const plain = await crypto.subtle.decrypt({
+        name:'AES-GCM',iv:bytes.slice(0,12),additionalData:context(old.owner,id),
+      },old.encryption,bytes.slice(12));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const sealed = await crypto.subtle.encrypt({
+        name:'AES-GCM',iv,additionalData:context(next.owner,id),
+      },next.encryption,plain);
+      updated[id] = btoa(String.fromCharCode(...iv,...new Uint8Array(sealed)));
+    } catch {
+      // Drop unreadable legacy records cleanly so settings can prompt re-entry if needed.
+    }
+  }
+  localStorage.setItem(modelSlot(name),JSON.stringify(updated));
+}
+
 export async function requestModel(path:string,body:unknown) {
   const name = current();
   const id = path.split('/')[1] as Online;

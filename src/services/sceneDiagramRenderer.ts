@@ -1,4 +1,5 @@
 import { formatMathTspans, parseAndRenderFbdSpec } from './fbdRenderer';
+import { repairSavedCircuit } from './circuitRenderer';
 
 export type SceneType =
   | 'wedge_roller'
@@ -9,6 +10,12 @@ export type SceneType =
   | 'disk_impact'
   | 'concave_roller'
   | 'scissor_jack'
+  | 'fixed_incline_roller'
+  | 'cart_pendulum'
+  | 'rod_impact'
+  | 'rotating_rigid_body'
+  | 'rotating_track_slider'
+  | 'roller_spring'
   | 'spring_mass_damper';
 
 export interface SceneDiagramSpec {
@@ -22,7 +29,8 @@ export interface SceneDiagramSpec {
   /** Third body mass or name (for 3-body pulley system), e.g. "m_3" */
   tertiaryLabel?: string;
   /** Shape of moving body on wedge/cart: cylinder (roller) or block */
-  bodyShape?: 'cylinder' | 'block';
+  bodyShape?: 'cylinder' | 'block' | 'disk' | 'rod';
+  springAttach?: 'center' | 'top';
   /** Angle symbol, e.g. "\\alpha", "\\theta" */
   angleLabel?: string;
   /** Angle value in degrees (default 26) */
@@ -172,7 +180,7 @@ function renderWedgeRoller(spec: SceneDiagramSpec): string {
   const cyContact = gy - baseW * frac * Math.tan(rad);
 
   const isBlock = spec.bodyShape === 'block';
-  const r = isBlock ? 17 : 21;
+  const r = isBlock ? 12 : 21;
   const bodyCx = cxContact + nx * r;
   const bodyCy = cyContact + ny * r;
 
@@ -333,12 +341,7 @@ function renderCartRoller(spec: SceneDiagramSpec): string {
   }
 
   // External force on cart
-  const fLabel = spec.forceLabel || 'F';
-  const fy = cartY + cartH / 2;
-  parts.push(
-    `<line x1="${cartX + cartW}" y1="${fy}" x2="${cartX + cartW + 56}" y2="${fy}" stroke="#DC2626" stroke-width="2.6" stroke-linecap="round" marker-end="url(#sc-arr-red)"/>`
-  );
-  parts.push(mLabel(cartX + cartW + 64, fy + 4, fLabel, '#DC2626', 'start', 14));
+  if (spec.forceLabel) parts.push(cartForce(spec.forceLabel, spec.forceDir === 'left', cartY + cartH / 2));
 
   return wrapSvg(parts.join(''), W, H);
 }
@@ -515,23 +518,32 @@ function renderRodSpringRope(spec: SceneDiagramSpec): string {
 }
 
 function renderPendulumSpring(spec: SceneDiagramSpec): string {
+  const cart = spec.scene === 'cart_pendulum';
   const W = 320;
   const H = 190;
   const ox = 148;
   const oy = 38;
   const angleDeg = Math.max(18, Math.min(42, spec.angleDeg ?? 30));
   const rad = (angleDeg * Math.PI) / 180;
-  const len = 104;
+  const len = cart ? 82 : 104;
   const bx = ox + len * Math.sin(rad);
   const by = oy + len * Math.cos(rad);
 
   const parts: string[] = [];
-  parts.push(ceilingLine(104, 192, oy));
-  parts.push(`<circle cx="${ox}" cy="${oy}" r="3.6" fill="#1E293B"/>`);
+  if (cart) {
+    parts.push(groundLine(26, 294, 174),
+      '<rect x="76" y="141" width="148" height="23" fill="#F1F5F9" stroke="#1E293B" stroke-width="2"/>',
+      '<path d="M98 141V38H148 M98 61L121 38" fill="none" stroke="#1E293B" stroke-width="3"/>',
+      '<circle cx="103" cy="169" r="5" fill="#334155"/><circle cx="197" cy="169" r="5" fill="#334155"/>',
+      mLabel(150, 157, spec.primaryLabel || 'M'));
+    if (spec.forceLabel) parts.push(cartForce(spec.forceLabel, spec.forceDir === 'left', 153));
+  } else {
+    parts.push(ceilingLine(104, 192, oy));
+  }
   parts.push(mLabel(ox - 14, oy - 12, 'O', '#1E293B', 'end', 12));
-  parts.push(`<line x1="${ox}" y1="${oy}" x2="${ox}" y2="168" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4 3"/>`);
+  parts.push(`<line x1="${ox}" y1="${oy}" x2="${ox}" y2="${cart ? 136 : 168}" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4 3"/>`);
 
-  if (spec.springLabel) {
+  if (spec.springLabel && !cart) {
     parts.push(`<path d="${coilSpringPath(ox, oy, bx, by, 7, 6)}" fill="none" stroke="#D97706" stroke-width="2"/>`);
     parts.push(mLabel((ox + bx) / 2 + 16, (oy + by) / 2 - 4, spec.springLabel, '#D97706', 'start', 12.5));
   } else {
@@ -546,7 +558,7 @@ function renderPendulumSpring(spec: SceneDiagramSpec): string {
   parts.push(mLabel(ox + 15, oy + arcR + 14, spec.angleLabel || '\\theta', '#0891B2', 'middle', 12.5));
 
   parts.push(`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="12" fill="#FEF3C7" stroke="#B45309" stroke-width="2.2"/>`);
-  parts.push(mLabel(bx, by + 4.5, spec.primaryLabel || 'm', '#B45309', 'middle', 12.5));
+  parts.push(pinCircle(ox, oy), mLabel(bx, by + 4.5, (cart ? spec.secondaryLabel : spec.primaryLabel) || 'm', '#B45309', 'middle', 12.5));
 
   return wrapSvg(parts.join(''), W, H);
 }
@@ -632,11 +644,8 @@ function renderScissorJack(spec: SceneDiagramSpec): string {
   parts.push(`<circle cx="${cx - halfW}" cy="${midY}" r="3.5" fill="#1E293B"/>`);
   parts.push(`<circle cx="${cx + halfW}" cy="${midY}" r="3.5" fill="#1E293B"/>`);
   parts.push(`<circle cx="${cx}" cy="${botY}" r="4" fill="#059669"/>`);
-  parts.push(
-    `<line x1="${cx}" y1="12" x2="${cx}" y2="${topY - 4}" stroke="#DC2626" stroke-width="2.6" stroke-linecap="round" marker-end="url(#sc-arr-red)"/>`
-  );
-  parts.push(mLabel(cx + 12, 28, spec.forceLabel || 'P', '#DC2626', 'start', 13.5));
-  parts.push(mLabel(cx, midY - 10, spec.primaryLabel || 'F', '#D97706', 'middle', 12.5));
+  if (spec.forceLabel) parts.push(force(`M${cx} 12V${topY - 4}`), mLabel(cx + 12, 28, spec.forceLabel, '#DC2626', 'start', 13.5));
+  if (spec.primaryLabel) parts.push(mLabel(cx, midY - 10, spec.primaryLabel, '#D97706', 'middle', 12.5));
   parts.push(mLabel(cx - 26, midY + 26, spec.angleLabel || '\\theta', '#0891B2', 'middle', 12));
 
   return wrapSvg(parts.join(''), W, H);
@@ -707,6 +716,115 @@ function renderSpringMassDamper(spec: SceneDiagramSpec): string {
   return wrapSvg(parts.join(''), W, H);
 }
 
+const ink = '#1E293B';
+const line = (d: string, width = 1.8) => `<path d="${d}" stroke="${ink}" stroke-width="${width}" fill="none"/>`;
+const motion = (d: string) => `<path d="${d}" fill="none" stroke="#0891B2" stroke-width="2" marker-end="url(#sc-arr-teal)"/>`;
+const force = (d: string) => `<path d="${d}" fill="none" stroke="#DC2626" stroke-width="2" marker-end="url(#sc-arr-red)"/>`;
+
+function cartForce(label: string, left: boolean, y: number) {
+  return force(`M${left ? 76 : 224} ${y}h${left ? -44 : 44}`) +
+    mLabel(left ? 23 : 277, y + 4, label, '#DC2626', left ? 'end' : 'start');
+}
+
+// Tangent/normal coordinates keep the roller, spring and slope in contact.
+function renderFixedSurface(spec: SceneDiagramSpec): string {
+  const spring = spec.scene === 'roller_spring';
+  const inclined = !spring || spec.surface === 'incline';
+  const block = !spring && spec.bodyShape === 'block';
+  const angle = inclined ? Math.max(12, Math.min(60, spec.angleDeg ?? 24)) : 0;
+  const rad = angle * Math.PI / 180;
+  const width = inclined ? Math.min(208, 158 / Math.tan(rad)) : 250;
+  const height = width * Math.tan(rad);
+  const x = inclined ? (300 - width) / 2 : 30;
+  const y = inclined ? 212 : 136;
+  const length = width / Math.cos(rad);
+  const cx = length * (spring ? 0.42 : 0.52);
+  const radius = block ? 15 : 26;
+  const parts = [groundLine(x, x + width, y)];
+  if (inclined) {
+    parts.push(`<rect x="${x + width}" y="${y - height}" width="9" height="${height}" fill="url(#sc-hatch)"/>`,
+      line(`M${x} ${y}l${width} ${-height}v${height}`, 2.1),
+      line(`M${x + 37} ${y}A37 37 0 0 0 ${x + 37 * Math.cos(rad)} ${y - 37 * Math.sin(rad)}`, 1.3),
+      mLabel(x + 60 * Math.cos(rad / 2), y - 60 * Math.sin(rad / 2) + 3, spec.angleLabel || '\\alpha'));
+  }
+  parts.push(`<g transform="translate(${x} ${y}) rotate(${-angle})">`,
+    block ? `<rect x="${cx - 24}" y="-30" width="48" height="30" fill="#F1F5F9" stroke="${ink}" stroke-width="2"/>`
+      : `<circle cx="${cx}" cy="-26" r="26" fill="#F8FAFC" stroke="${ink}" stroke-width="2"/>`,
+    mLabel(cx, block ? -10 : -62, spec.primaryLabel || 'm'));
+  if (!block && (spring || spec.radiusLabel)) {
+    parts.push(line(`M${cx} -26l-20 -16.61`, 1.2), mLabel(cx - 20, -28, spec.radiusLabel || 'R', ink, 'end', 12));
+  }
+  if (spring) {
+    const sy = (spec.springAttach ?? spec.ropeAttach) === 'top' ? -52 : -26;
+    const wall = length - 22;
+    parts.push(`<rect x="${wall}" y="-68" width="8" height="68" fill="url(#sc-hatch)"/>`,
+      line(`M${wall} -68V0`, 2),
+      line(coilSpringPath(cx + 26, sy, wall, sy, 6, 7)), line(`M${cx} ${sy}h26`),
+      mLabel((cx + 26 + wall) / 2, sy - 13, spec.springLabel || 'k'));
+  } else {
+    if (spec.motionLabel) parts.push(motion(`M${cx - 32} ${-radius}h-46`),
+      mLabel(cx - 55, -radius - 10, spec.motionLabel, '#0891B2'));
+    if (spec.forceLabel) {
+      const left = spec.forceDir === 'left' || spec.forceDir === 'down';
+      const start = left ? cx + 76 : cx + 27;
+      parts.push(force(`M${start} ${-radius}h${left ? -49 : 49}`), mLabel(cx + 52, -radius - 10, spec.forceLabel, '#DC2626'));
+    }
+  }
+  if (!block) parts.push(`<circle cx="${cx}" cy="-26" r="2.6" fill="${ink}"/>`);
+  parts.push('</g>');
+  return wrapSvg(parts.join(''), 320, inclined ? 238 : 160);
+}
+
+function renderRodImpact(spec: SceneDiagramSpec): string {
+  return wrapSvg([
+    ceilingLine(145, 223, 22), pinHinge(184, 35),
+    '<rect x="179" y="30" width="10" height="126" rx="5" fill="#E2E8F0" stroke="#1E293B" stroke-width="2"/>',
+    pinCircle(184, 35), mLabel(164, 42, 'O'), mLabel(198, 43, 'A'), mLabel(184, 172, 'B'),
+    mLabel(162, 93, spec.primaryLabel || 'm_1'),
+    line('M211 35H239 M211 151H239 M232 35V151 M228 39l8 -8 M228 155l8 -8', 1.1),
+    mLabel(247, 97, spec.lengthLabel || 'l'),
+    '<circle cx="128" cy="145" r="10" fill="#F1F5F9" stroke="#1E293B" stroke-width="2"/>',
+    mLabel(128, 171, spec.secondaryLabel || 'm_2'),
+    motion('M50 145H111'), mLabel(81, 134, spec.motionLabel || 'v_0', '#0891B2'),
+  ].join(''));
+}
+
+function renderRotatingBody(spec: SceneDiagramSpec): string {
+  const rod = spec.bodyShape === 'rod';
+  const x = rod ? 174 : 154;
+  const y = rod ? 80 : 92;
+  return wrapSvg([
+    rod ? '<rect x="109" y="109" width="150" height="12" rx="6" transform="rotate(-30 114 115)" fill="#E2E8F0" stroke="#1E293B" stroke-width="2"/>'
+      : '<circle cx="154" cy="92" r="68" fill="#F8FAFC" stroke="#1E293B" stroke-width="2"/>',
+    line(`M114 115L${x} ${y}`, 1.3), pinHinge(114, 115, 'left'), pinCircle(114, 115),
+    `<circle cx="${x}" cy="${y}" r="3" fill="${ink}"/>`,
+    mLabel(114, 136, 'O'), mLabel(x + 6, y + 17, 'C'),
+    mLabel((x + 114) / 2 - 5, (y + 115) / 2 - 10, spec.lengthLabel || (rod ? 'l' : 'e')),
+    mLabel(rod ? 210 : 184, rod ? 42 : 70, spec.primaryLabel || 'm'),
+    motion('M114 152A37 37 0 0 0 151 115'), mLabel(166, 140, spec.motionLabel || '\\omega', '#0891B2'),
+  ].join(''));
+}
+
+function renderTrackSlider(spec: SceneDiagramSpec): string {
+  const disk = spec.bodyShape === 'disk';
+  const x = disk ? 136 : 62;
+  const ball = disk ? 197 : 208;
+  const parts = [
+    disk ? '<circle cx="136" cy="102" r="90" fill="#F8FAFC" stroke="#1E293B" stroke-width="2"/>' : '',
+    line(`M${x} 90H${disk ? 225 : 285} M${x} 114H${disk ? 225 : 285}`, 2),
+    pinCircle(x, 102), mLabel(x + 12, 132, 'O'),
+    motion(`M${x} 69a33 33 0 1 0 0 66`), mLabel(x - 41, 88, spec.baseMotionLabel || '\\omega', '#0891B2'),
+    spec.bodyShape === 'block'
+      ? `<rect x="${ball - 14}" y="90" width="28" height="24" fill="#E2E8F0" stroke="#1E293B" stroke-width="2"/>`
+      : `<circle cx="${ball}" cy="102" r="12" fill="#E2E8F0" stroke="#1E293B" stroke-width="2"/>`,
+    mLabel(ball, 135, spec.primaryLabel || 'm'), motion(`M${ball} 75h54`),
+    mLabel(ball + 28, 64, spec.motionLabel || 'v_r', '#0891B2'),
+  ];
+  if (spec.springLabel) parts.push(line(coilSpringPath(x + 4, 102, ball - (spec.bodyShape === 'block' ? 14 : 12), 102, disk ? 4 : 7, 6)),
+    mLabel((x + ball) / 2, 80, spec.springLabel));
+  return wrapSvg(parts.join(''), 320, 205);
+}
+
 const VALID_SCENES: SceneType[] = [
   'wedge_roller',
   'cart_roller',
@@ -717,6 +835,12 @@ const VALID_SCENES: SceneType[] = [
   'concave_roller',
   'scissor_jack',
   'spring_mass_damper',
+  'fixed_incline_roller',
+  'cart_pendulum',
+  'rod_impact',
+  'rotating_rigid_body',
+  'rotating_track_slider',
+  'roller_spring',
 ];
 
 /**
@@ -737,7 +861,26 @@ export function parseAndRenderSceneDiagram(raw: unknown): string | undefined {
   }
 
   const spec = obj as unknown as SceneDiagramSpec;
-  switch (scene) {
+  if (spec.angleDeg !== undefined && !Number.isFinite(spec.angleDeg)) return;
+  try {
+    const svg = renderScene(spec);
+    return svg?.replace('<svg ', `<svg data-scene="${scene}" `);
+  } catch {
+    return undefined;
+  }
+}
+
+function renderScene(spec: SceneDiagramSpec) {
+  switch (spec.scene) {
+    case 'fixed_incline_roller':
+    case 'roller_spring':
+      return renderFixedSurface(spec);
+    case 'rod_impact':
+      return renderRodImpact(spec);
+    case 'rotating_rigid_body':
+      return renderRotatingBody(spec);
+    case 'rotating_track_slider':
+      return renderTrackSlider(spec);
     case 'wedge_roller':
       return renderWedgeRoller(spec);
     case 'cart_roller':
@@ -746,6 +889,7 @@ export function parseAndRenderSceneDiagram(raw: unknown): string | undefined {
       return renderPulleyRollerBlock(spec);
     case 'rod_spring_rope':
       return renderRodSpringRope(spec);
+    case 'cart_pendulum':
     case 'pendulum_spring':
       return renderPendulumSpring(spec);
     case 'disk_impact':
@@ -759,4 +903,125 @@ export function parseAndRenderSceneDiagram(raw: unknown): string | undefined {
     default:
       return undefined;
   }
+}
+
+const incline = /斜面|倾角|斜坡/;
+const rolling = /圆柱|圆盘|滚轮|纯滚/;
+const impact = /碰|撞/;
+function movingWedge(text: string) {
+  if (/固定.{0,6}(斜面|斜坡|楔)|斜面固定/.test(text)) return false;
+  return /楔|动斜面|光滑水平面.*斜面|斜面.*光滑水平|三角形?(物块|滑块)|斜面体|斜面.*可移动/.test(text);
+}
+
+export function validateMechanicsMatchesPrompt(spec: SceneDiagramSpec, text: string): boolean {
+  const t = text.replace(/\s/g, '');
+  switch (spec?.scene) {
+    case 'wedge_roller': return movingWedge(t);
+    case 'fixed_incline_roller': return incline.test(t) && !movingWedge(t) && !(/弹簧/.test(t) && rolling.test(t));
+    case 'cart_roller': return /小车|平板车|滑车|车厢/.test(t) && !/单摆|摆杆|摆球|摆锤/.test(t);
+    case 'cart_pendulum': return /小车|平板车|滑块|滑车|车厢/.test(t) && /摆|细杆/.test(t);
+    case 'pulley_roller_block': return /滑轮/.test(t) || (/绳/.test(t) && /重物|悬挂|物块/.test(t));
+    case 'rod_spring_rope': return /杆/.test(t) && !impact.test(t);
+    case 'pendulum_spring': return /摆/.test(t) && !/小车|平板车|滑车|车厢/.test(t);
+    case 'disk_impact': return impact.test(t) && /圆盘|圆柱|飞轮|轮/.test(t) && (!/杆/.test(t) || /圆盘/.test(t));
+    case 'rod_impact': return impact.test(t) && /杆/.test(t);
+    case 'concave_roller': return /凹|圆弧槽|圆弧面|半圆|圆柱槽/.test(t);
+    case 'scissor_jack': return /剪叉|菱形|千斤顶|四杆/.test(t);
+    case 'spring_mass_damper': return /弹簧|阻尼|振动|谐振|吸振/.test(t) && !rolling.test(t);
+    case 'rotating_rigid_body': return /定轴|偏心|曲柄|转子|轴承|铰链|飞轮/.test(t) && !impact.test(t);
+    case 'rotating_track_slider': return /转盘|导槽|直管|细管|科氏|非惯性|牵连|转动平台/.test(t);
+    case 'roller_spring': return /弹簧/.test(t) && rolling.test(t);
+    default: return false;
+  }
+}
+
+// Match legacy renderer geometry only with its own marker present. Arbitrary
+// triangles, circles or mathematical symbols in handwritten figures are ambiguous.
+function savedScene(svg: string): SceneType | undefined {
+  const scene = svg.match(/data-scene=["'](\w+)["']/)?.[1] as SceneType | undefined;
+  if (scene && VALID_SCENES.includes(scene)) return scene;
+  if (/滑轮|pulley/i.test(svg)) return 'pulley_roller_block';
+  if (/菱形|剪叉|scissor/i.test(svg)) return 'scissor_jack';
+  if (/凹圆弧|圆弧槽|concave/i.test(svg)) return 'concave_roller';
+  if (/wedge|楔块/i.test(svg) || (/<polygon\b/.test(svg) && />M</.test(svg) && /斜面|sc-hatch/.test(svg))) return 'wedge_roller';
+  if (!svg.includes('sc-hatch')) return;
+  if (/points="68,148 248,148 /.test(svg)) return 'wedge_roller';
+  if (/points="160,48 234,104 160,160 86,104"/.test(svg)) return 'scissor_jack';
+  if (/A 114 114 0 0 0/.test(svg)) return 'concave_roller';
+  if (/cx="(?:236|216)" cy="[\d.]+" r="15"/.test(svg)) return 'pulley_roller_block';
+  if (/cx="186" cy="104" r="46"/.test(svg)) return 'disk_impact';
+  if (/x="76" y="117" width="148"/.test(svg)) return 'cart_roller';
+  if (/x="76" y="109" width="168"/.test(svg)) return 'rod_spring_rope';
+  if (/cx="148" cy="38"/.test(svg)) return 'pendulum_spring';
+  if (/x="128" y="102" width="46"/.test(svg)) return 'spring_mass_damper';
+}
+
+export function diagnoseSavedDiagram(svg: string | undefined, text: string, subjectKind: string):
+  { svg?: string; mismatchReason?: string } {
+  const hidden = { svg: undefined, mismatchReason: '原示意图与题干结构不一致，已自动隐藏' };
+  if (subjectKind === 'electrical') {
+    const repaired = repairSavedCircuit(svg, text);
+    return svg && !repaired ? hidden : { svg: repaired };
+  }
+  if (subjectKind === 'mechanics' && svg) {
+    if (/ce-b|data-topology=|电阻|电容|电感|电压源|电流源/.test(svg)) return hidden;
+    const scene = savedScene(svg);
+    if (scene && !validateMechanicsMatchesPrompt({ scene }, text)) return hidden;
+  }
+  return { svg };
+}
+
+// Legacy model output is never used to rescue a rejected spec. Restrict it to
+// inert SVG primitives, local references and a single document element.
+function cleanRawDiagram(raw: unknown, text: string): string | undefined {
+  if (typeof raw !== 'string' || raw.length > 80000 || typeof DOMParser === 'undefined' ||
+      !/^\s*<svg\b[\s\S]*<\/svg>\s*$/.test(raw) || /<!|<\?/.test(raw)) return;
+  const doc = new DOMParser().parseFromString(raw, 'image/svg+xml');
+  const root = doc.documentElement;
+  if (root.nodeName !== 'svg' || doc.querySelector('parsererror')) return;
+  let count = 0;
+  for (const node of doc.querySelectorAll('*')) {
+    if (!/^(svg|g|defs|marker|pattern|line|path|rect|circle|ellipse|polygon|polyline|text|tspan|title|desc)$/.test(node.nodeName)) return;
+    for (const attr of node.attributes) {
+      if (!/^(xmlns|viewBox|width|height|x[12]?|y[12]?|dx|dy|cx|cy|r[xy]?|points|d|id|fill|stroke|opacity|stroke-width|stroke-dasharray|stroke-linecap|stroke-linejoin|font-size|font-family|font-weight|text-anchor|transform|marker-end|marker-start|refX|refY|markerWidth|markerHeight|orient|patternUnits|patternTransform|paint-order|data-scene)$/.test(attr.name)) return;
+      if (/\\|\/\*|url\s*\(/i.test(attr.value) && !/^url\(#[\w-]+\)$/.test(attr.value)) return;
+    }
+    if (!node.closest('defs, marker, pattern') && /^(line|path|rect|circle|ellipse|polygon|polyline)$/.test(node.nodeName) &&
+        node.attributes.length && /[1-9]/.test(node.outerHTML)) count++;
+  }
+  if (count < 3 || !root.querySelector('text')?.textContent?.trim()) return;
+  return diagnoseSavedDiagram(new XMLSerializer().serializeToString(root), text, 'mechanics').svg;
+}
+
+export function questionMechanicsDiagram(rawSpec: unknown, rawSvg: unknown, text: string): string | undefined {
+  if (rawSpec == null) return cleanRawDiagram(rawSvg, text);
+  if (typeof rawSpec !== 'object') return;
+  let spec = rawSpec as SceneDiagramSpec;
+  if (spec.scene === 'wedge_roller' && incline.test(text) && !movingWedge(text.replace(/\s/g, ''))) {
+    spec = { ...spec, scene: 'fixed_incline_roller',
+      primaryLabel: spec.secondaryLabel || (spec.primaryLabel === 'M' ? undefined : spec.primaryLabel) };
+  }
+  if (spec.scene === 'disk_impact' && impact.test(text) && /杆/.test(text) && !/圆盘/.test(text)) {
+    spec = { ...spec, scene: 'rod_impact' };
+  }
+  if (!validateMechanicsMatchesPrompt(spec, text)) return;
+  if (spec.scene === 'fixed_incline_roller' || spec.scene === 'cart_roller' || spec.scene === 'wedge_roller') {
+    if (/物块|滑块|木块/.test(text) && !rolling.test(text)) spec = { ...spec, bodyShape: 'block' };
+    if (rolling.test(text) && !/物块|滑块|木块/.test(text)) spec = { ...spec, bodyShape: 'cylinder' };
+  }
+  if (spec.scene === 'roller_spring') {
+    spec = { ...spec, surface: incline.test(text) ? 'incline' : 'horizontal' };
+    if (/顶部|最高点|上缘/.test(text)) spec.springAttach = 'top';
+    if (/圆心|中心轴/.test(text)) spec.springAttach = 'center';
+  }
+  if (spec.scene === 'rotating_rigid_body' && /曲柄|细杆/.test(text) && !/圆盘/.test(text)) {
+    spec = { ...spec, bodyShape: 'rod' };
+  }
+  if (spec.scene === 'rotating_track_slider' && /转盘|圆盘/.test(text) && !spec.bodyShape) {
+    spec = { ...spec, bodyShape: 'disk' };
+  }
+  if ((spec.scene === 'rotating_track_slider' || spec.scene === 'pendulum_spring') && !/弹簧/.test(text)) {
+    spec = { ...spec, springLabel: undefined };
+  }
+  return parseAndRenderSceneDiagram(spec);
 }

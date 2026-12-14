@@ -7,6 +7,31 @@ import type { QuestionAttempt } from '../src/types';
 describe('buildRoundReport & exportReportToMarkdown', () => {
   const deck = DEFAULT_DECKS[0];
 
+  it.each([
+    ['', '（已拍照上传 2 张解答过程）'],
+    ['取向右为正', '[已拍照 2 张] 取向右为正'],
+  ])('summarizes photo submissions with optional text "%s" and exports persuasion', (content, expected) => {
+    const q = deck.questions[0];
+    const report = buildRoundReport(deck, [{
+      questionId: q.id, questionTitle: q.title, questionPrompt: q.prompt,
+      skipped: false, durationSec: 25,
+      turns: [{
+        role: 'user', content, timestamp: 1, inputMode: content ? 'hybrid' : 'photo',
+        photoCount: 2, photoNames: ['1.jpg', '2.jpg'],
+      }],
+      finalFeedback: {
+        ...evaluateLocally(q, '', []), engine: 'ai', persuasionScore: 55,
+        persuasionVerdict: 'needs_bridge', persuasionComment: '我还没看懂第二步为何能消去未知量。',
+      },
+    }], 25);
+
+    expect(report.gaps[0].userSaidSummary).toBe(expected);
+    const markdown = exportReportToMarkdown(report);
+    expect(markdown).toContain(expected);
+    expect(markdown).not.toContain('（未作答）');
+    expect(markdown).toContain('- **说服力评估**：55 分（还差临门一脚） — 我还没看懂第二步为何能消去未知量。');
+  });
+
   it('collects missed and partial key points into focused gap review items', () => {
     const q1 = deck.questions[0];
     const q2 = deck.questions[1];

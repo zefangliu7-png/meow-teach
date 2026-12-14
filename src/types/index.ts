@@ -104,11 +104,25 @@ export interface KeyPointAssessment {
   comment: string;
 }
 
+export type PersuasionVerdict = 'convincing' | 'needs_bridge' | 'unconvincing';
+
+/** Transient composer state only. Reports store photo metadata on DialogueTurn. */
+export interface SolutionPhoto {
+  id: string;
+  name: string;
+  dataUrl: string;
+  mimeType: string;
+  size: number;
+}
+
 export interface FeedbackResult {
   score: number; // 0 - 100
   accuracyScore: number; // 0 - 100
   completenessScore: number; // 0 - 100
   clarityScore: number; // 0 - 100
+  persuasionScore?: number; // 0 - 100
+  persuasionVerdict?: PersuasionVerdict;
+  persuasionComment?: string;
   praise: string;
   summary: string;
   pointAssessments: KeyPointAssessment[];
@@ -123,6 +137,9 @@ export interface DialogueTurn {
   content: string;
   timestamp: number;
   feedback?: FeedbackResult;
+  inputMode?: 'voice_text' | 'photo' | 'hybrid';
+  photoCount?: number;
+  photoNames?: string[];
 }
 
 export interface QuestionAttempt {

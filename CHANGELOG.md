@@ -7,6 +7,26 @@
 
 ---
 
+## [v1.4.0] - 2026-12-14
+
+### 新增
+- **全设备自助云账号注册与密码修改**（`cloud/worker.mjs`、`src/services/auth.ts`、`src/services/deckSync.ts`、`src/components/AuthScreen.tsx`、`src/components/DeckSync.tsx`、`src/components/AccountMove.tsx`）解除账号注册与 Mac 的强绑定。在 iPad、手机或其他电脑的网页版直接注册账号即可默认开启加密题库云同步并立即可配置 Gemini / DeepSeek / OpenAI 在线模型；已有离线账号也可在首页一键升级开启题库同步，支持任意设备修改云端密码并自动迁移本浏览器已保存的加密模型密钥。
+- **拍照上传解答过程与「能否说服他人」评判标准**（`src/services/imageUpload.ts`、`src/services/evaluator.ts`、`src/components/VoiceRecorder.tsx`、`src/components/TeachView.tsx`、`src/components/ReviewView.tsx`、`src/services/synthesis.ts`）不便语音输入时支持拍照或选图上传手写解答过程（最多 3 张，客户端自动压缩并支持纯图或图文混合提交），调用 Gemini / OpenAI 视觉模型批改；评分体系新增「能否说服他人」（`persuasionScore`、三级徽章与听众视角点评），不再仅以算对最终答案为标准，而是同步核查方法动机、前提约定、无跳步推导与书面可读性。
+- **期末考卷标准示意图扩充与一键重绘**（`src/services/circuitRenderer.ts`、`src/services/sceneDiagramRenderer.ts`、`src/services/evaluator.ts`）电工制图扩充至 **11 种**期末高频拓扑（新增双网孔/T形电路 `two_mesh`、四臂电桥 `bridge`、含开关动态电路 `rc_rl_switch`、含气隙磁路 `magnetic_circuit`），理论力学制图扩充至 **15 种**期末高频机构（新增固定斜面 `fixed_incline_roller`、平板车单摆 `cart_pendulum`、细杆碰撞 `rod_impact`、定轴偏心刚体 `rotating_rigid_body`、转动导槽科氏力 `rotating_track_slider`、纯滚圆柱弹簧 `roller_spring`），支持在讲题页一键「AI 重绘考卷图」并跨设备同步。
+
+### 修复
+- **题图一致性校验与错配拦截**（`src/services/circuitRenderer.ts`、`src/services/sceneDiagramRenderer.ts`、`src/components/TeachView.tsx`）移除电路引擎的虚假串联回路兜底与 AI 出题 Prompt 中的固定 RLC 样例；新增题干与示意图结构一致性校验及智能纠偏（如固定斜面不再误画可动楔块、细杆碰撞不再误画圆盘），对旧题库中明显与题干无关的示意图自动隐藏并引导重绘。
+- **内置题库示意图精修**（`decks/theoretical-mechanics-dynamics.json`、`decks/electrical-engineering-review.json`）将理论力学 7 道内置题的示意图全部升级为标准数学下标、无剧透未知内力的期末考卷工程图；修正电工题库局部极性与数值标注贴近重叠问题。
+
+### 优化
+- 图片上传仅在当前作答页保留内存预览，复盘记录与本地存储仅保存轻量照片计数与摘要，避免撑爆浏览器存储空间；拍照批改在未选择视觉模型时保留草稿并引导一键切换至 Gemini / OpenAI。
+
+### 测试
+- 全量 **15 个测试套件 / 162 项测试**全部通过，`tsc -b` 与 `oxlint` 零错误。
+- 已发布新版 Cloudflare Worker，并完成线上云端自助注册、查重防覆盖、密码轮换与模型鉴权实测，以及本地构建和浏览器界面验收。
+
+---
+
 ## [v1.3.2] - 2026-12-12
 
 ### 修复

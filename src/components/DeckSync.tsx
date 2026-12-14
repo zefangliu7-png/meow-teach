@@ -15,6 +15,7 @@ interface Props {
 export function DeckSync({name,decks,setDecks,visible}:Props) {
   const [state,setState] = useState<'checking'|'local'|'working'|'done'|'error'>('checking');
   const [password,setPassword] = useState('');
+  const [cloudPassword,setCloudPassword] = useState('');
   const [open,setOpen] = useState(false);
   const [message,setMessage] = useState('');
   const [enabled,setEnabled] = useState(false);
@@ -72,8 +73,9 @@ export function DeckSync({name,decks,setDecks,visible}:Props) {
     setState('working');
     setMessage('');
     try {
-      await enableSync(name,password);
+      await enableSync(name,password,cloudPassword || undefined);
       setPassword('');
+      setCloudPassword('');
       setOpen(false);
       setEnabled(true);
     } catch (e) {
@@ -83,6 +85,7 @@ export function DeckSync({name,decks,setDecks,visible}:Props) {
   }
   if (!visible || state==='checking') return null;
   const busy = state==='working';
+  const currentLabel = desktop ? '当前桌面密码' : '当前登录密码';
   return <section className="mb-4 text-sm" aria-label="题库云同步">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="flex items-center gap-2 min-w-0 flex-1" role="status">
@@ -92,15 +95,21 @@ export function DeckSync({name,decks,setDecks,visible}:Props) {
       </div>
       {enabled ? <button disabled={busy} className="pick" onClick={reload}>
         <RefreshCw size={14} className={busy?'animate-spin':''}/>立即同步
-      </button> : desktop && <button className="pick" onClick={()=>setOpen(!open)}>
-        {open?'收起':account()?.synced?'连接云端题库':'启用题库同步'}
+      </button> : <button className="pick" disabled={busy} onClick={()=>setOpen(!open)}>
+        {open?'收起':desktop && account()?.synced?'连接云端题库':'启用题库同步'}
       </button>}
     </div>
     {open && <form className="paper p-4 space-y-3" onSubmit={e=>{e.preventDefault();void enable();}}>
-      <p className="leading-6">输入当前桌面密码，题库会在本机加密后上传。其他设备用同一账号和密码登录即可。题库同步不包含密钥、错题和复盘。</p>
+      <p className="leading-6">输入{currentLabel}，题库会在本机加密后上传。其他设备用同一账号和密码登录即可。题库同步不包含密钥、错题和复盘。</p>
       <div className="flex flex-wrap gap-2">
-        <input className="min-w-0 flex-1 border rounded-xl px-3 py-2" type="password" autoComplete="current-password" aria-label="当前桌面密码"
-          placeholder="当前桌面密码" required value={password} onChange={e=>setPassword(e.target.value)}/>
+        <input className="min-w-0 flex-1 border rounded-xl px-3 py-2" type="password" autoComplete="current-password" aria-label={currentLabel}
+          placeholder={currentLabel} required value={password} onChange={e=>setPassword(e.target.value)}/>
+        {!desktop && <label className="w-full text-xs leading-5">
+          云同步密码（如原离线密码不足 12 位，请在此设置 12 至 128 位新密码）
+          <input className="block w-full border rounded-xl px-3 py-2 my-1 text-sm" type="password" autoComplete="new-password"
+            placeholder="选填，留空沿用当前密码" value={cloudPassword} onChange={e=>setCloudPassword(e.target.value)}/>
+          设置新密码后，本机和其他设备都请使用新密码登录。
+        </label>}
         <button className="primary" disabled={busy || !password}>确认并同步</button>
       </div>
       {message && <p role="alert">{message}</p>}

@@ -1,6 +1,9 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
-import { parseAndRenderCircuitSpec, repairSavedCircuit, questionCircuit, renderCircuitSpecToSvg } from '../src/services/circuitRenderer';
-import { generateDetailedSolution } from '../src/services/evaluator';
+import { parseAndRenderCircuitSpec, repairSavedCircuit, questionCircuit, renderCircuitSpecToSvg,
+  validateCircuitMatchesPrompt, type CircuitSpec } from '../src/services/circuitRenderer';
+import { diagramSubject, generateComprehensiveProblem, generateDetailedSolution, regenerateQuestionDiagram } from '../src/services/evaluator';
+import { diagnoseSavedDiagram } from '../src/services/sceneDiagramRenderer';
+import { mergeDecks, withQuestionDiagram, type Collection } from '../src/services/deckMerge';
 import type { AppSettings, Question } from '../src/types';
 
 describe('circuitRenderer deterministic electrical SVG compiler', () => {
@@ -227,5 +230,160 @@ describe('AI circuit completeness',()=>{
     const svg = parseAndRenderCircuitSpec({topology:'three_phase',connection:'Delta',phaseLabels:['Za','Zb','Zc']});
     for (const name of ['Za','Zb','Zc']) expect(svg).toContain(name);
     expect(svg).toContain('M302 173V150');
+  });
+});
+
+describe('exam circuit figures', () => {
+  const question: Question = { id:'q', title:'电路分析', prompt:'直流双网孔电路', difficulty:'hard',
+    tags:[], keyPoints:[], modelAnswer:'' };
+  const r = { kind: 'resistor', label: 'R_1' } as const;
+  const source = { kind: 'voltage_source', label: 'E', polarity: '+' } as const;
+  const loop: CircuitSpec = { topology: 'series_loop', left: source, top: r };
+  const mesh: CircuitSpec = {
+    topology: 'two_mesh', leftBranch: [source, r], middleBranch: [r], rightBranch: [{kind:'current_source'}],
+    topLeft: r, topRight: r, nodeLabels: ['A','B'], branchCurrentLabels: ['I_1','I_2','I_3'],
+  };
+  const bridge: CircuitSpec = {
+    topology: 'bridge', topLeft: r, topRight: r, bottomLeft: r, bottomRight: r,
+    diagonal: [source, r], bridgeNodes: ['a','b'], inputLabel: '6A', outputLabel: '\\dot{U}_O',
+  };
+  const switched: CircuitSpec = { topology: 'rc_rl_switch', source, storage: {kind:'capacitor'}, r1: r, r2: r };
+  const core: CircuitSpec = {
+    topology: 'magnetic_circuit', turnsLabel: 'N_1', currentLabel: 'I', coreLabel: '铁心 l_1',
+    airGapLabel: '\\delta', fluxLabel: '\\Phi',
+  };
+
+  it.each([
+    [mesh, '双网孔直流电路，求节点电压', ['>A<','>B<','>I<','>+<','>−<']],
+    [bridge, '含源电桥，求桥路输出电压', ['>6A<','>O<','>a<','>b<']],
+    [switched, 'RC 电路，t=0 时开关闭合', ['S (t=0)', 'A42 42', '>C<']],
+    [core, '铁心线圈磁路含气隙', ['δ','Φ','铁心','stroke-dasharray']],
+  ] as const)('compiles %s and can read the saved SVG', (spec, text, labels) => {
+    const svg = questionCircuit(spec, text)!;
+    expect(svg).toContain('data-topology="' + spec.topology + '"');
+    expect(svg).toContain('dy="3.8"');
+    expect(svg).not.toMatch(/NaN|undefined|Infinity|\\dot|\\Phi/);
+    for (const label of labels) expect(svg).toContain(label);
+    expect(new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('parsererror')).toBeNull();
+    expect(repairSavedCircuit(svg, text)).toBe(svg);
+  });
+
+  it('supports an open bridge port, a reversed switch action and an inductive branch', () => {
+    expect(parseAndRenderCircuitSpec({...bridge, diagonal: undefined})).not.toContain('M110 136H310');
+    const rl = {...switched, source: {kind:'current_source'}, storage: {kind:'inductor'}, switchAction:'open', switchLabel:'K'};
+    const svg = questionCircuit(rl, 'RL 电路，开关断开，求时间常数');
+    expect(svg).toContain('>K<');
+    expect(svg).toContain('>L<');
+    expect(svg).toContain('A42 42 0 0 0');
+    expect(questionCircuit(rl, 'RC 电路，开关断开')).toBeUndefined();
+  });
+
+  it.each([
+    {...mesh, middleBranch: []}, {...mesh, middleBranch: [{kind:'wire'}]},
+    {...mesh, leftBranch: [r,r,r]}, {topology:'two_mesh', topLeft:r, middleBranch:[r]},
+    {...bridge, topLeft: undefined}, {...bridge, bottomRight: {kind:'wire'}}, {...bridge, diagonal: [null]},
+    {...switched, storage: r}, {...switched, source:r}, {...switched, storage: undefined},
+    {topology:'magnetic_circuit', currentLabel:'I'}, {topology:'unknown'},
+  ])('rejects invalid $topology without a fabricated loop', spec => {
+    expect(parseAndRenderCircuitSpec(spec)).toBeUndefined();
+    expect(questionCircuit(spec, '电路分析')).toBeUndefined();
+  });
+
+  it('has no implicit series circuit in either low-level fallback', () => {
+    expect(renderCircuitSpecToSvg({topology:'unknown'} as unknown as CircuitSpec)).toBe('');
+    expect(renderCircuitSpecToSvg({topology:'parallel_branches', branches:[{elements:[r]}]})).toBe('');
+  });
+
+  it.each(['三相负载','变压器','变比','同名端','阻抗匹配','磁路','气隙','铁心线圈','桥路','惠斯通电桥','桥式移相',
+    '开关闭合','开关断开','t = 0','换路','时间常数','并联','多支路','双回路','双网孔','节点电压','戴维南','叠加定理'])(
+    'blocks an unrelated series circuit for %s', text => {
+      expect(validateCircuitMatchesPrompt(loop, text)).toBe(false);
+      expect(questionCircuit(loop, text)).toBeUndefined();
+      expect(repairSavedCircuit(renderCircuitSpecToSvg(loop), text)).toBeUndefined();
+    });
+
+  it('rejects AC elements in resistive networks including nested branches and Thevenin spoilers', () => {
+    const dc = '直流电阻电路';
+    expect(questionCircuit(loop, dc)).toBeDefined();
+    expect(questionCircuit({...mesh, middleBranch:[{kind:'inductor'}]}, dc)).toBeUndefined();
+    expect(questionCircuit({...bridge, diagonal:[{kind:'capacitor'}]}, dc + '电桥')).toBeUndefined();
+    expect(questionCircuit({topology:'parallel_branches',branches:[{elements:[r]},{elements:[{kind:'capacitor'}]}]}, dc)).toBeUndefined();
+    expect(questionCircuit({topology:'phasor_diagram',phasors:[{label:'U',angleDeg:0}]}, dc)).toBeUndefined();
+    expect(questionCircuit({topology:'thevenin_equiv'}, '左侧电源与右侧支路并联，用戴维南定理求负载电流')).toBeUndefined();
+    expect(questionCircuit(mesh, '用戴维南定理求左侧支路电流')).toBeDefined();
+    expect(questionCircuit({topology:'transformer'}, '变压器铁心磁路与变比')).toBeDefined();
+  });
+
+  it('checks star and delta connections on both sides of persistence', () => {
+    for (const connection of ['Y', 'Y0', 'Delta'] as const) {
+      const spec = { topology:'three_phase', connection } as const;
+      const text = connection === 'Delta' ? '三相星形 Y 联结' : '三相三角形 $\\Delta$ 联结';
+      expect(questionCircuit(spec, text)).toBeUndefined();
+      expect(repairSavedCircuit(renderCircuitSpecToSvg(spec), text)).toBeUndefined();
+      expect(questionCircuit(spec, '比较三相星形与三角形接法')).toBeDefined();
+    }
+    expect(repairSavedCircuit('<svg><text>Δ 联结</text></svg>', '三相星形')).toBeUndefined();
+    expect(repairSavedCircuit('<svg><text>Y 联结</text></svg>', '三相三角形')).toBeUndefined();
+    expect(diagnoseSavedDiagram('<svg id="sc-hatch"/>', '直流电路', 'electrical')).toEqual({
+      svg: undefined, mismatchReason: '原示意图与题干结构不一致，已自动隐藏',
+    });
+  });
+
+  it('redraws only from a matching structured answer and keeps the subject isolated', async () => {
+    const settings = {provider:'gemini', configured:['gemini'], model:'gemini-2.5-flash'} as AppSettings;
+    const q = question;
+    const response = (spec: unknown) => Response.json({candidates:[{content:{parts:[{text:JSON.stringify({circuitSpec:spec})}]}}]});
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(response(mesh))
+      .mockResolvedValueOnce(response(loop)).mockResolvedValueOnce(response(null));
+    try {
+      expect(await regenerateQuestionDiagram(q, settings)).toContain('two_mesh');
+      const body = String(fetchMock.mock.calls.at(-1)?.[1]?.body);
+      expect(body).toContain('magnetic_circuit');
+      expect(body).not.toContain('cart_roller');
+      await expect(regenerateQuestionDiagram(q, settings)).rejects.toThrow('不一致');
+      await expect(regenerateQuestionDiagram(q, settings)).rejects.toThrow('匹配');
+      await expect(regenerateQuestionDiagram(q, {...settings, provider:'local'})).rejects.toThrow('在线模型');
+    } finally {
+      fetchMock.mockRestore();
+    }
+  });
+
+  it('merges a redrawn figure independently from a concurrent walkthrough', () => {
+    const base = {...question, diagramSvg:'old'};
+    const revised = withQuestionDiagram(base, 'new');
+    const steps = [{title:'解析'}] as Question['solutionSteps'];
+    const collection = (item: Question): Collection => ({
+      decks:[{id:'d', title:'电路', description:'', category:'电工', icon:'', color:'', createdAt:1, questions:[item]}],
+      removed:[], stamps:[],
+    });
+    const remote = collection({...base, solutionSteps:steps});
+    const local = collection(revised);
+    for (const merged of [mergeDecks(remote,local), mergeDecks(local,remote)]) {
+      expect(merged.decks[0].questions[0]).toMatchObject({diagramSvg:'new',solutionSteps:steps});
+      expect(mergeDecks(merged, local)).toEqual(merged);
+    }
+    expect(mergeDecks(collection(question), collection(base)).decks[0].questions[0].diagramSvg).toBe('old');
+  });
+
+  it('uses the same mechanics guide and correction on initial generation and redraw', async () => {
+    const q = {...question, title:'细杆碰撞', prompt:'小球撞击均质细杆'};
+    expect(diagramSubject(null, q).kind).toBe('mechanics');
+    expect(diagramSubject(null, {...question, title:'电桥', prompt:'求各支路电流'}).kind).toBe('electrical');
+    const deck = {id:'d', title:'理论力学', description:'', category:'期末复习', icon:'', color:'', createdAt:1, questions:[]};
+    const settings = {provider:'gemini', configured:['gemini'], model:'gemini-2.5-flash'} as AppSettings;
+    const result = {...q, diagramSpec:{scene:'disk_impact'}};
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+      Response.json({candidates:[{content:{parts:[{text:JSON.stringify(result)}]}}]}));
+    try {
+      const generated = await generateComprehensiveProblem(deck,'random','hard',settings);
+      expect(generated.diagramSvg).toContain('rod_impact');
+      expect(await regenerateQuestionDiagram(q,settings)).toBe(generated.diagramSvg);
+      for (const [, init] of fetchMock.mock.calls.slice(-2)) {
+        expect(String(init?.body)).toContain('rotating_track_slider');
+        expect(String(init?.body)).not.toContain('series_loop');
+      }
+    } finally {
+      fetchMock.mockRestore();
+    }
   });
 });

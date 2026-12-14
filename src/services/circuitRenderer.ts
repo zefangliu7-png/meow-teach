@@ -48,6 +48,10 @@ export type CircuitTopology =
   | 'phasor_diagram'
   | 'three_phase'
   | 'transformer'
+  | 'two_mesh'
+  | 'bridge'
+  | 'rc_rl_switch'
+  | 'magnetic_circuit'
   | 'power_balance';
 
 export interface CircuitSpec {
@@ -64,6 +68,33 @@ export interface CircuitSpec {
   // parallel_branches
   branches?: CircuitBranchSpec[];
   totalCurrentLabel?: string;
+  // two_mesh and bridge
+  leftBranch?: CircuitElementSpec[];
+  topLeft?: CircuitElementSpec;
+  middleBranch?: CircuitElementSpec[];
+  topRight?: CircuitElementSpec;
+  rightBranch?: CircuitElementSpec[];
+  nodeLabels?: [string, string];
+  branchCurrentLabels?: [string?, string?, string?];
+  bottomLeft?: CircuitElementSpec;
+  bottomRight?: CircuitElementSpec;
+  diagonal?: CircuitElementSpec[];
+  inputLabel?: string;
+  outputLabel?: string;
+  bridgeNodes?: [string, string];
+  // rc_rl_switch
+  source?: CircuitElementSpec;
+  r1?: CircuitElementSpec;
+  r2?: CircuitElementSpec;
+  switchAction?: 'close' | 'open';
+  switchLabel?: string;
+  storage?: CircuitElementSpec;
+  // magnetic_circuit
+  turnsLabel?: string;
+  currentLabel?: string;
+  coreLabel?: string;
+  airGapLabel?: string;
+  fluxLabel?: string;
   // thevenin_equiv
   edLabel?: string;
   rdLabel?: string;
@@ -136,6 +167,7 @@ function cleanRawMath(s: string): string {
     .replace(/\\angle/g, '∠')
     .replace(/\\varphi/g, 'φ')
     .replace(/\\phi/g, 'φ')
+    .replace(/\\Phi/g, 'Φ')
     .replace(/\\omega/g, 'ω')
     .replace(/\\mu/g, 'μ')
     .replace(/\\Delta/g, 'Δ')
@@ -231,8 +263,9 @@ function drawElement(
   const labelPos = () => {
     if (labelSide === 'left') return { x: cx - 22, y: cy + 3, anchor: 'end' as const };
     if (labelSide === 'right') return { x: cx + 22, y: cy + 3, anchor: 'start' as const };
-    if (labelSide === 'top') return { x: cx, y: cy - 17, anchor: 'middle' as const };
-    return { x: cx, y: cy + 26, anchor: 'middle' as const };
+    const source = el.kind.endsWith('_source');
+    if (labelSide === 'top') return { x: cx, y: cy - (source ? 36 : 17), anchor: 'middle' as const };
+    return { x: cx, y: cy + (source ? 38 : 26), anchor: 'middle' as const };
   };
 
   if (el.kind === 'resistor' || el.kind === 'impedance') {
@@ -414,14 +447,7 @@ function renderSeriesLoop(spec: CircuitSpec): string {
 
 function renderParallelBranches(spec: CircuitSpec): string {
   const branches = (spec.branches ?? []).slice(0, 4);
-  if (branches.length < 2) {
-    return renderSeriesLoop({
-      topology: 'series_loop',
-      title: spec.title,
-      left: branches[0]?.elements?.[0] ?? { kind: 'voltage_source', label: 'U' },
-      right: { kind: 'resistor', label: 'R' },
-    });
-  }
+  if (branches.length < 2) return '';
 
   const W = 360;
   const H = 205;
@@ -474,6 +500,81 @@ function renderParallelBranches(spec: CircuitSpec): string {
   }
 
   return wrapSvg(W, H, parts.join('\n'));
+}
+
+const wire = (d: string) => `<path d="${d}" fill="none" stroke="#1E293B" stroke-width="1.9"/>`;
+const junction = (x: number, y: number) => `<circle cx="${x}" cy="${y}" r="3" fill="#1E293B"/>`;
+const direction = (d: string) => `<path d="${d}" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#ce-s)"/>`;
+
+function renderTwoMesh(spec: CircuitSpec): string {
+  const parts = [renderTitleBanner(spec.title, 420), wire('M76 76H344V224H76Z M210 76V224'),
+    drawElement(spec.topLeft, 143, 76, 'h', 'top'),
+    drawElement(spec.topRight, 277, 76, 'h', 'top')];
+  [spec.leftBranch, spec.middleBranch, spec.rightBranch].forEach((branch, i) => {
+    const x = 76 + i * 134;
+    branch?.forEach((el, j) => {
+      parts.push(drawElement(el, x, branch.length === 1 ? 150 : 114 + 72 * j, 'v', i === 0 ? 'left' : 'right'));
+    });
+    const label = spec.branchCurrentLabels?.[i];
+    if (label) {
+      const ax = x + (i === 0 ? 26 : -26);
+      parts.push(direction(`M${ax} ${i === 0 ? 113 : 87}v${i === 0 ? -26 : 26}`),
+        renderMathLabel(ax + (i === 0 ? 6 : -6), 104, label, '#334155', 11, i === 0 ? 'start' : 'end'));
+    }
+  });
+  parts.push(junction(210, 76), junction(210, 224));
+  if (spec.nodeLabels) parts.push(renderMathLabel(210, 65, spec.nodeLabels[0]), renderMathLabel(210, 241, spec.nodeLabels[1]));
+  return wrapSvg(420, 254, parts.join(''));
+}
+
+// The four arms share supply rails. The two midpoints form a separate, possibly open port.
+function renderBridge(spec: CircuitSpec): string {
+  const parts = [renderTitleBanner(spec.title, 420), wire('M40 42H310V230H40 M110 42V230'),
+    junction(110, 42), junction(110, 230), junction(110, 136), junction(310, 136),
+    drawElement(spec.topLeft, 110, 87, 'v', 'left'), drawElement(spec.bottomLeft, 110, 185, 'v', 'left'),
+    drawElement(spec.topRight, 310, 87, 'v', 'right'), drawElement(spec.bottomRight, 310, 185, 'v', 'right')];
+  if (spec.diagonal?.length) {
+    parts.push(wire('M110 136H310'));
+    spec.diagonal.forEach((el, i, els) => parts.push(drawElement(el, els.length === 1 ? 210 : 165 + 90 * i, 136, 'h', 'top')));
+  }
+  if (spec.bridgeNodes) {
+    parts.push(renderMathLabel(97, 140, spec.bridgeNodes[0]), renderMathLabel(323, 140, spec.bridgeNodes[1]));
+  }
+  if (spec.inputLabel) {
+    const current = /I|A$|电流/.test(spec.inputLabel);
+    parts.push(direction(current ? 'M46 42H82' : 'M32 52V218'), renderMathLabel(current ? 64 : 51, current ? 32 : 140, spec.inputLabel));
+  }
+  if (spec.outputLabel) parts.push(direction('M160 160H260'), renderMathLabel(210, 177, spec.outputLabel));
+  return wrapSvg(420, 250, parts.join(''));
+}
+
+function renderSwitch(spec: CircuitSpec): string {
+  const closing = spec.switchAction !== 'open';
+  const parts = [renderTitleBanner(spec.title, 400), wire('M160 92H78V210H316V92H208'),
+    drawElement(spec.source, 78, 151, 'v', 'left'), drawElement(spec.r1, 119, 92, 'h', 'top'),
+    drawElement(spec.storage, 316, 151, 'v', 'right'),
+    wire('M160 92L201 67'), junction(160, 92), junction(208, 92),
+    direction(closing ? 'M187 60A42 42 0 0 1 202 88' : 'M202 88A42 42 0 0 0 187 60'),
+    renderMathLabel(184, 47, spec.switchLabel || 'S (t=0)')];
+  if (spec.r2) parts.push(wire('M240 92V210'), junction(240, 92), junction(240, 210),
+    drawElement(spec.r2, 240, 151, 'v', 'left'));
+  return wrapSvg(400, 232, parts.join(''));
+}
+
+function renderMagneticCircuit(spec: CircuitSpec): string {
+  const parts = [renderTitleBanner(spec.title, 380),
+    '<path d="M280 116V40H96V216H280V138H250V186H126V70H250V116Z" fill="#E2E8F0" stroke="#1E293B" stroke-width="2"/>',
+    '<path d="M273 116V47H103V209H273V138 M257 116V63H119V193H257V138" fill="none" stroke="#94A3B8"/>',
+    '<path d="M175 55H265V201H111V55H175" fill="none" stroke="#334155" stroke-dasharray="6 4" stroke-width="1.6" marker-end="url(#ce-s)"/>',
+    renderMathLabel(190, 36, spec.fluxLabel || 'Φ'), renderMathLabel(188, 234, spec.coreLabel || '铁心'),
+    wire('M285 116H324 M285 138H324'), direction('M300 91V115'), direction('M300 163V139'),
+    renderMathLabel(314, 131, spec.airGapLabel || 'δ', '#1E293B', 13, 'start'),
+    wire('M32 90H96 M96 165H32'), direction('M40 90H72'),
+    renderMathLabel(56, 79, spec.currentLabel || 'I'), renderMathLabel(64, 132, spec.turnsLabel || 'N')];
+  for (let y = 90; y < 165; y += 15) {
+    parts.push(wire(`M96 ${y} C78 ${y} 78 ${y + 6} 90 ${y + 7} L132 ${y + 10} Q147 ${y + 15} 126 ${y + 15}`));
+  }
+  return wrapSvg(380, 248, parts.join(''));
 }
 
 function renderTheveninEquiv(spec: CircuitSpec): string {
@@ -741,6 +842,13 @@ function wrapSvg(w: number, h: number, body: string): string {
  * electrical circuit or phasor diagram SVG. Never produces mechanics shapes.
  */
 export function renderCircuitSpecToSvg(spec: CircuitSpec): string {
+  const svg = renderTopology(spec);
+  if (!svg) return '';
+  const connection = spec.topology === 'three_phase' ? ` data-connection="${spec.connection === 'Delta' ? 'Delta' : 'Y'}"` : '';
+  return svg.replace('<svg ', `<svg data-topology="${spec.topology}"${connection} `);
+}
+
+function renderTopology(spec: CircuitSpec): string {
   switch (spec.topology) {
     case 'series_loop':
       return renderSeriesLoop(spec);
@@ -756,8 +864,16 @@ export function renderCircuitSpecToSvg(spec: CircuitSpec): string {
       return renderTransformer(spec);
     case 'power_balance':
       return renderPowerBalance(spec);
+    case 'two_mesh':
+      return drawable(spec) ? renderTwoMesh(spec) : '';
+    case 'bridge':
+      return drawable(spec) ? renderBridge(spec) : '';
+    case 'rc_rl_switch':
+      return drawable(spec) ? renderSwitch(spec) : '';
+    case 'magnetic_circuit':
+      return drawable(spec) ? renderMagneticCircuit(spec) : '';
     default:
-      return renderSeriesLoop(spec);
+      return '';
   }
 }
 
@@ -765,9 +881,27 @@ const sides = ['left','top','right','bottom'] as const;
 const kinds = new Set(['resistor','inductor','capacitor','voltage_source','current_source','impedance','wire']);
 const component = (el:CircuitElementSpec) => el && kinds.has(el.kind);
 const active = (el:CircuitElementSpec) => component(el) && el.kind !== 'wire';
+const branchValid = (els?: CircuitElementSpec[]) =>
+  els === undefined || (Array.isArray(els) && els.length <= 2 && els.every(component));
 
 function drawable(spec:CircuitSpec) {
   switch (spec.topology) {
+    case 'two_mesh': {
+      const branches = [spec.leftBranch, spec.middleBranch, spec.rightBranch];
+      const top = [spec.topLeft, spec.topRight].filter(el => el !== undefined);
+      return branches.every(branchValid) && spec.middleBranch?.some(active) && top.every(component) &&
+        [...top, ...branches.flatMap(els => els ?? [])].filter(active).length >= 3;
+    }
+    case 'bridge':
+      return [spec.topLeft, spec.topRight, spec.bottomLeft, spec.bottomRight].every(el => el && active(el)) &&
+        branchValid(spec.diagonal);
+    case 'rc_rl_switch':
+      return (spec.source?.kind === 'voltage_source' || spec.source?.kind === 'current_source') &&
+        (spec.storage?.kind === 'capacitor' || spec.storage?.kind === 'inductor') &&
+        [spec.r1, spec.r2].every(el => el === undefined || el?.kind === 'resistor') &&
+        (spec.switchAction === undefined || ['close', 'open'].includes(spec.switchAction));
+    case 'magnetic_circuit':
+      return Boolean(spec.turnsLabel || spec.airGapLabel || spec.fluxLabel || spec.coreLabel);
     case 'series_loop': {
       const parts = sides.map(side=>spec[side]).filter((el):el is CircuitElementSpec=>el !== undefined);
       return parts.every(component) && parts.filter(active).length >= 2;
@@ -804,9 +938,65 @@ export function parseAndRenderCircuitSpec(raw: unknown): string | undefined {
   }
 }
 
+const reactiveText = /电容|电感|正弦|交流|相量|谐振|功率因数|复阻抗|RLC|RC|RL|Hz|mH|[μµu]F/i;
+
+function circuitText(text: string) {
+  return text.replace(/\\(?:mathrm|text)\{([^}]*)\}/g, '$1').replace(/[\s$\\{}-]/g, '');
+}
+
+function phaseMatches(delta: boolean, text: string) {
+  const star = /星[形型]|星接|Y(?:_?0)?(?:[形型]|联|连|接)|\bY(?:_?0)?\b/i.test(text);
+  const triangle = /三角|Δ|△|Delta/i.test(text);
+  return star === triangle || delta === triangle;
+}
+
+function topologyMatches(topology: CircuitTopology, plain: string) {
+  if (/三相/.test(plain) && !/单相/.test(plain) && topology !== 'three_phase') return false;
+  if (/变压器|变比|同名端|阻抗匹配/.test(plain) && topology !== 'transformer') return false;
+  if (/磁路|气隙|铁[心芯]线圈/.test(plain) && !plain.includes('变压器') && topology !== 'magnetic_circuit') return false;
+  if (topology === 'series_loop') {
+    if (/桥路|电桥|桥式|开关.{0,10}(闭合|断开)|t=0|换路|时间常数|过渡过程/i.test(plain)) return false;
+    if (/并联|多支路|双回路|双网孔|两网孔|节点电压|戴维南|叠加定理|T[形型]电路/i.test(plain) &&
+        !/串联RLC|RLC串联/i.test(plain)) return false;
+  }
+  if (topology === 'thevenin_equiv' && /戴维南/.test(plain) &&
+      /左侧|右侧|并联|桥|支路|原网络|原电路|多个电阻|电源.*电源|R_?1.*R_?2/i.test(plain)) return false;
+  if (!reactiveText.test(plain) && (topology === 'phasor_diagram' || topology === 'rc_rl_switch')) return false;
+  if (topology === 'three_phase' && !/三相|星[形型接]|三角|Δ|△|\bY\b|Y[形型联连接]|中线|线电压|相电压|Y_?0|Delta/i.test(plain)) return false;
+  if (topology === 'transformer' && !/变压器|变比|同名端|阻抗匹配|原边|副边|初级|次级|匝数比/.test(plain)) return false;
+  if (topology === 'magnetic_circuit' && !/磁路|气隙|铁[心芯]|磁通|励磁|磁阻/.test(plain)) return false;
+  if (topology === 'bridge' && !/桥|四臂|对角/.test(plain)) return false;
+  if (topology === 'rc_rl_switch' && !/开关|换路|断开|闭合|过渡过程|时间常数|t=0|暂态|充电|放电|零输入|零状态/i.test(plain)) return false;
+  return true;
+}
+
+export function validateCircuitMatchesPrompt(spec: CircuitSpec, text: string): boolean {
+  const plain = circuitText(text);
+  if (!spec || !topologyMatches(spec.topology, plain)) return false;
+  if (spec.topology === 'three_phase' && !phaseMatches(spec.connection === 'Delta', plain)) return false;
+  const elements = [
+    ...sides.map(side => spec[side]), spec.topLeft, spec.bottomLeft, spec.topRight, spec.bottomRight,
+    spec.source, spec.r1, spec.r2, spec.storage,
+    ...[spec.leftBranch, spec.middleBranch, spec.rightBranch, spec.diagonal].flatMap(b => Array.isArray(b) ? b : []),
+    ...(Array.isArray(spec.branches) ? spec.branches.flatMap(b => b?.elements) : []),
+  ];
+  const capacitor = elements.some(el => el?.kind === 'capacitor');
+  const inductor = elements.some(el => el?.kind === 'inductor');
+  if (!reactiveText.test(plain) && (capacitor || inductor)) return false;
+  if (spec.topology === 'rc_rl_switch') {
+    const rc = /电容|RC|[μµu]F/i.test(plain);
+    const rl = /电感|RL|mH/i.test(plain);
+    if (rc !== rl && rc !== capacitor) return false;
+    if (spec.switchAction === 'open' && /闭合/.test(plain) && !/断开/.test(plain)) return false;
+    if (spec.switchAction !== 'open' && /断开/.test(plain) && !/闭合/.test(plain)) return false;
+  }
+  return true;
+}
+
 // Reconstruct only the unambiguous single-loop textbook case. Never invent values.
 function seriesRlc(text:string) {
-  const plain = text.replace(/[\s$\\{}-]/g,'');
+  const plain = circuitText(text);
+  if (!topologyMatches('series_loop', plain)) return;
   if (!/RLC串联|串联RLC/i.test(plain) || /并联|混联|分支|电流源|互感|耦合|开关|桥式|多回路/.test(plain)) return;
   if (!/电源电压|电压源|[uU](?:\(t\))?=/.test(plain)) return;
   return renderCircuitSpecToSvg({
@@ -818,6 +1008,7 @@ function seriesRlc(text:string) {
 
 export function questionCircuit(raw:unknown, text:string) {
   const spec = raw as CircuitSpec | undefined;
+  if (spec?.topology && !validateCircuitMatchesPrompt(spec, text)) return;
   if (!spec?.topology || spec.topology === 'series_loop') {
     const fallback = seriesRlc(text);
     if (fallback && (!spec || !drawable(spec) || !['resistor','inductor','capacitor','voltage_source'].every(
@@ -829,8 +1020,22 @@ export function questionCircuit(raw:unknown, text:string) {
 // Old synced questions contain only SVG, without the original circuitSpec.
 export function repairSavedCircuit(svg:string | undefined, text:string) {
   if (!svg) return seriesRlc(text);
+  if (/sc-hatch|fbd-arr|平板车|圆柱|滑轮|楔块/.test(svg)) return;
   const body = svg.replace(/<defs\b[\s\S]*?<\/defs>/gi,'');
-  if (!/<rect\b[^>]*\bx="88"[^>]*\by="64"[^>]*width="184"[^>]*height="112"/.test(body)) return svg;
-  if (/<(?:circle|path|polyline|ellipse|polygon)\b/i.test(body) || (body.match(/<rect\b/g)?.length ?? 0)>1) return svg;
-  return seriesRlc(text);
+  const plain = circuitText(text);
+  const labels = body.replace(/<[^>]+>/g, '');
+  const loop = /<rect\b[^>]*\bx="88"[^>]*\by="64"[^>]*width="184"[^>]*height="112"/.test(body);
+  const delta = /data-connection="Delta"|M302 173V150/.test(body) || /(?:[Δ△]|Delta)\s*(?:联结|连接|接法)/.test(labels);
+  const star = /data-connection="Y"|cx="226" cy="160" r="3\.4"/.test(body) || /Y_?0?\s*(?:联结|连接|接法)/.test(labels);
+  if (delta !== star && !phaseMatches(delta, plain)) return;
+  const topology = body.match(/data-topology="(\w+)"/)?.[1] as CircuitTopology | undefined;
+  const inferred = topology ?? (loop ? 'series_loop' : delta || star ? 'three_phase' :
+    labels.includes('戴维南等效电源') ? 'thevenin_equiv' : undefined);
+  if (inferred && (topology || loop || /ce-b/.test(svg)) && !topologyMatches(inferred, plain)) return;
+  if (loop && !/<(?:circle|path|polyline|ellipse|polygon)\b/i.test(body) && (body.match(/<rect\b/g)?.length ?? 0) === 1) {
+    return seriesRlc(text);
+  }
+  if (/ce-b/.test(svg) && !reactiveText.test(plain) &&
+      /<line [^>]*stroke="#7C3AED"[^>]*stroke-width="2.2"|<path [^>]*stroke="#059669"[^>]*stroke-width="1.9"/.test(body)) return;
+  return svg;
 }

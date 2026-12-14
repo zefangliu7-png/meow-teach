@@ -20,6 +20,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const [moving,setMoving] = useState(false);
   const [file,setFile] = useState<File | null>(null);
   const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [offlineOnly, setOfflineOnly] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -46,7 +47,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       }
       const res =
         mode === 'register'
-          ? await registerAccount(username, password, remember30Days)
+          ? await registerAccount(username, password, remember30Days, { cloud: !offlineOnly })
           : await loginAccount(username, password, remember30Days);
       if (!res.ok) {
         setErrorMsg(res.error);
@@ -98,7 +99,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
               {moving ? '在原设备的设置里导出加密文件，传到本机后选择文件。请输入导出时的账号和密码，文件只在本浏览器解密。' : desktop
                 ? '首次同步请登录后，在首页启用加密题库同步。'
-                : '在 Mac 首页启用同步后，直接用桌面账号和密码登录。仅同步题库，复盘和错题保留在本机。'}
+                : mode === 'login'
+                  ? '云同步账号可在任意设备登录，复盘和错题保留在本机。离线账号请在原浏览器登录。'
+                  : offlineOnly
+                    ? '离线账号仅保存在此浏览器，密码至少 4 位。登录后可在首页启用题库同步。'
+                    : '在任意设备注册即可同步题库并配置在线模型。请设置 12 至 128 位密码。'}
             </p>
           </div>
 
@@ -130,7 +135,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
               }`}
             >
-              {desktop ? '创建桌面账号' : '创建离线账号'}
+              {desktop ? '创建桌面账号' : '创建账号'}
             </button>
           </div>}
           {!desktop && <button type="button" disabled={isSubmitting} className="pick w-full border border-current" onClick={()=>{
@@ -181,7 +186,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder={moving ? '导出时的登录密码' : desktop ? '输入新设的桌面密码（至少 12 位）' : '输入账号密码'}
+                  placeholder={moving ? '导出时的登录密码' : mode === 'login' ? '输入账号密码'
+                    : desktop ? '输入新设的桌面密码（至少 12 位）'
+                    : offlineOnly ? '离线密码（至少 4 位）' : '云同步密码（12 至 128 位）'}
                   required
                   className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-500"
                 />
@@ -216,6 +223,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               </div>
             )}
 
+            {!desktop && mode === 'register' && (
+              <label className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 cursor-pointer">
+                <input type="checkbox" className="w-4 h-4 shrink-0" checked={offlineOnly} disabled={isSubmitting}
+                  onChange={e=>{setOfflineOnly(e.target.checked); setErrorMsg(null);}}/>
+                仅创建本机离线账号（不同步题库、不配置在线模型）
+              </label>
+            )}
             <label className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400 select-none cursor-pointer pt-0.5">
               <input
                 type="checkbox"

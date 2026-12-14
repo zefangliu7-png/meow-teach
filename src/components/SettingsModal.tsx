@@ -101,7 +101,7 @@ const SettingsModalInner: React.FC<Omit<SettingsModalProps, 'isOpen'>> = ({
             <EngineSwitch expanded settings={draft} select={handleSelectProvider}/>
             <p className="text-xs leading-5 text-zinc-500 dark:text-zinc-400">
               {desktop ? '密钥按账号加密保存在这台 Mac。'
-                : '请用已开启题库同步的账号登录。密钥加密保存在此浏览器，使用时经喵讲堂转发给所选服务商。'}
+                : '密钥按账号加密保存在此浏览器，使用时经喵讲堂转发给所选服务商。新注册的云同步账号可直接使用；旧离线账号请先在首页启用题库同步。'}
             </p>
             {selected !== 'local' && (
               <div className="space-y-3 pt-2">

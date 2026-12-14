@@ -1,4 +1,5 @@
 import { DeckSync } from './components/DeckSync';
+import { withQuestionDiagram } from './services/deckMerge';
 import { EngineSwitch } from './components/EngineSwitch';
 import { planRound } from './services/practice';
 import { useEffect, useMemo, useState } from 'react';
@@ -258,7 +259,11 @@ export default function App() {
 
   const handleStartMistakeRound = (subset?: Question[]) => {
     if (mistakes.length === 0) return;
-    const mistakeQuestions = subset ?? planRound(mistakes.map(m => m.question), reports, mistakeIds, settings.questionsPerRound);
+    const selected = subset ?? planRound(mistakes.map(m => m.question), reports, mistakeIds, settings.questionsPerRound);
+    const mistakeQuestions = selected.map(q => {
+      const origin = mistakes.find(m => m.questionId === q.id)?.deckId;
+      return decks.find(d => d.id === origin)?.questions.find(item => item.id === q.id) ?? q;
+    });
     const virtualDeck: Deck = {
       id: 'deck-mistake-book',
       title: '错题本专项重练',
@@ -382,23 +387,33 @@ export default function App() {
     setReports(updated);
   };
 
+  const updateQuestion = (deckId: string, questionId: string, change: (q: Question) => Question) => {
+    if (!accountId || getCurrentUsername() !== accountId) throw new Error('账号已切换，未保存本次更新。');
+    // A cloud refresh or another AI request may have finished while this one was in flight.
+    const latest = loadDecks(accountId);
+    const origin = deckId === 'deck-mistake-book' ? mistakes.find(m => m.questionId === questionId)?.deckId : deckId;
+    const target = latest.find(d => d.id === origin);
+    const question = target?.questions.find(q => q.id === questionId);
+    if (!target || !question) throw new Error('原题已不在题库中，无法保存。');
+    const updated = change(question);
+    const updatedDecks = latest.map(d => d === target
+      ? { ...d, questions: d.questions.map(q => q === question ? updated : q) }
+      : d);
+    saveDecks(updatedDecks, accountId);
+    setDecks(updatedDecks);
+    setActiveQuestions(prev => prev.map(q => q.id === questionId && q.prompt === question.prompt ? updated : q));
+  };
+
+  const handleSaveQuestionDiagram = (deckId: string, questionId: string, diagramSvg: string) => {
+    updateQuestion(deckId, questionId, q => withQuestionDiagram(q, diagramSvg));
+  };
+
   const handleSaveSolutionSteps = (
     deckId: string,
     questionId: string,
     steps: NonNullable<Question['solutionSteps']>
   ) => {
-    const updatedDecks = decks.map((d) =>
-      d.id !== deckId
-        ? d
-        : {
-            ...d,
-            questions: d.questions.map((q) =>
-              q.id !== questionId ? q : { ...q, solutionSteps: steps }
-            ),
-          }
-    );
-    setDecks(updatedDecks);
-    saveDecks(updatedDecks, accountId);
+    updateQuestion(deckId, questionId, q => ({ ...q, solutionSteps: steps }));
   };
 
   if (screen === 'welcome') {
@@ -564,12 +579,15 @@ export default function App() {
 
         {activeTab === 'teach' && activeDeck && activeQuestions.length > 0 && (
           <TeachView
+            onSwitchEngine={handleQuickSwitchProvider}
+            onOpenSettings={() => setIsSettingsOpen(true)}
             deck={activeDeck}
             questions={activeQuestions}
             settings={settings}
             mistakeIds={mistakeIds}
             onGiveUpQuestion={handleGiveUpQuestion}
             onSaveSolutionSteps={handleSaveSolutionSteps}
+            onSaveQuestionDiagram={handleSaveQuestionDiagram}
             onUpdateSpeechLang={(lang) => handleSaveSettings({ ...settings, speechLang: lang })}
             onCompleteRound={handleCompleteRound}
             onExit={() => navigate('home')}
