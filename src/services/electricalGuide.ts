@@ -1,7 +1,7 @@
 export const CIRCUIT_FIELDS = `circuitSpec 为对象，含 topology 及对应字段。以下 11 种拓扑中只选一种。
 元件对象字段为 kind（voltage_source/current_source/resistor/inductor/capacitor/impedance/wire），可选短符号 label、数值 value、极性或方向 polarity（+/-/up/down/left/right）。支路数组按从上到下或从左到右列 1~2 个元件。
 - series_loop 单回路。left、top、right、bottom 各一个元件，至少两个非导线。可选 loopCurrentLabel、portVoltageLabel、portLabels[2]。
-- parallel_branches 并联。branches 为 2~4 个支路对象，每个含 elements 元件数组，可选 currentLabel、currentDir(up/down)。可选 totalCurrentLabel。
+- parallel_branches 并联。branches 为 2~4 个支路对象，每个含 elements 元件数组，可选 currentLabel、currentDir(up/down)。可选 totalCurrentLabel。感性负载并联电容提高功率因数时用 3 条支路，依次为电压源、R 与 L 串联、纯电容 C。标出总电流和两条负载支路电流，已知数值及单位填 value，未知量只标符号。
 - two_mesh 双网孔或 T 形原电路。leftBranch、middleBranch、rightBranch 为支路数组，topLeft、topRight 各一个元件，中支路必有元件，全图至少三个非导线。可选 nodeLabels[2]、branchCurrentLabels[3]。
 - bridge 电桥。topLeft、bottomLeft、topRight、bottomRight 各一个桥臂元件。可选 diagonal 中间支路数组、inputLabel、outputLabel、bridgeNodes[2]。
 - rc_rl_switch 一阶换路。source 为电压源或电流源，storage 为电容或电感，switchAction(close/open)，可选 switchLabel、串联电阻 r1、并联电阻 r2。

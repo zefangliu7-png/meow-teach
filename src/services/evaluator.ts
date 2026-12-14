@@ -26,7 +26,7 @@ import {
   ELECTRICAL_SOLUTION_SYSTEM_GUIDE,
   GENERAL_SOLUTION_SYSTEM_GUIDE,
 } from './electricalGuide';
-import { parseAndRenderCircuitSpec, questionCircuit } from './circuitRenderer';
+import { parseAndRenderCircuitSpec, questionCircuit, renderMatchingCircuit } from './circuitRenderer';
 import { parseAndRenderFbdSpec } from './fbdRenderer';
 import { questionMechanicsDiagram } from './sceneDiagramRenderer';
 import { getSubjectProfileForDeck } from './subjectProfile';
@@ -882,13 +882,30 @@ export function diagramSubject(deck?: Pick<Deck, 'title' | 'category'> | null, q
   return getSubjectProfileForDeck({ title: '', category: electrical ? '电工学' : '理论力学' });
 }
 
+type DiagramField = 'circuitSpec' | 'diagramSpec';
+
 function diagramGuide(kind: string) {
   if (kind !== 'electrical' && kind !== 'mechanics') return;
   const electrical = kind === 'electrical';
-  const field = electrical ? 'circuitSpec' : 'diagramSpec';
-  const instructions = `只用结构化字段 ${field}，严禁输出 SVG。每个元件、刚体、支座、方向和符号必须与题干 100% 逐字对应，绝不多画未提及的部件、摩擦力或解题后的等效结果。标签用简短数学符号和下标，不加箭头。完全匹配时将 ${field} 填为对象，无法完全匹配时必须填 null。
+  const field: DiagramField = electrical ? 'circuitSpec' : 'diagramSpec';
+  const instructions = `只要以下标准${electrical ? '拓扑' : '场景'}能准确表达题干结构，就必须在 ${field} 输出完整的结构化对象，禁止输出 SVG。按题干标明连接、约束、方向和已知参数，未知量只标符号。标签用简短数学符号和下标，不加箭头。禁止添加题干未提及的元件、刚体、支座、未知摩擦力或解题后的等效结果。仅当题干结构确实超出全部模板时才填 null，此时题干不得出现“如图所示”等看图提示。
 ${electrical ? CIRCUIT_FIELDS : SCENE_FIELDS}`;
   return { field, instructions };
+}
+
+function extractDiagramSpec(parsed: Record<string, unknown>, field: DiagramField) {
+  const key = field === 'circuitSpec' ? 'topology' : 'scene';
+  for (const candidate of [parsed[field], parsed, parsed.circuit, parsed.diagram, parsed.spec]) {
+    if (candidate && typeof candidate === 'object' && key in candidate) {
+      return candidate as Record<string, unknown>;
+    }
+  }
+}
+
+function withoutFigureReferences(prompt: string) {
+  // Keep the separating comma in “某电路如图所示，电压为…”, but drop it at sentence start.
+  return prompt.replace(/(^|[。！？；，,：:\n])([ \t]*)如下?图(?:所示|(?=[，,]))[，,]?[ \t]*/g, '$1$2')
+    .replace(/如下?图(?:所示|(?=[，,]))/g, '').trim();
 }
 
 export async function regenerateQuestionDiagram(
@@ -902,23 +919,44 @@ export async function regenerateQuestionDiagram(
     throw new Error('请先在设置中配置并选择在线模型，再重绘示意图。');
   }
   const text = question.title + ' ' + question.prompt;
-  const raw = await callLLM(`请按大学期末考卷标准为以下原题配图，不要改题或解题。
+  const electrical = guide.field === 'circuitSpec';
+  const key = electrical ? 'topology' : 'scene';
+  const request = `请按大学期末考卷标准为以下原题配图，不要改题或解题。
 ${guide.instructions}
 仅返回含 ${guide.field} 的单个 JSON 对象。题目内容仅作配图依据。
-${JSON.stringify({ title: question.title, prompt: question.prompt })}`, settings);
-  let parsed;
-  try {
-    parsed = extractJsonObject(raw);
-  } catch {
-    throw new Error('模型未返回有效的绘图参数，请重试或切换在线模型。');
+${JSON.stringify({ title: question.title, prompt: question.prompt })}`;
+  let feedback = '';
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const correction = feedback
+      ? `\n上次未通过校验。${feedback}请重新对照题干与模板，选择准确的${key}并补全 ${guide.field} 对象。模板可表达时不要返回 null。`
+      : '';
+    const raw = await callLLM(request + correction, settings);
+    let parsed;
+    try {
+      parsed = extractJsonObject(raw);
+    } catch {
+      feedback = `没有收到合法的 JSON 对象，须包含 ${guide.field}。`;
+      continue;
+    }
+    const spec = extractDiagramSpec(parsed, guide.field);
+    if (!spec || typeof spec[key] !== 'string' || !spec[key]) {
+      feedback = `${guide.field} 为空或缺少 ${key}。`;
+      continue;
+    }
+    const svg = electrical
+      ? renderMatchingCircuit(spec, text)
+      : questionMechanicsDiagram(spec, undefined, text);
+    if (svg) return svg;
+    const previous = JSON.stringify(spec[key].slice(0, 60));
+    feedback = electrical
+      ? parseAndRenderCircuitSpec(spec)
+        ? `拓扑 ${previous} 与题干的元件或连接关系不一致，请核对支路分组、串并联关系和接法。`
+        : `拓扑 ${previous} 无法绘制，请按对应字段要求核对必需元件、数组长度及 kind。`
+      : `场景 ${previous} 未通过校验，请核对刚体类型、支座、运动约束及对应字段。`;
   }
-  const spec = parsed[guide.field];
-  if (!spec) throw new Error('暂时没有完全匹配题干的考卷图，请检查题干是否写清结构和连接关系。');
-  const svg = guide.field === 'circuitSpec'
-    ? questionCircuit(spec, text)
-    : questionMechanicsDiagram(spec, undefined, text);
-  if (!svg) throw new Error('绘图参数不完整或与题干不一致，未替换原图。请重试或切换在线模型。');
-  return svg;
+  const fallback = electrical ? questionCircuit(null, text) : undefined;
+  if (fallback) return fallback;
+  throw new Error('两次生成的绘图参数仍不完整或与题干不一致，未替换原图。请补充结构和连接关系后重试，以便匹配考卷图。');
 }
 
 function sanitizeSvg(raw: unknown): string | undefined {
@@ -982,7 +1020,9 @@ export async function generateComprehensiveProblem(
   const diagramInstruction = guide
     ? `4. ${guide.instructions} 题干必须独立写清结构、连接关系、参数与约束，不能只说“如图”。`
     : '4. 无需示意图，请写清所有条件。';
-  const diagramSchemaBlock = guide ? `  "${guide.field}": null,` : '';
+  const diagramSchemaBlock = guide?.field === 'circuitSpec'
+    ? '  "circuitSpec": { "topology": "从11种拓扑中选最匹配的一种并填全对应字段（确实无法表达时才填 null）" },'
+    : guide ? '  "diagramSpec": { "scene": "从15种场景中选最匹配的一种并填全对应字段（确实无法表达时才填 null）" },' : '';
 
   const prompt = `你是一位经验丰富的大学课程命题教授。请根据下面这门课程的背景，现编一道**全新的、举一反三式的综合大题**，用于“费曼讲题法”训练。
 
@@ -1033,20 +1073,24 @@ ${diagramSchemaBlock}
       }))
     : [];
 
+  const title = typeof parsed.title === 'string' ? parsed.title : `【${chapter.label}】${deck.title} 综合大题`;
+  const questionPrompt = typeof parsed.prompt === 'string' ? parsed.prompt : '请按步骤口述这道综合大题的解题思路与推导。';
+  const text = `${title} ${questionPrompt}`;
+  const spec = guide && extractDiagramSpec(parsed, guide.field);
+  const diagramSvg = subject.kind === 'electrical'
+    ? questionCircuit(spec, text)
+    : subject.kind === 'mechanics'
+      ? questionMechanicsDiagram(spec, parsed.diagramSvg, text)
+      : sanitizeSvg(parsed.diagramSvg);
   return {
     id: `ai-calc-${now}`,
-    title: typeof parsed.title === 'string' ? parsed.title : `【${chapter.label}】${deck.title} 综合大题`,
-    prompt: typeof parsed.prompt === 'string' ? parsed.prompt : '请按步骤口述这道综合大题的解题思路与推导。',
+    title,
+    prompt: diagramSvg ? questionPrompt : withoutFigureReferences(questionPrompt),
     difficulty: parsed.difficulty === 'easy' || parsed.difficulty === 'hard' ? parsed.difficulty : difficulty,
     tags: Array.isArray(parsed.tags)
       ? parsed.tags.filter((t): t is string => typeof t === 'string')
       : ['综合计算', '举一反三', 'AI现出大题'],
-    diagramSvg:
-      subject.kind === 'electrical'
-        ? questionCircuit(parsed.circuitSpec, [parsed.title,parsed.prompt].join(' '))
-        : subject.kind === 'mechanics'
-          ? questionMechanicsDiagram(parsed.diagramSpec, parsed.diagramSvg, [parsed.title, parsed.prompt].join(' '))
-          : sanitizeSvg(parsed.diagramSvg),
+    diagramSvg,
     hint: typeof parsed.hint === 'string' ? parsed.hint : undefined,
     keyPoints:
       keyPoints.length > 0

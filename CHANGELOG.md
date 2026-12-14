@@ -7,6 +7,21 @@
 
 ---
 
+## [v1.5.1] - 2026-12-14
+
+### 修复
+- **修复「AI 生成考卷图」误报无匹配图的问题**（`src/services/evaluator.ts`、`src/services/circuitRenderer.ts`、`src/services/electricalGuide.ts`）移除出题 JSON 模板中诱导模型返回 `null` 的占位写法；兼容解包模型直接输出在顶层的 `topology`/`scene` 结构；在 `regenerateQuestionDiagram` 中加入 1 轮 Checker→Builder 定向纠偏重试。
+- **修复电工题图校验两处误杀**（`src/services/circuitRenderer.ts`）不再把“铁心线圈等效为电阻电感串联再并联电容”误判为只能画磁路图，也不再把直流戴维南“阻抗匹配/最大功率传输”误判为必须画变压器图。
+- **无图题干自洽清理**（`src/services/evaluator.ts`）AI 出题确实无法生成配图时，自动清理题干中孤立的“如图所示 / 如下图所示 / 如图”字样，避免图文脱节。
+
+### 优化
+- **高频经典电工考题确定性考卷图**（`src/services/circuitRenderer.ts`）新增无歧义标准电工题的确定性构图（覆盖 RL 串联感性负载并联电容 $C$ 功率因数补偿、RL/RC/RLC 串联、三相单组 Y/Y0/Δ 负载），按题干真实符号与数值提取标注（如 $U = 220\text{ V}$、$R_1 = 30\ \Omega$、$L = 127.3\text{ mH}$、$C$），即使模型未返回完整参数或在打开旧题时也能立即呈现标准三支路并联考卷图。
+
+### 测试
+- 全量 **15 个测试套件 / 208 项测试**全部通过（`circuitRenderer.test.ts` 扩展至 88 项，含截图原题回归、误杀防护、顶层解包、1 轮纠偏重试与无图清理测试），`tsc -b` 与 `oxlint` 零错误。
+
+---
+
 ## [v1.5.0] - 2026-12-14
 
 ### 新增

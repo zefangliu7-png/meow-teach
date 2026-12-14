@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
-import { parseAndRenderCircuitSpec, repairSavedCircuit, questionCircuit, renderCircuitSpecToSvg,
+import { inferStandardCircuit, parseAndRenderCircuitSpec, repairSavedCircuit, questionCircuit, renderCircuitSpecToSvg,
   validateCircuitMatchesPrompt, type CircuitSpec } from '../src/services/circuitRenderer';
 import { diagramSubject, generateComprehensiveProblem, generateDetailedSolution, regenerateQuestionDiagram } from '../src/services/evaluator';
 import { diagnoseSavedDiagram } from '../src/services/sceneDiagramRenderer';
@@ -203,6 +203,75 @@ vi.hoisted(() => {
   vi.stubGlobal('location',new URL('http://localhost:5173'));
 });
 
+const realPrompt = String.raw`某单相正弦交流电路如图所示，电源电压有效值 $U = 220\text{ V}$，频率 $f = 50\text{ Hz}$。电路中接入了一个感性负载（由电阻 $R_1 = 30\ \Omega$ 与电感 $L = 127.3\text{ mH}$ 串联组成），为了改善电路的功率因数，在感性负载两端并联了一个纯电容 $C$。已知电路总电流 $\dot{I}$ 与电压 $\dot{U}$ 的相位差为 $30^\circ$（且电流滞后于电压）。求：1... 2... 3...`;
+
+describe('standard exam circuits from the question alone', () => {
+  it('recovers the missing iPad figure with three branches, indexed labels and no invented capacitance', () => {
+    const svg = questionCircuit(null, realPrompt)!;
+    expect(svg).toContain('data-topology="parallel_branches"');
+    expect(inferStandardCircuit(realPrompt)).toBe(svg);
+    expect(repairSavedCircuit(undefined, realPrompt)).toBe(svg);
+    expect(repairSavedCircuit(svg, realPrompt)).toBe(svg);
+    expect(questionCircuit({topology:'parallel_branches', branches:[
+      {elements:[{kind:'voltage_source'}]}, {elements:[{kind:'capacitor'}]},
+    ]}, realPrompt)).toBe(svg);
+    const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+    expect(doc.querySelector('parsererror')).toBeNull();
+    expect(doc.querySelectorAll('line[y1="50"][y2="176"]')).toHaveLength(3);
+    const labels = Array.from(doc.querySelectorAll('text'), el => el.textContent);
+    expect(labels).toEqual(expect.arrayContaining(['U', '220V', 'R1', '30Ω', 'L', '127.3mH', 'C', 'I', 'I1', 'IC']));
+    expect(doc.querySelectorAll('circle[r="1.35"]')).toHaveLength(4);
+    expect(doc.querySelectorAll('tspan[dy="3.8"]')).toHaveLength(3);
+    expect(svg).not.toMatch(/NaN|undefined|Infinity|\\(?:dot|Omega|text)|\d[μu]?F<|�/);
+  });
+
+  it('accepts an iron-core RL equivalent and respects explicitly assigned capacitance only', () => {
+    const text = String.raw`铁心线圈（等效电阻与电感串联）并联电容 $C=40\,\mu\mathrm{F}$ 提高功率因数`;
+    const spec: CircuitSpec = {topology:'parallel_branches', branches:[
+      {elements:[{kind:'voltage_source'}]}, {elements:[{kind:'resistor'}, {kind:'inductor'}]},
+      {elements:[{kind:'capacitor'}]},
+    ]};
+    expect(validateCircuitMatchesPrompt(spec, text)).toBe(true);
+    expect(questionCircuit(null, text)).toContain('40μF');
+    expect(questionCircuit(null, text)).not.toMatch(/\d(?:Ω|V|mH)</);
+    expect(validateCircuitMatchesPrompt(spec, '铁心线圈磁路含气隙')).toBe(false);
+  });
+
+  it('does not require a transformer for DC Thevenin impedance matching', () => {
+    const text = '直流戴维南等效电路，求负载获得最大功率的阻抗匹配条件';
+    const spec = {topology:'thevenin_equiv'} as const;
+    expect(validateCircuitMatchesPrompt(spec, text)).toBe(true);
+    expect(questionCircuit(spec, text)).toContain('thevenin_equiv');
+    expect(validateCircuitMatchesPrompt(spec, '变压器阻抗匹配')).toBe(false);
+  });
+
+  it.each([
+    ['RL 串联，电源电压 U=24V，R=12Ω，L=10mH', ['24V','12Ω','10mH']],
+    ['电阻与电容串联，电压源 U=5V，C=20μF', ['5V','20μF']],
+    ['RLC 串联，电压源 U=10V，R=8Ω，L=3mH，C=6μF', ['10V','8Ω','3mH','6μF']],
+  ] as const)('extracts unit-bound quantities in %s', (text, values) => {
+    const svg = questionCircuit(null, text);
+    expect(svg).toContain('series_loop');
+    for (const value of values) expect(svg).toContain(value);
+  });
+
+  it.each(['RL串联', '电源电压 U，RC串联另接电感', 'RL串联，电压源与电流源并联',
+    '电源电压 U，RL串联，C=40μF', '电源电压 U，RC串联，L=127.3mH',
+    '纯电阻与电容并联，求功率因数', '电阻与电感并联，电容串联，求功率因数',
+    'RL串联，电源电压 U，电感两端并联电容', '电源电压 U，开关控制 RC 串联电路',
+    '三相两组Y形负载', '三相星形负载与三角形负载', '感性负载并联电容，另有电桥'])(
+    'declines ambiguous or unsupported structures in %s', text => {
+      expect(inferStandardCircuit(text)).toBeUndefined();
+    });
+
+  it.each(['Y', 'Y0', 'Δ'])('draws a single identified three-phase %s load', connection => {
+    const svg = inferStandardCircuit(`三相 ${connection} 接法负载`);
+    expect(svg).toContain('three_phase');
+    expect(svg?.includes('>N<')).toBe(connection === 'Y0');
+    expect(svg?.includes('data-connection="Delta"')).toBe(connection === 'Δ');
+  });
+});
+
 describe('AI circuit completeness',()=>{
   const text = 'RLC 串联电路，已知正弦交流电源电压 u(t)，求谐振频率';
   const empty = {topology:'series_loop',title:'RLC 串联谐振与选频电路'} as const;
@@ -334,18 +403,76 @@ describe('exam circuit figures', () => {
     const q = question;
     const response = (spec: unknown) => Response.json({candidates:[{content:{parts:[{text:JSON.stringify({circuitSpec:spec})}]}}]});
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(response(mesh))
-      .mockResolvedValueOnce(response(loop)).mockResolvedValueOnce(response(null));
+      .mockResolvedValueOnce(response(loop)).mockResolvedValueOnce(response(loop))
+      .mockResolvedValueOnce(response(null)).mockResolvedValueOnce(response(null));
     try {
       expect(await regenerateQuestionDiagram(q, settings)).toContain('two_mesh');
       const body = String(fetchMock.mock.calls.at(-1)?.[1]?.body);
       expect(body).toContain('magnetic_circuit');
       expect(body).not.toContain('cart_roller');
       await expect(regenerateQuestionDiagram(q, settings)).rejects.toThrow('不一致');
+      expect(String(fetchMock.mock.calls[2][1]?.body)).toContain('支路分组');
       await expect(regenerateQuestionDiagram(q, settings)).rejects.toThrow('匹配');
+      expect(fetchMock).toHaveBeenCalledTimes(5);
       await expect(regenerateQuestionDiagram(q, {...settings, provider:'local'})).rejects.toThrow('在线模型');
     } finally {
       fetchMock.mockRestore();
     }
+  });
+
+  const online = {provider:'gemini', configured:['gemini'], model:'gemini-2.5-flash'} as AppSettings;
+  const deck = {id:'ee', title:'电工学', description:'', category:'电工技术', icon:'', color:'', createdAt:1, questions:[]};
+  const reply = (data: unknown) => Response.json({candidates:[{content:{parts:[{text:JSON.stringify(data)}]}}]});
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each([mesh, {circuit:mesh}, {diagram:mesh}, {spec:mesh}])('unwraps a valid model answer without a retry', async data => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(reply(data));
+    expect(await regenerateQuestionDiagram(question, online)).toContain('two_mesh');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('retries a null response once with feedback and accepts a bare topology', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(reply({circuitSpec:null}))
+      .mockResolvedValueOnce(reply(mesh));
+    expect(await regenerateQuestionDiagram(question, online)).toContain('two_mesh');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(String(fetchMock.mock.calls[1][1]?.body)).toContain('circuitSpec 为空或缺少 topology');
+  });
+
+  it.each([
+    [{circuitSpec:null}, {circuitSpec:null}],
+    [loop, {topology:'parallel_branches', branches:[]}],
+  ])('recovers the iPad problem after two failed model answers', async (first, second) => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(reply(first))
+      .mockResolvedValueOnce(reply(second));
+    const svg = await regenerateQuestionDiagram({...question, prompt:realPrompt}, online);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(svg).toBe(questionCircuit(null, realPrompt));
+    expect(svg).toContain('127.3mH');
+  });
+
+  it('accepts a bare mechanics scene after correcting missing fields', async () => {
+    const q = {...question, title:'细杆碰撞', prompt:'小球撞击均质细杆'};
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(reply({diagramSpec:null}))
+      .mockResolvedValueOnce(reply({scene:'rod_impact'}));
+    expect(await regenerateQuestionDiagram(q, online)).toContain('rod_impact');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(String(fetchMock.mock.calls[1][1]?.body)).toContain('diagramSpec 为空或缺少 scene');
+  });
+
+  it('requests a structured spec and removes figure references only when no SVG was produced', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(reply({
+      title:'电路分析', prompt:'如下图所示，某电路如图所示，含多条支路。如图，求电流。', circuitSpec:null,
+    })).mockResolvedValueOnce(reply({title:'电路分析', prompt:realPrompt, circuitSpec:null}));
+    const missing = await generateComprehensiveProblem(deck, 'random', 'hard', online);
+    expect(missing.diagramSvg).toBeUndefined();
+    expect(missing.prompt).toBe('某电路，含多条支路。求电流。');
+    expect(String(fetchMock.mock.calls[0][1]?.body)).toContain('从11种拓扑中选最匹配的一种');
+    const recovered = await generateComprehensiveProblem(deck, 'random', 'hard', online);
+    expect(recovered.prompt).toBe(realPrompt);
+    expect(recovered.diagramSvg).toContain('parallel_branches');
   });
 
   it('merges a redrawn figure independently from a concurrent walkthrough', () => {
@@ -377,6 +504,7 @@ describe('exam circuit figures', () => {
     try {
       const generated = await generateComprehensiveProblem(deck,'random','hard',settings);
       expect(generated.diagramSvg).toContain('rod_impact');
+      expect(String(fetchMock.mock.calls[0][1]?.body)).toContain('从15种场景中选最匹配的一种');
       expect(await regenerateQuestionDiagram(q,settings)).toBe(generated.diagramSvg);
       for (const [, init] of fetchMock.mock.calls.slice(-2)) {
         expect(String(init?.body)).toContain('rotating_track_slider');
