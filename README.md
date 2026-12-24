@@ -116,9 +116,14 @@ meow-teach/
 
 ---
 
-## 🧩 实战沉淀 Agent Skills 与 Antigravity Plugins
+## 🧩 实战沉淀 Agent Skills
 
-本项目及关联工程实践（确定性 SVG 制图、零信任本地优先加密同步与 AI 网关、原生 Swift 伴生应用、可验证技术写作、双格式 HTML/PPTX 高审美演示生成与插件规范治理）已独立整理并发布至专用仓库：[**`zefangliu7-png/agent-skills`**](https://github.com/zefangliu7-png/agent-skills)（含 6 套独立 Skill 与 3 套零冲突 Antigravity Plugin 套件）。
+本项目及关联工程实践已按“单点专注”原则拆分为多个独立 Agent Skill 仓库发布于 [GitHub 仓库列表](https://github.com/zefangliu7-png?tab=repositories)：
+
+- **本地优先 AI 与 macOS 原生伴生**：[`e2ee-browser-sync`](https://github.com/zefangliu7-png/e2ee-browser-sync)、[`resilient-llm-gateway`](https://github.com/zefangliu7-png/resilient-llm-gateway)、[`loopback-companion-server`](https://github.com/zefangliu7-png/loopback-companion-server)、[`swift-webview-macos-app`](https://github.com/zefangliu7-png/swift-webview-macos-app)
+- **确定性工程制图与 SVG 质检**：[`deterministic-svg-engine`](https://github.com/zefangliu7-png/deterministic-svg-engine)、[`svg-diagram-qa`](https://github.com/zefangliu7-png/svg-diagram-qa)
+- **双格式演示文稿（HTML + PPTX）**：[`html-slide-deck`](https://github.com/zefangliu7-png/html-slide-deck)、[`html-to-animated-pptx`](https://github.com/zefangliu7-png/html-to-animated-pptx)、[`editable-pptx-craft`](https://github.com/zefangliu7-png/editable-pptx-craft)
+- **学术写作与过渡索引**：[`agent-skills`](https://github.com/zefangliu7-png/agent-skills)（完整索引及过渡存档）
 
 ---
 
