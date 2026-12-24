@@ -118,12 +118,12 @@ meow-teach/
 
 ## 🧩 实战沉淀 Agent Skills
 
-本项目及关联工程实践已按“单点专注”原则拆分为多个独立 Agent Skill 仓库发布于 [GitHub 仓库列表](https://github.com/zefangliu7-png?tab=repositories)：
+本项目及关联工程实践已按“单点专注”原则拆分为 **13 个独立 Agent Skill 仓库**发布于 [GitHub 仓库列表](https://github.com/zefangliu7-png?tab=repositories)：
 
-- **本地优先 AI 与 macOS 原生伴生**：[`e2ee-browser-sync`](https://github.com/zefangliu7-png/e2ee-browser-sync)、[`resilient-llm-gateway`](https://github.com/zefangliu7-png/resilient-llm-gateway)、[`loopback-companion-server`](https://github.com/zefangliu7-png/loopback-companion-server)、[`swift-webview-macos-app`](https://github.com/zefangliu7-png/swift-webview-macos-app)
-- **确定性工程制图与 SVG 质检**：[`deterministic-svg-engine`](https://github.com/zefangliu7-png/deterministic-svg-engine)、[`svg-diagram-qa`](https://github.com/zefangliu7-png/svg-diagram-qa)
+- **多智能体联动、本地优先 AI 与 macOS 伴生**：[`codex-desktop-bridge`](https://github.com/zefangliu7-png/codex-desktop-bridge)、[`e2ee-browser-sync`](https://github.com/zefangliu7-png/e2ee-browser-sync)、[`resilient-llm-gateway`](https://github.com/zefangliu7-png/resilient-llm-gateway)、[`loopback-companion-server`](https://github.com/zefangliu7-png/loopback-companion-server)、[`swift-webview-macos-app`](https://github.com/zefangliu7-png/swift-webview-macos-app)
 - **双格式演示文稿（HTML + PPTX）**：[`html-slide-deck`](https://github.com/zefangliu7-png/html-slide-deck)、[`html-to-animated-pptx`](https://github.com/zefangliu7-png/html-to-animated-pptx)、[`editable-pptx-craft`](https://github.com/zefangliu7-png/editable-pptx-craft)
-- **学术写作与过渡索引**：[`agent-skills`](https://github.com/zefangliu7-png/agent-skills)（完整索引及过渡存档）
+- **确定性工程制图与 SVG 质检**：[`deterministic-svg-engine`](https://github.com/zefangliu7-png/deterministic-svg-engine)、[`svg-diagram-qa`](https://github.com/zefangliu7-png/svg-diagram-qa)
+- **可验证学术写作、实验数据保护与高清排版**：[`verifiable-citation-writing`](https://github.com/zefangliu7-png/verifiable-citation-writing)、[`lab-report-safe-edit`](https://github.com/zefangliu7-png/lab-report-safe-edit)、[`cjk-print-pdf-charts`](https://github.com/zefangliu7-png/cjk-print-pdf-charts)
 
 ---
 
