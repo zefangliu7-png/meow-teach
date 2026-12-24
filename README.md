@@ -116,6 +116,12 @@ meow-teach/
 
 ---
 
+## 🧩 实战沉淀 Agent Skills
+
+本项目及关联工程实践（确定性 SVG 制图、零信任本地优先加密同步与 AI 网关、原生 Swift 伴生应用、可验证技术写作与插件规范治理）已沉淀为 **5 套独立、自带只读校验脚本的 Agent Skills**，详见 [`skills/README.md`](skills/README.md)。
+
+---
+
 ## 🤝 参与贡献
 
 欢迎提交 Issue、PR 或分享你的学科题库 JSON！请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。
